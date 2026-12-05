@@ -74,7 +74,7 @@ function CartTable() {
           <div className="cartTable-mobile">
             <div className="cartTable-mobile-left">
               <div className="cartTable-mobile-image-container">
-                <img src={ item.image.startsWith("http") ? item.image : `${import.meta.env.VITE_API_URL || "http://localhost:4100"}${item.image}`}  className="cartTable-image" alt={item.name}/>
+                <img src={ item.image }  className="cartTable-image" alt={item.name}/>
               </div>
               <div className="cartTable-mobile-name-container">
                 <p className="cartTable-product-name">{item.name}</p>

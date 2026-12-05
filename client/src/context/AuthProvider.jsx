@@ -4,7 +4,7 @@ import AuthContext from "./AuthContext";
 
 export const AuthProvider = ({ children }) => {
 
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4100";
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
