@@ -1,23 +1,15 @@
 -- Eagle Store schema for Supabase (Postgres).
 -- Run this once in the Supabase dashboard: SQL Editor > New query > paste > Run.
--- It is safe to run again: every statement uses IF NOT EXISTS / OR REPLACE.
+-- It is safe to run again: every statement uses IF NOT EXISTS.
+--
+-- The file uses only plain CREATE TABLE, CREATE INDEX, ALTER TABLE and GRANT
+-- statements, with no functions or triggers, so the SQL editor's parser
+-- accepts it. The server sets updated_at itself on every update.
 --
 -- Access model: the Express server talks to Supabase with the secret
 -- (service_role) key, which bypasses Row Level Security. RLS is switched on
 -- for every table with NO policies, so the public anon/publishable key can
 -- read or write nothing. Never put the secret key in the client.
-
--- Keeps updated_at current on every UPDATE.
-create or replace function public.set_updated_at()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
-$$;
 
 -- ---------------------------------------------------------------- users
 create table if not exists public.users (
@@ -46,11 +38,6 @@ create index if not exists users_forgot_password_token_idx
 create index if not exists users_email_verification_token_idx
   on public.users (email_verification_token) where email_verification_token is not null;
 
-drop trigger if exists users_set_updated_at on public.users;
-create trigger users_set_updated_at
-  before update on public.users
-  for each row execute function public.set_updated_at();
-
 -- ------------------------------------------------------------- products
 create table if not exists public.products (
   id          uuid primary key default gen_random_uuid(),
@@ -73,11 +60,6 @@ create index if not exists products_category_idx on public.products (category);
 create index if not exists products_featured_idx
   on public.products (created_at desc) where is_featured;
 
-drop trigger if exists products_set_updated_at on public.products;
-create trigger products_set_updated_at
-  before update on public.products
-  for each row execute function public.set_updated_at();
-
 -- --------------------------------------------------------------- orders
 -- Not used by the API yet (checkout is client-side only today). The tables
 -- are here so an orders endpoint can be added without another migration.
@@ -97,11 +79,6 @@ create table if not exists public.orders (
 create index if not exists orders_user_id_created_at_idx
   on public.orders (user_id, created_at desc);
 create index if not exists orders_status_idx on public.orders (status);
-
-drop trigger if exists orders_set_updated_at on public.orders;
-create trigger orders_set_updated_at
-  before update on public.orders
-  for each row execute function public.set_updated_at();
 
 create table if not exists public.order_items (
   id           uuid primary key default gen_random_uuid(),
@@ -123,3 +100,14 @@ alter table public.users       enable row level security;
 alter table public.products    enable row level security;
 alter table public.orders      enable row level security;
 alter table public.order_items enable row level security;
+
+-- --------------------------------------------------------------- grants
+-- Since 2026, Supabase no longer grants new tables to the API roles
+-- automatically, so the server's secret key (service_role) would get
+-- "permission denied". Grant it access here. anon and authenticated get
+-- nothing, so the public key still cannot touch these tables.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.users       to service_role;
+grant select, insert, update, delete on table public.products    to service_role;
+grant select, insert, update, delete on table public.orders      to service_role;
+grant select, insert, update, delete on table public.order_items to service_role;

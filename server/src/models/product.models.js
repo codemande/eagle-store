@@ -70,7 +70,7 @@ export const updateProductById = async (id, fields) => {
   if (Object.keys(row).length === 0) throw new ApiError(400, "No valid fields to update");
   const { data, error } = await supabase
     .from(TABLE)
-    .update(row)
+    .update({ ...row, updated_at: new Date().toISOString() })
     .eq("id", id)
     .select("*")
     .maybeSingle();

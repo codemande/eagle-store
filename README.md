@@ -23,20 +23,48 @@ in `server/.env`. The browser never talks to Supabase directly.
 
 ## 2. Create the tables
 
-1. In the left sidebar, open **SQL Editor**.
-2. Click **New query** (or the **+** button).
-3. Open [`supabase/schema.sql`](supabase/schema.sql) from this repo, copy all of it, paste it into the editor.
-4. Click **Run**. You should see "Success. No rows returned".
-5. Open **Table Editor** in the sidebar: you should see `users`, `products`, `orders` and `order_items`.
+There are two ways. Option A needs no SQL Editor.
 
-The schema turns on Row Level Security with no policies, so the public
-publishable/anon key cannot read or write anything. Only the server, using the
-secret key, can. Running the file again is safe.
+**Option A: from your terminal (recommended)**
+
+1. In the dashboard click **Connect** (top of the page) and pick **Session pooler**.
+   Copy the connection string (`postgresql://postgres.<ref>:[YOUR-PASSWORD]@...pooler.supabase.com:5432/postgres`).
+   Use Session pooler rather than Direct connection: the direct one needs IPv6, which many home networks lack.
+2. In `server/.env`, add `DATABASE_URL=` followed by that string, with `[YOUR-PASSWORD]` replaced by your database password
+   (forgot it? **Project Settings > Database > Reset database password**).
+3. In the `server` folder run:
+
+   ```bash
+   npm install
+   npm run db:setup
+   ```
+
+   It runs [`supabase/schema.sql`](supabase/schema.sql) and ends with "Database is ready" when all four tables exist
+   and the server has access. `npm run db:setup -- --check` only reports, without changing anything.
+   Only this script uses `DATABASE_URL`; the API server never reads it.
+
+**Option B: in the SQL Editor**
+
+1. In the left sidebar, open **SQL Editor** and click **New query**.
+2. Paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+3. If the editor answers "Only singular query allowed", it is accepting one statement at a time: use Option A.
+
+The schema turns on Row Level Security with no policies and grants table access
+only to `service_role` (the role behind the secret key), so the public
+publishable/anon key cannot read or write anything. Only the server can.
+Running it again is safe.
+
+**"permission denied for table ..."** means the tables exist but the server's key has no access
+(Supabase stopped granting new tables to the API automatically in 2026). Either run `npm run db:setup`,
+or paste the single statement in [`supabase/grant-server-access.sql`](supabase/grant-server-access.sql)
+into the SQL Editor and click **Run**.
 
 ## 3. Get the two values the server needs
 
 1. Open **Project Settings** (gear icon at the bottom of the sidebar).
-2. **Project URL**: on the **Data API** page (or the project's **Connect** dialog), copy the URL that looks like `https://xxxx.supabase.co`.
+2. **Project URL**: on the **Data API** page, copy the URL that looks like `https://abcdefghijklmnopqrst.supabase.co`.
+   Not the `postgresql://...` connection string from the **Connect** dialog: that one holds your database
+   password and is not what the server needs.
 3. **Secret key**: open **API Keys**. Under **Secret keys**, copy the key that starts with `sb_secret_`
    (click **Create new API keys** first if you only see the legacy keys).
    - The legacy `service_role` key also works (put it in `SUPABASE_SECRET_KEY`), but Supabase is retiring legacy keys, so prefer `sb_secret_`.

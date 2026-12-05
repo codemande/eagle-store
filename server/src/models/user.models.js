@@ -97,7 +97,7 @@ export const createUser = async (fields) => {
 export const updateUser = async (id, fields) => {
   const { data, error } = await supabase
     .from(TABLE)
-    .update(await toColumns(fields))
+    .update({ ...(await toColumns(fields)), updated_at: new Date().toISOString() })
     .eq("id", id)
     .select("*")
     .maybeSingle();
