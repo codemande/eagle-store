@@ -1,24 +1,30 @@
-import { Product } from "../models/product.models.js";
+import {
+  listProducts,
+  findProductBySlug,
+  createProduct as insertProduct,
+  updateProductById,
+  deleteProductById,
+} from "../models/product.models.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 
 // Create Product
 const createProduct = asyncHandler(async (req, res) => {
-  const { name, description, price, image, category, stock } = req.body;
+  const { name, description, price, image, category, stock, isFeatured } = req.body;
 
-  if(!name || !price) {
+  if(!name || price === undefined || price === null || price === "") {
     throw new ApiError(400, "Name and Price are required");
   }
 
-  const product = await Product.create({
+  const product = await insertProduct({
     name,
     description,
     price,
     image,
     category,
     stock,
-    slug: name.toLowerCase().replace(/ /g, "-")
+    isFeatured,
   });
 
   return res
@@ -34,7 +40,7 @@ const createProduct = asyncHandler(async (req, res) => {
 
 // Get all Products
 const getAllProducts = asyncHandler(async(req, res) => {
-  const products = await Product.find();
+  const products = await listProducts();
 
   return res
     .status(200)
@@ -51,10 +57,10 @@ const getAllProducts = asyncHandler(async(req, res) => {
 const getSingleProduct = asyncHandler(async(req, res) => {
   const { slug } = req.params;
 
-  const product = await Product.findOne({ slug });
+  const product = await findProductBySlug(slug);
 
   if(!product) {
-    return new ApiError(404, "Product not found");
+    throw new ApiError(404, "Product not found");
   }
 
   return res
@@ -72,11 +78,7 @@ const getSingleProduct = asyncHandler(async(req, res) => {
 const updateProduct = asyncHandler(async(req, res) => {
   const { id } = req.params;
 
-  const product = await Product.findByIdAndUpdate(
-    id,
-    req.body,
-    { new: true }
-  );
+  const product = await updateProductById(id, req.body);
 
   if (!product) {
     throw new ApiError(404, "Product not found");
@@ -86,8 +88,8 @@ const updateProduct = asyncHandler(async(req, res) => {
     .status(200)
     .json(
       new ApiResponse(
-        200, 
-        product, 
+        200,
+        product,
         "Product updated successfully"
       )
     );
@@ -97,7 +99,7 @@ const updateProduct = asyncHandler(async(req, res) => {
 const deleteProduct = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const product = await Product.findByIdAndDelete(id);
+  const product = await deleteProductById(id);
 
   if (!product) {
     throw new ApiError(404, "Product not found");
@@ -107,8 +109,8 @@ const deleteProduct = asyncHandler(async (req, res) => {
     .status(200)
     .json(
       new ApiResponse(
-        200, 
-        {}, 
+        200,
+        {},
         "Product deleted successfully"
       )
     );

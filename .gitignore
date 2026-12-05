@@ -1,6 +1,7 @@
 # .gitignore (root)
 node_modules
 .env
+!.env.example
 .DS_Store
 dist
 .vscode
@@ -8,5 +9,8 @@ dist
 # Ignore database backups
 backup.sql
 *.sql
+*.backup
+# ...but keep the Supabase schema in git
+!supabase/*.sql
 
 .note.txt

@@ -1,8 +1,13 @@
-import { User } from "../models/user.models.js";
+import {
+  findUserById,
+  findUserByValidToken,
+  updateUser,
+  generateTemporaryToken,
+  hashToken,
+} from "../models/user.models.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
-import crypto from "crypto";
 import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
 
 
@@ -13,25 +18,17 @@ const verifyEmail = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Email verification token is missing");
   };
 
-  let hashedToken = crypto
-    .createHash("sha256")
-    .update(verificationToken)
-    .digest("hex");
-
-  const user = await User.findOne({
-    emailVerificationToken: hashedToken,
-    emailVerificationExpiry: { $gt: Date.now() }
-  });
+  const user = await findUserByValidToken("emailVerification", hashToken(verificationToken));
 
   if(!user){
     throw new ApiError(400, "Token is invalid or expired");
   }
 
-  user.emailVerificationToken = undefined;
-  user.emailVerificationExpiry = undefined;
-
-  user.isEmailVerified = true;
-  await user.save({ validateBeforeSave: false });
+  await updateUser(user.id, {
+    emailVerificationToken: undefined,
+    emailVerificationExpiry: undefined,
+    isEmailVerified: true,
+  });
 
   return res
     .status(200)
@@ -47,7 +44,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 });
 
 const resendEmailVerification = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user?._id);
+  const user = await findUserById(req.user?._id);
 
   if(!user){
     throw new ApiError(404, "user does not exist")
@@ -57,12 +54,12 @@ const resendEmailVerification = asyncHandler(async (req, res) => {
     throw new ApiError(409, "Email is already verified")
   }
 
-  const { unHashedToken, hashedToken, tokenExpiry } = user.generateTemporaryToken();
+  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
 
-  user.emailVerificationToken = hashedToken;
-  user.emailVerificationExpiry = tokenExpiry;
-
-  await user.save({ validateBeforeSave: false });
+  await updateUser(user.id, {
+    emailVerificationToken: hashedToken,
+    emailVerificationExpiry: tokenExpiry,
+  });
 
   await sendEmail({
     email: user?.email,

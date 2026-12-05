@@ -1,4 +1,11 @@
-import { User } from "../models/user.models.js";
+import {
+  findUserByEmail,
+  createUser,
+  updateUser,
+  isPasswordCorrect,
+  generateTemporaryToken,
+  toPublicUser,
+} from "../models/user.models.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
@@ -8,30 +15,26 @@ import { generateAccessAndRefreshTokens } from "./auth.controllers.js";
 
 // Register User
 const registerUser = asyncHandler(async(req, res) => {
-  const { email, fullname, phone, password, role } = req.body;
+  const { email, fullname, phone, password } = req.body;
 
-  const existedUser = await User.findOne({
-    $or: [{ email }]
-  });
+  const existedUser = await findUserByEmail(email);
 
   if(existedUser){
     throw new ApiError(409, "User already exists", [])
   }
 
-  const user = await User.create({
+  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
+
+  // A duplicate phone number also comes back as 409 from createUser.
+  const user = await createUser({
     email,
     fullname,
     phone,
     password,
-    isEmailVerified: false
+    isEmailVerified: false,
+    emailVerificationToken: hashedToken,
+    emailVerificationExpiry: tokenExpiry,
   });
-
-  const { unHashedToken, hashedToken, tokenExpiry } = user.generateTemporaryToken();
-
-  user.emailVerificationToken = hashedToken;
-  user.emailVerificationExpiry = tokenExpiry;
-
-  await user.save({ validateBeforeSave: false });
 
   await sendEmail(
     {
@@ -44,18 +47,12 @@ const registerUser = asyncHandler(async(req, res) => {
     }
   );
 
-  const createdUser = await User.findById(user._id).select("-password -refreshToken -emailVerificationToken  -emailVerificationExpiry");
-
-  if(!createdUser){
-    throw new ApiError(500, "Something went wrong while registering a user")
-  }
-
-  return res  
+  return res
     .status(201)
     .json(
       new ApiResponse(
         200,
-        { user: createdUser },
+        { user: toPublicUser(user) },
         "User registered successfully and verification email has been sent on your email"
       )
     )
@@ -69,30 +66,26 @@ const login = asyncHandler(async(req, res) => {
     throw new ApiError(400, "Email and password are required");
   }
 
-  const user = await User.findOne({
-    $or: [ { email }]
-  });
+  const user = await findUserByEmail(email);
 
   if(!user){
     throw new ApiError(400, "User does not exist")
   }
 
-  const isPasswordValid = await user.isPasswordCorrect(password);
+  const isPasswordValid = await isPasswordCorrect(user, password);
 
   if(!isPasswordValid){
     throw new ApiError(400, "Invalid Credentials");
   }
 
-  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user._id);
+  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user.id);
 
-  const loggedInUser = await User.findById(user._id).select("-password -refreshToken -emailVerificationToken  -emailVerificationExpiry");
-  
   const options = {
     httpOnly: true,
     secure: true
   }
 
-  return res  
+  return res
     .status(200)
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, options)
@@ -100,40 +93,31 @@ const login = asyncHandler(async(req, res) => {
       new ApiResponse(
         200,
         {
-          user: loggedInUser,
+          user: toPublicUser(user),
           accessToken,
           refreshToken
         },
-      ),
-      "User logged in successfully"
+        "User logged in successfully"
+      )
     )
 });
 
 // Logout User
 const logoutUser = asyncHandler(async (req, res) => {
-  await User.findByIdAndUpdate(
-    req.user._id,
-    {
-      $set: {
-        refreshToken: ""
-      }
-    },
-    {
-      new: true
-    },
-  );
+  await updateUser(req.user._id, { refreshToken: null });
+
   const options = {
     httpOnly: true,
     secure: true
   }
-  return res  
+  return res
     .status(200)
     .clearCookie("accessToken", options)
     .clearCookie("refreshToken", options)
     .json(
       new ApiResponse(
-        200, 
-        {}, 
+        200,
+        {},
         "User logged out"
       )
     );
