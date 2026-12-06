@@ -23,7 +23,7 @@ function LoginRightCard() {
     event.preventDefault();
 
     try{
-      const msg = await login(email, password);
+      const { ok, message: msg } = await login(email, password);
 
       setMessage(msg);
 
@@ -33,7 +33,7 @@ function LoginRightCard() {
 
       const newTimer = setTimeout(() => {
         setShowPopUp(false);
-        if (msg === "Success") navigate("/");
+        if (ok) navigate("/");
         setMessage("");
       }, 2000);
 

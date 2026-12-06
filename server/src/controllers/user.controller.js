@@ -11,6 +11,7 @@ import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
 import { generateAccessAndRefreshTokens } from "./auth.controllers.js";
+import { cookieOptions, loginCookieOptions } from "../utils/cookie-options.js";
 
 
 // Register User
@@ -80,15 +81,10 @@ const login = asyncHandler(async(req, res) => {
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user.id);
 
-  const options = {
-    httpOnly: true,
-    secure: true
-  }
-
   return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, loginCookieOptions)
+    .cookie("refreshToken", refreshToken, loginCookieOptions)
     .json(
       new ApiResponse(
         200,
@@ -106,14 +102,10 @@ const login = asyncHandler(async(req, res) => {
 const logoutUser = asyncHandler(async (req, res) => {
   await updateUser(req.user._id, { refreshToken: null });
 
-  const options = {
-    httpOnly: true,
-    secure: true
-  }
   return res
     .status(200)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
+    .clearCookie("accessToken", cookieOptions)
+    .clearCookie("refreshToken", cookieOptions)
     .json(
       new ApiResponse(
         200,

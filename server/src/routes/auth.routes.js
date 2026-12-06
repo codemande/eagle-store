@@ -18,7 +18,9 @@ router.route("/reset-password/:resetToken").post(userResetForgotPasswordValidato
 
 //secured routes
 router.route("/logout").post(verifyJWT, logoutUser);
-router.route("/current-user").post(verifyJWT, getCurrentUser);
+// GET is what the client uses to restore the session on page load.
+// POST is kept so older callers still work.
+router.route("/current-user").get(verifyJWT, getCurrentUser).post(verifyJWT, getCurrentUser);
 router.route("/change-password").post(verifyJWT, userChangeCurrentPasswordValidator(), validate, changeCurrentPassword);
 router.route("/resend-email-verification").post(verifyJWT, resendEmailVerification);
 

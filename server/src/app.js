@@ -26,4 +26,17 @@ app.use("/api/v1/healthcheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
 
+// Send errors as JSON ({ success, message }) so the client can show the
+// real reason, e.g. "Invalid Credentials", instead of an HTML error page.
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const statusCode = err.statusCode || err.status || 500;
+  if (statusCode >= 500) console.error(err);
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || "Something went wrong",
+    errors: err.errors || [],
+  });
+});
+
 export default app;

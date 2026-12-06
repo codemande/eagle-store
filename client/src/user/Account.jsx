@@ -19,7 +19,7 @@ function Account() {
           <Header/>
           <div className="pages-title-container">
             <h1>ACCOUNT</h1>
-            <p>Hey {user.user.fullname}! Your account, your rules</p>
+            <p>Hey {user.fullname}! Your account, your rules</p>
           </div>
         </div>
       </header>
@@ -38,12 +38,12 @@ function Account() {
               <div className="user-detail-card">
                 <div className="user-detail-header">Account Name</div>
                 <hr />
-                <div className="user-detail-info"> {user.user.fullname} </div>
+                <div className="user-detail-info"> {user.fullname} </div>
               </div>
               <div className="user-detail-card">
                 <div className="user-detail-header">Email Address</div>
                 <hr />
-                <div className="user-detail-info"> {user.user.email} </div>
+                <div className="user-detail-info"> {user.email} </div>
               </div>
             </div>
 
@@ -52,7 +52,7 @@ function Account() {
               <div className="user-detail-card">
                 <div className="user-detail-header">Phone Number</div>
                 <hr />
-                <div className="user-detail-info"> {user.user.phone} </div>
+                <div className="user-detail-info"> {user.phone} </div>
               </div>
               <div className="user-detail-card">
                 <div className="user-detail-header">Address Book <MdEdit style={{fontSize: "20px", cursor: "pointer"}}/></div>

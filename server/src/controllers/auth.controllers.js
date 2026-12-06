@@ -14,6 +14,7 @@ import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { forgotPasswordMailgenContent, sendEmail } from "../utils/mail.js";
 import jwt from "jsonwebtoken"
+import { loginCookieOptions } from "../utils/cookie-options.js";
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -51,18 +52,13 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
       throw new ApiError(401, "Refresh token in expired");
     }
 
-    const options = {
-      httpOnly: true,
-      secure: true
-    }
-
     // generateAccessAndRefreshTokens also stores the new refresh token.
     const { accessToken, refreshToken: newRefreshToken } = await generateAccessAndRefreshTokens(user.id);
 
     return res
       .status(200)
-      .cookie("accessToken", accessToken, options)
-      .cookie("refreshToken", newRefreshToken, options)
+      .cookie("accessToken", accessToken, loginCookieOptions)
+      .cookie("refreshToken", newRefreshToken, loginCookieOptions)
       .json(
         new ApiResponse(
           200,
