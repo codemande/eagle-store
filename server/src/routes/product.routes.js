@@ -8,8 +8,8 @@ const router = express.Router();
 router.get("/", getAllProducts);
 router.get("/:slug", getSingleProduct);
 
-// Admin-only routes: the user must be logged in (accessToken cookie or
-// Bearer token) AND have role "admin". Not logged in -> 401, not admin -> 403.
+// Admin-only routes: the user must be logged in (accessToken cookie) AND
+// have role "admin". Not logged in -> 401, not admin -> 403.
 // To make an account admin, see supabase/make-admin.sql.
 router.post("/", verifyJWT, verifyAdmin, createProduct);
 router.put("/:id", verifyJWT, verifyAdmin, updateProduct);

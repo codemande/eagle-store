@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import apiClient from "../../services/apiClient";
 import { useNavigate } from "react-router-dom";
 import "../login/styles/LoginRightCard.css";
 
 function SignUpRightCard() {
-
-  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4100";
 
   const [formData, setFormData] = useState({
     fullname: "",
@@ -33,10 +31,7 @@ function SignUpRightCard() {
     setMessage("");
 
     try{
-      await axios.post(
-        `${API_BASE_URL}/api/v1/auth/register`, formData,
-        { withCredentials: true } // allows cookies from backend
-      );
+      await apiClient.post("/api/v1/auth/register", formData);
 
       setMessage("Registration successful!");
       setFormData({ fullname: "", email: "", phone: "", password: "" });
@@ -47,8 +42,13 @@ function SignUpRightCard() {
      
     } catch (err) {
       console.error(err);
-      if (err.response && err.response.data?.error) {
-        setMessage(err.response.data.error);
+      // The server explains what went wrong, e.g. "User already exists" or
+      // "Too many accounts created from this network".
+      const data = err.response?.data;
+      if (data?.errors?.length) {
+        setMessage(Object.values(data.errors[0])[0]);
+      } else if (data?.message || data?.error) {
+        setMessage(data.message || data.error);
       } else {
         setMessage("Something went wrong, Try again.");
       } 

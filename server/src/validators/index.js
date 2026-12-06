@@ -46,7 +46,7 @@ const userLoginValidator = () => {
 
 const userChangeCurrentPasswordValidator = () => {
   return[
-    body("oldPasword")
+    body("oldPassword")
       .notEmpty()
       .withMessage("Old Password is required"),
     body("newPassword")

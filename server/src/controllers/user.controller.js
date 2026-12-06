@@ -1,4 +1,5 @@
 import {
+  findUserById,
   findUserByEmail,
   createUser,
   updateUser,
@@ -12,6 +13,7 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
 import { generateAccessAndRefreshTokens } from "./auth.controllers.js";
 import { cookieOptions, loginCookieOptions } from "../utils/cookie-options.js";
+import jwt from "jsonwebtoken";
 
 
 // Register User
@@ -69,18 +71,18 @@ const login = asyncHandler(async(req, res) => {
 
   const user = await findUserByEmail(email);
 
-  if(!user){
-    throw new ApiError(400, "User does not exist")
-  }
+  // Same answer for "no such email" and "wrong password", so the login form
+  // can't be used to find out which emails have accounts.
+  const isPasswordValid = user ? await isPasswordCorrect(user, password) : false;
 
-  const isPasswordValid = await isPasswordCorrect(user, password);
-
-  if(!isPasswordValid){
-    throw new ApiError(400, "Invalid Credentials");
+  if(!user || !isPasswordValid){
+    throw new ApiError(401, "Invalid email or password");
   }
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user.id);
 
+  // The tokens travel only in httpOnly cookies, which page scripts cannot
+  // read. They are deliberately left out of the JSON body.
   return res
     .status(200)
     .cookie("accessToken", accessToken, loginCookieOptions)
@@ -88,19 +90,29 @@ const login = asyncHandler(async(req, res) => {
     .json(
       new ApiResponse(
         200,
-        {
-          user: toPublicUser(user),
-          accessToken,
-          refreshToken
-        },
+        { user: toPublicUser(user) },
         "User logged in successfully"
       )
     )
 });
 
 // Logout User
+// Needs no valid access token: it always clears the cookies, and if the
+// refresh token is genuine it is also wiped from the database so it can never
+// be used again.
 const logoutUser = asyncHandler(async (req, res) => {
-  await updateUser(req.user._id, { refreshToken: null });
+  const refreshToken = req.cookies?.refreshToken;
+  if (refreshToken) {
+    try {
+      const decoded = jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET);
+      const user = await findUserById(decoded?._id);
+      if (user && user.refreshToken === refreshToken) {
+        await updateUser(user.id, { refreshToken: null });
+      }
+    } catch {
+      // Expired or fake token: nothing stored to wipe. Still clear cookies.
+    }
+  }
 
   return res
     .status(200)

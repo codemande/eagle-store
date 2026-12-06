@@ -1,13 +1,27 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import apiClient, { SESSION_EXPIRED_EVENT } from "../services/apiClient";
 import AuthContext from "./AuthContext";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4100";
-const AUTH_URL = `${API_BASE_URL}/api/v1/auth`;
+const AUTH_PATH = "/api/v1/auth";
 
 // Pulls the server's message out of a failed request.
 const errorMessage = (error, fallback) =>
   error.response?.data?.message || error.response?.data?.error || fallback;
+
+// Keys older versions of the site may have left in browser storage. Login
+// now lives only in httpOnly cookies, so these are wiped on every load.
+const LEGACY_KEYS = ["user", "token", "accessToken", "refreshToken", "authToken"];
+
+function clearLegacyStorage() {
+  for (const key of LEGACY_KEYS) {
+    try {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    } catch {
+      // Storage can be blocked (private mode); nothing to clear then.
+    }
+  }
+}
 
 export const AuthProvider = ({ children }) => {
 
@@ -15,47 +29,34 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // On page load, ask the server who is logged in. The login cookies are sent
-  // automatically. If the short-lived access token has expired, swap the
-  // refresh token for a new one and ask again.
   useEffect(() => {
-    async function fetchCurrentUser() {
-      const res = await axios.get(`${AUTH_URL}/current-user`, { withCredentials: true });
-      return res.data.data;
-    }
+    clearLegacyStorage();
 
+    // On page load, ask the server who is logged in. The login cookies are
+    // sent automatically; if the access token has expired, apiClient swaps
+    // the refresh token for new cookies and asks again.
     async function restoreSession() {
       try {
-        setUser(await fetchCurrentUser());
-      } catch (error) {
-        if (error.response?.status !== 401) {
-          setUser(null);
-          return;
-        }
-        try {
-          await axios.post(`${AUTH_URL}/refresh-token`, {}, { withCredentials: true });
-          setUser(await fetchCurrentUser());
-        } catch {
-          setUser(null);
-        }
+        const res = await apiClient.get(`${AUTH_PATH}/current-user`);
+        setUser(res.data.data);
+      } catch {
+        setUser(null);
       } finally {
         setLoading(false);
       }
     }
-
-    // Older versions saved the user here; the cookies are the source of truth now.
-    localStorage.removeItem("user");
     restoreSession();
+
+    // The session ran out mid-visit (refresh token expired or revoked).
+    const onExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, []);
 
   // Returns { ok, message } so the login page knows whether to move on.
   async function login(email, password) {
     try {
-      const res = await axios.post(
-        `${AUTH_URL}/login`,
-        { email, password },
-        { withCredentials: true }
-      );
+      const res = await apiClient.post(`${AUTH_PATH}/login`, { email, password });
       setUser(res.data.data.user);
       return { ok: true, message: res.data.message };
     } catch (error) {
@@ -65,7 +66,7 @@ export const AuthProvider = ({ children }) => {
 
   async function logout() {
     try {
-      const res = await axios.post(`${AUTH_URL}/logout`, {}, { withCredentials: true });
+      const res = await apiClient.post(`${AUTH_PATH}/logout`, {});
       return res.data.message;
     } catch (error) {
       return errorMessage(error, "Logout failed");

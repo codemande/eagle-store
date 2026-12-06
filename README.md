@@ -119,6 +119,33 @@ If Supabase says the `role` column does not exist (only possible if your tables 
 before it was in the schema), run [`supabase/add-role-column.sql`](supabase/add-role-column.sql) first.
 New sign-ups are always plain users; the role can only be changed in the database.
 
+## Login and security
+
+- **Login lives in cookies only.** Logging in sets two `httpOnly` cookies (`accessToken`, short-lived,
+  and `refreshToken`, 10 days). Page scripts can't read them and the server never puts the tokens in
+  a response body, so nothing about the login is kept in `localStorage`. The client's `apiClient`
+  sends the cookies with every request and, when the access token runs out, gets new cookies from
+  `/api/v1/auth/refresh-token` and retries once. Logout always clears both cookies, even if the access
+  token has already expired.
+- **Allowed websites (CORS).** `CLIENT_URL` in `server/.env` can list several sites, separated by commas,
+  for example `CLIENT_URL=http://localhost:5173,https://your-site.vercel.app`. Outside production,
+  `http://localhost:5173` is always allowed. When you deploy the API, add your Vercel URL there.
+- **Security headers.** `helmet` adds the standard protective headers to every response.
+- **Rate limits** (per visitor IP; going over gives HTTP 429 with a message):
+
+  | What | Limit |
+  | --- | --- |
+  | Whole API | 300 requests per 15 minutes |
+  | Login | 10 **failed** attempts per 15 minutes (successful logins don't count) |
+  | Register | 5 per hour |
+  | Forgot password / resend verification email | 5 per hour |
+  | Reset password, change password | 10 per 15 minutes |
+  | Refresh session | 60 per 15 minutes |
+
+  The limits are kept in the server's memory, so restarting the server resets them.
+- **Behind a hosting proxy** (Render, Railway, Fly, etc.) the server trusts one proxy hop when
+  `NODE_ENV=production`, so each visitor gets their own limit. Change it with `TRUST_PROXY` if needed.
+
 ## Staying inside the free plan
 
 - **Limits that matter here**: 500 MB database, 2 active projects per account, no automatic backups.

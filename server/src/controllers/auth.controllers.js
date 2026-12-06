@@ -33,7 +33,8 @@ const generateAccessAndRefreshTokens = async (userId) => {
 };
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-  const incomingRefreshToken = req.cookies.refreshToken || req.body.refreshToken;
+  // Cookie only: the refresh token is never readable by page scripts.
+  const incomingRefreshToken = req.cookies?.refreshToken;
 
   if(!incomingRefreshToken){
     throw new ApiError(401, "Unauthorized access");
@@ -60,11 +61,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
       .cookie("accessToken", accessToken, loginCookieOptions)
       .cookie("refreshToken", newRefreshToken, loginCookieOptions)
       .json(
-        new ApiResponse(
-          200,
-          { accessToken, refreshToken: newRefreshToken },
-          "Access token refreshed"
-        )
+        new ApiResponse(200, {}, "Access token refreshed")
       )
   } catch (error) {
     throw new ApiError(401, "invalid refresh token");
@@ -76,8 +73,20 @@ const forgotPasswordRequest = asyncHandler(async (req, res) => {
 
   const user = await findUserByEmail(email);
 
+  // Same reply whether or not the email has an account, so this form can't be
+  // used to find out who is registered.
+  const reply = () => res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        {},
+        "If that email has an account, a password reset link has been sent to it"
+      )
+    );
+
   if(!user){
-    throw new ApiError(404, "User does not exist", []);
+    return reply();
   }
 
   const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
@@ -96,15 +105,7 @@ const forgotPasswordRequest = asyncHandler(async (req, res) => {
     ),
   });
 
-  return res
-    .status(200)
-    .json(
-      new ApiResponse(
-        200,
-        {},
-        "Password reset mail has been sent to your email ID"
-      )
-    )
+  return reply();
 })
 
 const resetForgotPassword = asyncHandler(async (req, res) => {
@@ -117,10 +118,12 @@ const resetForgotPassword = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Token is invalid or expired")
   }
 
+  // Also log out every device: a reset usually means the old password leaked.
   await updateUser(user.id, {
     forgotPasswordToken: undefined,
     forgotPasswordExpiry: undefined,
     password: newPassword,
+    refreshToken: null,
   });
 
   return res
