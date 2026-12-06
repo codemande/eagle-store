@@ -7,6 +7,7 @@ import {
   trustProxySetting,
 } from "./middlewares/security.middleware.js";
 import { notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
+import { stripeWebhook } from "./controllers/payment.controller.js";
 
 const app = express();
 
@@ -18,6 +19,10 @@ app.disable("x-powered-by");
 // Security headers, then CORS (localhost:5173 in dev + every URL in CLIENT_URL).
 app.use(securityHeaders);
 app.use(corsMiddleware());
+
+// Stripe webhook: must read the raw body (to check Stripe's signature), so it
+// is registered before express.json(). Stripe's servers call it, not browsers.
+app.post("/api/v1/payments/webhook", express.raw({ type: "application/json", limit: "1mb" }), stripeWebhook);
 
 // Basic configurations (small body limit: this API only takes short forms)
 app.use(express.json({ limit: "100kb" }));
@@ -32,10 +37,14 @@ app.use("/api/v1", apiLimiter);
 import healthCheckRouter from "./routes/healthcheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
 import productRoutes from "./routes/product.routes.js";
+import orderRoutes from "./routes/order.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
 
 app.use("/api/v1/healthcheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
+app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 
 // Errors: unknown routes get a JSON 404, and every error (thrown in a route,
 // a rejected promise, bad JSON, etc.) ends in errorHandler, which always

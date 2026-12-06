@@ -125,9 +125,9 @@ function Header() {
                       <UserRound size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
                       My Account
                     </Link>
-                    <Link to="/account" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
+                    <Link to="/orders" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
                       <Package size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
-                      Order
+                      My Orders
                     </Link>
                     <Link to="/account" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
                       <Mail size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
@@ -193,6 +193,9 @@ function Header() {
             <>
               <Link to="/account" className="mobile-nav-icon-link" onClick={closeMenu}>
                 <UserRound size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> My Account
+              </Link>
+              <Link to="/orders" className="mobile-nav-icon-link" onClick={closeMenu}>
+                <Package size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> My Orders
               </Link>
               <button type="button" className="mobile-nav-icon-link mobile-nav-logout" onClick={handleLogout}>
                 <LogOut size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Logout

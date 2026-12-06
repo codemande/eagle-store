@@ -61,8 +61,9 @@ create index if not exists products_featured_idx
   on public.products (created_at desc) where is_featured;
 
 -- --------------------------------------------------------------- orders
--- Not used by the API yet (checkout is client-side only today). The tables
--- are here so an orders endpoint can be added without another migration.
+-- Written by the orders API (server/src/models/order.models.js). Prices are
+-- computed on the server from the products table, never taken from the browser.
+-- Tables made before checkout existed: run add-order-payment-columns.sql once.
 create table if not exists public.orders (
   id               uuid primary key default gen_random_uuid(),
   user_id          uuid not null references public.users (id) on delete restrict,
@@ -72,9 +73,22 @@ create table if not exists public.orders (
   shipping_fee     numeric(10, 2) not null default 0 check (shipping_fee >= 0),
   total            numeric(10, 2) not null default 0 check (total >= 0),
   shipping_address jsonb,
+  currency         text not null default 'usd',
+  -- 'stripe' (Stripe Checkout, test mode) or 'demo' (no Stripe keys set)
+  payment_provider text check (payment_provider in ('stripe', 'demo')),
+  -- Stripe Checkout Session id (cs_test_...) for Stripe payments
+  payment_reference text,
+  paid_at          timestamptz,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
+
+-- Tables created by an older version of this file: add the payment columns.
+alter table public.orders
+  add column if not exists currency text not null default 'usd',
+  add column if not exists payment_provider text check (payment_provider in ('stripe', 'demo')),
+  add column if not exists payment_reference text,
+  add column if not exists paid_at timestamptz;
 
 create index if not exists orders_user_id_created_at_idx
   on public.orders (user_id, created_at desc);

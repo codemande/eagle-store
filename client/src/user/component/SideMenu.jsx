@@ -26,7 +26,7 @@ function SideMenu() {
         </div>
       </NavLink>
 
-      <NavLink to="/shop" className={({ isActive }) => isActive ? "sideMenu-container-item active" : "sideMenu-container-item"}>
+      <NavLink to="/orders" className={({ isActive }) => isActive ? "sideMenu-container-item active" : "sideMenu-container-item"}>
         <div>
           <LiaBoxOpenSolid className="sideMenu-container-icon" /> 
           <span className="sideMenu-container-title">Orders</span>

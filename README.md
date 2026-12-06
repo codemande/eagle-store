@@ -146,6 +146,84 @@ New sign-ups are always plain users; the role can only be changed in the databas
 - **Behind a hosting proxy** (Render, Railway, Fly, etc.) the server trusts one proxy hop when
   `NODE_ENV=production`, so each visitor gets their own limit. Change it with `TRUST_PROXY` if needed.
 
+## Checkout and payments (Stripe test mode, free)
+
+Shoppers must be logged in to check out, so every order shows up under **My Orders**
+(header account menu > My Orders, or `/orders`).
+
+How an order works:
+
+1. The checkout form sends only product ids and quantities. The server looks up the names and
+   prices in the `products` table, saves the order as **pending**, and opens a payment.
+2. **With Stripe keys:** the shopper is sent to Stripe's own checkout page (test mode, no real money).
+   After paying, Stripe sends them back to `/order/success/<order id>`, the server checks the payment
+   with Stripe, and the order becomes **paid**. The Stripe webhook does the same check on its own, so
+   the order is marked paid even if the shopper closes the tab.
+3. **Without Stripe keys:** a clearly labelled **demo payment** page is shown instead, so the site
+   always works. Demo payment is switched off automatically once Stripe keys are set.
+4. The cart is emptied only after the payment is confirmed. Cancelling on Stripe brings the shopper
+   back to checkout with the cart intact; an unpaid order can be paid later from its order page.
+
+Test card: **4242 4242 4242 4242**, any future date (e.g. 12/34), any CVC, any postcode.
+Prices are in US dollars and shipping is free.
+
+### Set up Stripe (about 10 minutes, free)
+
+1. Create a free account at <https://dashboard.stripe.com/register>. You do **not** need to activate
+   payments or add bank details: test mode/sandbox works straight away.
+2. Make sure you are in **test mode / a sandbox** (the dashboard shows a "Test mode" or "Sandbox" banner).
+3. Open **Developers > API keys** and copy the **Secret key**. It must start with `sk_test_`.
+   Never use a key starting with `sk_live_` for this project.
+4. In `server/.env` add `STRIPE_SECRET_KEY=` followed by that key. Never put it in `client/`, git or chat.
+5. In the `server` folder run `npm install` (adds the `stripe` package), then `npm run dev`.
+   The terminal should say `Payments: Stripe TEST mode`.
+
+At this point checkout already works with Stripe: orders are confirmed when the shopper returns
+to the site. The webhook below is optional but recommended.
+
+### Webhook on your computer (optional, recommended)
+
+1. Install the Stripe CLI: on a Mac, `brew install stripe/stripe-cli/stripe`
+   (other systems: <https://docs.stripe.com/stripe-cli>).
+2. Run `stripe login` and approve in the browser.
+3. With the server running, open a third terminal and run:
+
+   ```bash
+   stripe listen --forward-to localhost:4100/api/v1/payments/webhook
+   ```
+
+4. It prints `Your webhook signing secret is whsec_...`. Put that in `server/.env` as
+   `STRIPE_WEBHOOK_SECRET=whsec_...` and restart the server. Keep `stripe listen` running while testing.
+
+### Webhook once the API is deployed
+
+In the Stripe dashboard open **Developers > Webhooks > Add endpoint**, use
+`https://<your-api>/api/v1/payments/webhook`, choose the events
+`checkout.session.completed` and `checkout.session.async_payment_succeeded`, then copy that
+endpoint's signing secret into `STRIPE_WEBHOOK_SECRET` on the host. Also set `CLIENT_URL` so its
+**first** address is your live site: Stripe sends shoppers back there after paying.
+
+### Orders API
+
+All need login. Admin routes need `role = 'admin'` (see "Admin accounts").
+
+| Route | What it does |
+| --- | --- |
+| `POST /api/v1/orders` | Create an order `{ items: [{ productId, quantity }], customer: { name, email, phone, address } }` and start payment |
+| `GET /api/v1/orders` | My orders, newest first |
+| `GET /api/v1/orders/:id` | One order (own order, or any order for an admin) |
+| `POST /api/v1/orders/:id/pay` | Pay again for a pending order |
+| `POST /api/v1/orders/:id/confirm-payment` | Check the payment with Stripe after returning from it |
+| `POST /api/v1/orders/:id/demo-pay` | Demo payment (only when Stripe keys are not set) |
+| `GET /api/v1/orders/admin/all?status=paid` | Admin: all orders, with customer name and email |
+| `PATCH /api/v1/orders/:id/status` | Admin: `{ status }` = pending, paid, shipped, delivered or cancelled |
+| `GET /api/v1/payments/config` | Public: `stripe` or `demo` mode |
+| `POST /api/v1/payments/webhook` | Called by Stripe only (checked with the signing secret) |
+
+Placing orders and starting payments is limited to 20 per 15 minutes per visitor.
+If your tables were created before checkout existed, run
+[`supabase/add-order-payment-columns.sql`](supabase/add-order-payment-columns.sql) once in the SQL Editor.
+
 ## Staying inside the free plan
 
 - **Limits that matter here**: 500 MB database, 2 active projects per account, no automatic backups.
@@ -165,6 +243,6 @@ New sign-ups are always plain users; the role can only be changed in the databas
 | --- | --- |
 | `users` | Accounts: email and phone are unique, bcrypt password hash, refresh token, email-verification and reset-password tokens (stored hashed) |
 | `products` | Catalogue: unique `slug`, `price` as `numeric(10,2)`, `category` is `indoor` or `outdoor` |
-| `orders`, `order_items` | Ready for a future checkout endpoint; the API does not use them yet |
+| `orders`, `order_items` | Orders from checkout: status, totals (worked out on the server), shipping details, payment info, and a snapshot of each item's name and price |
 
 The API still returns the same JSON shape as before (camelCase fields plus `_id`), so the client did not need changes.

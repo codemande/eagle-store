@@ -16,6 +16,10 @@ import { PrivateRoute } from "./context/PrivateRoute";
 import Product from "./pages/Product";
 import Account from "./user/Account";
 import NotFound from "./pages/NotFound";
+import DemoPayment from "./pages/DemoPayment";
+import OrderSuccess from "./pages/OrderSuccess";
+import MyOrders from "./pages/MyOrders";
+import OrderDetail from "./pages/OrderDetail";
 
 function App() {
 
@@ -45,6 +49,35 @@ function App() {
         element={
           <PrivateRoute>
             <Account />
+          </PrivateRoute>
+        }
+      />
+      {/* Checkout payment and orders: members only */}
+      <Route path="/checkout/pay/:id"
+        element={
+          <PrivateRoute>
+            <DemoPayment />
+          </PrivateRoute>
+        }
+      />
+      <Route path="/order/success/:id"
+        element={
+          <PrivateRoute>
+            <OrderSuccess />
+          </PrivateRoute>
+        }
+      />
+      <Route path="/orders"
+        element={
+          <PrivateRoute>
+            <MyOrders />
+          </PrivateRoute>
+        }
+      />
+      <Route path="/orders/:id"
+        element={
+          <PrivateRoute>
+            <OrderDetail />
           </PrivateRoute>
         }
       />

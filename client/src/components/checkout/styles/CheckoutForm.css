@@ -111,3 +111,9 @@ input:focus,
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.checkoutForm-summary-note{
+  font-size: 13px;
+  color: #777;
+  margin: -6px 0 12px;
+}

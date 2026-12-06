@@ -1,7 +1,11 @@
-import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import useCart from "../../context/useCart";
+import AuthContext from "../../context/AuthContext";
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import { createOrder, getPaymentConfig, goToPayment } from "../../services/orderService";
+import TestCardHint from "../orders/TestCardHint";
+import { formatMoney } from "../orders/orderFormat";
 import "./styles/CheckoutForm.css"
 import "../ThankYou/ThankYouDetails.css";
 
@@ -62,17 +66,52 @@ function validateForm(form) {
   return errors;
 }
 
+// Fills the form from the logged-in account (the shopper can still edit it).
+function formFromUser(user) {
+  if (!user) return EMPTY_FORM;
+  return {
+    ...EMPTY_FORM,
+    name: user.fullname || "",
+    email: user.email || "",
+    phone: user.phone || "",
+  };
+}
+
 function CheckoutForm() {
-  const { cart, clearCart } = useCart();
+  const { cart } = useCart();
+  const { user, loading } = useContext(AuthContext);
 
   const navigate = useNavigate();
+  const location = useLocation();
+  // Stripe sends the shopper back here with ?cancelled=<order id> if they
+  // close the payment page. Their cart is untouched.
+  const cancelledOrderId = new URLSearchParams(location.search).get("cancelled");
 
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => formFromUser(user));
+  const [paymentMode, setPaymentMode] = useState(null);
   const [errors, setErrors] = useState({});
   // A field only shows its error after the user has left it (or pressed Place Order)
   const [touched, setTouched] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+
+  // The session is restored after the first render: fill the form once it is.
+  const prefilled = useRef(Boolean(user));
+  useEffect(() => {
+    if (user && !prefilled.current) {
+      prefilled.current = true;
+      setForm((prev) => ({
+        name: prev.name || user.fullname || "",
+        email: prev.email || user.email || "",
+        phone: prev.phone || user.phone || "",
+        address: prev.address,
+      }));
+    }
+  }, [user]);
+
+  useEffect(() => {
+    getPaymentConfig().then((config) => setPaymentMode(config.mode));
+  }, []);
 
   const fieldRefs = {
     name: useRef(null),
@@ -99,7 +138,7 @@ function CheckoutForm() {
   // calculate total price
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     if (isSubmitting) return; // to prevent double submissions
     setSubmitError("");
@@ -122,39 +161,27 @@ function CheckoutForm() {
 
     setIsSubmitting(true);
 
+    const customer = {
+      name: form.name.trim(),
+      email: form.email.trim().toLowerCase(),
+      phone: form.phone.trim(),
+      address: form.address.trim(),
+    };
+
     try {
-      const customer = {
-        name: form.name.trim(),
-        email: form.email.trim().toLowerCase(),
-        phone: form.phone.trim(),
-        address: form.address.trim(),
-      };
-
-      const orderData = {
-        items: cart,
-        customer,
-        total,
-        ref: Math.floor(100000 + Math.random() * 900000), // 6-digit reference
-        date: new Date().toISOString(),
-      };
-
-      // save orders to localStorage (there is no orders API yet)
-      let orders = [];
-      try {
-        const saved = JSON.parse(localStorage.getItem("orders"));
-        if (Array.isArray(saved)) orders = saved;
-      } catch {
-        // saved orders were not valid JSON: start a fresh list
-      }
-      orders.push(orderData);
-      localStorage.setItem("orders", JSON.stringify(orders));
-
-      // go to thank-you page with the order, then empty the cart
-      navigate("/thank-you", { state: { orderData } });
-      clearCart();
+      // The server saves the order as "pending" (with its own prices) and
+      // says where to pay: Stripe's checkout page, or the demo payment page.
+      // The cart is only emptied once the payment has gone through.
+      const { payment } = await createOrder(cart, customer);
+      goToPayment(payment, navigate);
+      // Stripe: the browser is now leaving the site, so keep the button disabled.
+      if (payment?.mode !== "stripe") setIsSubmitting(false);
     } catch (err) {
-      console.error("Order submit failed:", err);
-      setSubmitError("Something went wrong while placing your order. Please try again.");
+      if (err.status === 401) {
+        setSubmitError("Your session has ended. Please log in again to place your order.");
+      } else {
+        setSubmitError(err.message);
+      }
       setIsSubmitting(false);
     }
   }
@@ -165,6 +192,19 @@ function CheckoutForm() {
         <h2>Your cart is empty <ShoppingCartIcon style={{fontSize:"35px", verticalAlign: "middle"}}/> </h2>
         <Link to="/shop" className="thankYouDetails-btn">
           Shop Now
+        </Link>
+      </div>
+    );
+  }
+
+  // Orders belong to an account (so they show up in My Orders): log in first.
+  if (!loading && !user) {
+    return (
+      <div className="thankYouDetails-container">
+        <h2>Please log in to check out</h2>
+        <p>Log in or create a free account so you can track your order under My Orders. Your cart is saved.</p>
+        <Link to="/login" state={{ from: "/checkout" }} className="thankYouDetails-btn">
+          Log in to continue
         </Link>
       </div>
     );
@@ -226,20 +266,31 @@ function CheckoutForm() {
           return(
             <div className="checkoutForm-summary-flex" key={item._id}>
               <p>{item.name} (x{item.qty})</p>
-              <p>${(item.price * item.qty).toLocaleString()}</p>
+              <p>{formatMoney(item.price * item.qty)}</p>
             </div>
           )
         })}
+        <div className="checkoutForm-summary-flex">
+          <p>Shipping</p>
+          <p>Free</p>
+        </div>
         <hr />
         <div className="checkoutForm-summary-flex">
           <p className="checkoutForm-summary-total">Total</p>
-          <p>${total.toLocaleString()}</p>
+          <p>{formatMoney(total)}</p>
         </div>
+        <p className="checkoutForm-summary-note">Prices are checked again when you place the order.</p>
+        {cancelledOrderId && !submitError && (
+          <p className="checkoutForm-error checkoutForm-submit-error" role="status">
+            Payment was cancelled, so nothing was charged. Your cart is still here: place the order again when you are ready.
+          </p>
+        )}
+        {paymentMode && <TestCardHint mode={paymentMode} />}
         {submitError && (
           <p className="checkoutForm-error checkoutForm-submit-error" role="alert">{submitError}</p>
         )}
         <button type="submit" className="checkoutForm-summary-btn" disabled={isSubmitting}>
-          {isSubmitting ? "Processing..." : "Place Order"}
+          {isSubmitting ? "Processing..." : paymentMode === "stripe" ? "Place Order and Pay" : "Place Order"}
         </button>
       </div>
     </form>

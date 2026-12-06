@@ -128,6 +128,14 @@ export const refreshLimiter = limiter({
   message: "Too many session refresh requests. Please try again later.",
 });
 
+// Placing an order or starting a payment: plenty for a real shopper, but
+// stops scripts from filling the orders table or hammering Stripe.
+export const orderLimiter = limiter({
+  windowMinutes: 15,
+  max: 20,
+  message: "Too many checkout attempts. Please wait a few minutes and try again.",
+});
+
 // ---------------------------------------------------------------------------
 // Proxy setting
 // ---------------------------------------------------------------------------

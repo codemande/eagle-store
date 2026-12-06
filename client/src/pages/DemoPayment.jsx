@@ -1,0 +1,106 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Lock } from "lucide-react";
+import PageHero from "../components/orders/PageHero";
+import HomeDivider2 from "../components/home/HomeDivider2";
+import Footer from "../components/Footer";
+import OrderItems from "../components/orders/OrderItems";
+import TestCardHint from "../components/orders/TestCardHint";
+import { formatMoney } from "../components/orders/orderFormat";
+import { demoPay, getOrder } from "../services/orderService";
+import useCart from "../context/useCart";
+import "../components/orders/Orders.css";
+
+// Used only when the server has no Stripe keys. It looks like a card form so
+// the checkout flow can be shown end to end, but nothing is sent anywhere:
+// the card fields are never submitted, and no money moves.
+function DemoPayment() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { clearCart } = useCart();
+
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState("");
+  const [paying, setPaying] = useState(false);
+
+  useEffect(() => {
+    getOrder(id)
+      .then((o) => {
+        // Already paid (e.g. Back button): show the confirmation instead.
+        if (o.status !== "pending") navigate(`/order/success/${o._id}`, { replace: true });
+        else setOrder(o);
+      })
+      .catch((err) => setError(err.message));
+  }, [id, navigate]);
+
+  async function handlePay(e) {
+    e.preventDefault();
+    if (paying) return;
+    setPaying(true);
+    setError("");
+    try {
+      await demoPay(id);
+      clearCart();
+      navigate(`/order/success/${id}`, { replace: true });
+    } catch (err) {
+      setError(err.message);
+      setPaying(false);
+    }
+  }
+
+  return (
+    <div className="pages-header-container">
+      <PageHero image="/images/checkout/checkout-header.jpg" kicker="PAYMENT" title="Almost there" />
+
+      <main className="order-page">
+        {!order && !error && <p>Loading your order...</p>}
+        {!order && error && (
+          <div className="order-card">
+            <p className="order-error" role="alert">{error}</p>
+            <Link to="/orders" className="order-btn">Go to My Orders</Link>
+          </div>
+        )}
+
+        {order && (
+          <div className="order-card">
+            <span className="demo-pay-badge">DEMO PAYMENT</span>
+            <h2>Pay {formatMoney(order.total)}</h2>
+            <p className="order-card-sub">Order #{order.orderNumber}</p>
+
+            <OrderItems order={order} />
+
+            <form className="demo-pay-form" onSubmit={handlePay}>
+              <TestCardHint mode="demo" />
+              {/* Display only: these values are never sent to the server. */}
+              <label htmlFor="demo-card">Card number</label>
+              <input id="demo-card" defaultValue="4242 4242 4242 4242" inputMode="numeric" autoComplete="off" />
+              <div className="demo-pay-row">
+                <div>
+                  <label htmlFor="demo-exp">Expiry</label>
+                  <input id="demo-exp" defaultValue="12/34" autoComplete="off" />
+                </div>
+                <div>
+                  <label htmlFor="demo-cvc">CVC</label>
+                  <input id="demo-cvc" defaultValue="123" autoComplete="off" />
+                </div>
+              </div>
+
+              {error && <p className="order-error" role="alert">{error}</p>}
+
+              <button type="submit" className="order-btn" disabled={paying}>
+                <Lock size={16} aria-hidden="true" />
+                {paying ? "Processing..." : `Pay ${formatMoney(order.total)} (demo)`}
+              </button>
+              <Link to="/cart" className="order-back" style={{ marginTop: 16 }}>Back to cart</Link>
+            </form>
+          </div>
+        )}
+      </main>
+
+      <HomeDivider2 />
+      <Footer />
+    </div>
+  );
+}
+
+export default DemoPayment;

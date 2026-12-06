@@ -1,6 +1,5 @@
 import { useState, useContext } from "react";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../../context/AuthContext";
 import "./styles/LoginRightCard.css";
 
@@ -15,6 +14,11 @@ function LoginRightCard() {
   const [timer, setTimer] = useState(null); // clear error message 
 
   const navigate = useNavigate();
+  const location = useLocation();
+  // Where to go after logging in: the page that sent the user here (e.g.
+  // checkout or My Orders), or the home page. Only paths on this site.
+  const from = location.state?.from;
+  const afterLogin = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/";
 
   const { login, loading } = useContext(AuthContext);
 
@@ -33,7 +37,7 @@ function LoginRightCard() {
 
       const newTimer = setTimeout(() => {
         setShowPopUp(false);
-        if (ok) navigate("/");
+        if (ok) navigate(afterLogin, { replace: true });
         setMessage("");
       }, 2000);
 

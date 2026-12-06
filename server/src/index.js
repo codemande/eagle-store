@@ -3,6 +3,7 @@
 import "dotenv/config";
 import app from "./app.js";
 import connectDB from "./db/index.js";
+import { describePaymentMode } from "./utils/payments.js";
 
 const PORT = process.env.PORT || 4100;
 
@@ -20,6 +21,7 @@ connectDB()
   .then(() => {
     const server = app.listen(PORT, () => {
       console.log(`Server running at http://localhost:${PORT}`);
+      console.log(` ${describePaymentMode()}`);
     });
     server.on("error", (err) => {
       if (err.code === "EADDRINUSE") {
