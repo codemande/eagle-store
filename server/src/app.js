@@ -6,6 +6,7 @@ import {
   apiLimiter,
   trustProxySetting,
 } from "./middlewares/security.middleware.js";
+import { notFoundHandler, errorHandler } from "./middlewares/error.middleware.js";
 
 const app = express();
 
@@ -36,24 +37,10 @@ app.use("/api/v1/healthcheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
 
-// Unknown API routes get a JSON 404 instead of Express's HTML page.
-app.use("/api/v1", (req, res) => {
-  res.status(404).json({ success: false, message: "Route not found", errors: [] });
-});
-
-// Send errors as JSON ({ success, message }) so the client can show the
-// real reason, e.g. "Invalid Credentials", instead of an HTML error page.
-// eslint-disable-next-line no-unused-vars
-app.use((err, req, res, next) => {
-  const statusCode = err.statusCode || err.status || 500;
-  if (statusCode >= 500) console.error(err);
-  // In production, don't show visitors internal details (database errors etc.).
-  const hideDetails = statusCode >= 500 && process.env.NODE_ENV === "production";
-  res.status(statusCode).json({
-    success: false,
-    message: hideDetails ? "Something went wrong" : err.message || "Something went wrong",
-    errors: err.errors || [],
-  });
-});
+// Errors: unknown routes get a JSON 404, and every error (thrown in a route,
+// a rejected promise, bad JSON, etc.) ends in errorHandler, which always
+// answers { success: false, message, errors } and hides internals in production.
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

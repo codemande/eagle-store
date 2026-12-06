@@ -38,9 +38,12 @@ const createProduct = asyncHandler(async (req, res) => {
     );
 });
 
-// Get all Products
+// Get all Products. Optional ?search=term (or ?query=term) filters by
+// name, description or category, case-insensitive.
 const getAllProducts = asyncHandler(async(req, res) => {
-  const products = await listProducts();
+  const raw = req.query.search ?? req.query.query ?? "";
+  const search = Array.isArray(raw) ? raw[0] : raw;
+  const products = await listProducts({ search });
 
   return res
     .status(200)

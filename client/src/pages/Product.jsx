@@ -8,12 +8,14 @@ import Footer from "../components/Footer";
 import { MdClose } from "react-icons/md";
 import "./styles/Product.css";
 import { getProductBySlug } from "../services/productService";
+import NotFound from "./NotFound";
 
 function Product() {
   const { slug } = useParams();
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [notFound, setNotFound] = useState(false);
   const [qty, setQty] = useState(1);
   const { addToCart } = useCart();
   const [showPopUp, setShowPopUp] = useState(false);
@@ -48,10 +50,15 @@ function Product() {
       try {
         setLoading(true);
         setError(null);
+        setNotFound(false);
 
         const data = await getProductBySlug(slug);
         setProduct(data);
       } catch (err) {
+        if (String(err) === "Product not found") {
+          setNotFound(true);
+          return;
+        }
         console.error(err);
         setError("Failed to load product.");
       } finally {
@@ -71,8 +78,8 @@ function Product() {
   if (error)
     return <div className="container" style={{ padding: "2rem 0", color: "red" }}>{error}</div>;
 
-  if (!product)
-    return <div className="container" style={{ padding: "2rem 0" }}>Product not found.</div>;
+  if (notFound || !product)
+    return <NotFound />;
 
   return(
     <div>

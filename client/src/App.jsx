@@ -15,6 +15,7 @@ import Dashboard from "./users/Dashboard";
 import { PrivateRoute } from "./context/PrivateRoute";
 import Product from "./pages/Product";
 import Account from "./user/Account";
+import NotFound from "./pages/NotFound";
 
 function App() {
 
@@ -47,6 +48,8 @@ function App() {
           </PrivateRoute>
         }
       />
+      {/* Any other address shows the 404 page. Keep this last. */}
+      <Route path="*" element={<NotFound/>} />
     </Routes>
     
   )

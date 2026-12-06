@@ -1,0 +1,45 @@
+.notFound-container{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  padding: 90px 20px;
+  text-align: center;
+}
+
+.notFound-text{
+  font-size: 1.2rem;
+  font-weight: 300;
+  color: #555;
+  max-width: 520px;
+}
+
+.notFound-links{
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.notFound-button{
+  color: white;
+  text-decoration: none;
+  background-color: rgba(74, 137, 28, 0.99);
+  border: 1px solid rgba(74, 137, 28, 0.99);
+  padding: 14px 28px;
+  border-radius: 30px;
+  font-weight: 300;
+}
+
+.notFound-button:hover{
+  background-color: hsla(95, 66%, 27%, 0.99);
+}
+
+.notFound-button--outline{
+  background-color: transparent;
+  color: rgba(74, 137, 28, 0.99);
+}
+
+.notFound-button--outline:hover{
+  color: white;
+}

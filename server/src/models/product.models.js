@@ -33,17 +33,45 @@ const toProduct = (row) => {
   return product;
 };
 
+// Turns Supabase/Postgres errors into clear API errors. Client errors get a
+// plain message; database internals (constraint and table names) only go into
+// 500 errors, which errorHandler logs and hides in production.
 const handle = (error) => {
   if (error.code === "23505") throw new ApiError(409, "A product with this slug already exists");
-  if (error.code === "23514") throw new ApiError(400, `Invalid product data: ${error.message}`);
+  if (error.code === "23514") {
+    throw new ApiError(400, "Invalid product data: price and stock cannot be negative, and category must be \"indoor\" or \"outdoor\"");
+  }
+  if (error.code === "23502") throw new ApiError(400, "Invalid product data: a required field is missing");
+  if (error.code === "22P02") {
+    throw new ApiError(400, "Invalid product data: a field has the wrong type (for example, price must be a number)");
+  }
   throw new ApiError(500, `Database error: ${error.message}`);
 };
 
-export const listProducts = async () => {
-  const { data, error } = await supabase
-    .from(TABLE)
-    .select("*")
-    .order("created_at", { ascending: true });
+// Cleans a search term so it is safe inside a PostgREST "or" filter:
+// keeps letters, numbers, spaces, hyphens and apostrophes, and caps the length.
+export const cleanSearchTerm = (raw) =>
+  String(raw ?? "")
+    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 100);
+
+// Lists products. With `search`, only products whose name, description or
+// category contains the term (case-insensitive) are returned.
+export const listProducts = async ({ search } = {}) => {
+  let query = supabase.from(TABLE).select("*");
+
+  const term = cleanSearchTerm(search);
+  if (term) {
+    // Quoted so spaces in the term are kept exactly.
+    const pattern = `"%${term}%"`;
+    query = query.or(
+      `name.ilike.${pattern},description.ilike.${pattern},category.ilike.${pattern}`
+    );
+  }
+
+  const { data, error } = await query.order("created_at", { ascending: true });
   if (error) handle(error);
   return data.map(toProduct);
 };

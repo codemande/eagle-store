@@ -9,6 +9,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { FaUserAlt, FaRegUser, FaRegEnvelope } from "react-icons/fa";
 import AuthContext from "../context/AuthContext";
 import { BsBoxSeam } from "react-icons/bs";
+import SearchBox from "./search/SearchBox";
 import './styles/Header.css';
 
 function Header() {
@@ -112,6 +113,8 @@ function Header() {
               )}
             </li>
           </ul>
+
+          <SearchBox variant="header" />
           
           <span className="header-link-socials links">
             <a href="">
@@ -149,6 +152,7 @@ function Header() {
       {/* Mobile Nav Panel */}
       {menuOpen && (
         <div className="mobile-nav">
+          <SearchBox variant="mobile" onSearch={() => setMenuOpen(false)} />
           <Link to="/" onClick={() => setMenuOpen(false)}>
             Home
           </Link>

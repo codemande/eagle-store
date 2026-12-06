@@ -7,11 +7,12 @@ import { MdClose } from "react-icons/md";
 import "./styles/DisplayProduct.css";
 import "./styles/ShopProduct.css";
 import { getProducts } from "../../services/productService";
+import SearchBox from "../search/SearchBox";
 
 function ShopProduct() {
 
   const [params] = useSearchParams();
-  const q = params.get("query") || "";
+  const q = (params.get("search") || "").trim();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -65,7 +66,16 @@ function ShopProduct() {
     <div className="shopProduct-container">
 
       <div className="shopProduct-select-container">
-        <p className="shopProduct-count">Showing all 6 results</p>
+        <div className="shopProduct-search-wrap">
+          <SearchBox variant="page" />
+          {!loading && !error && (
+            <p className="shopProduct-count">
+              {q
+                ? `${items.length} ${items.length === 1 ? "result" : "results"} for "${q}"`
+                : `Showing all ${items.length} ${items.length === 1 ? "result" : "results"}`}
+            </p>
+          )}
+        </div>
         <select name="" id="" className="shopProduct-select">
           <option value="">Default sorting</option>
           <option value="">Sort by latest</option>
@@ -75,7 +85,21 @@ function ShopProduct() {
       </div>
 
       {loading && <p>Loading products...</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "red" }}>{String(error)}</p>}
+
+      {!loading && !error && items.length === 0 && (
+        <div className="shopProduct-empty">
+          <p className="shopProduct-empty-title">
+            {q ? `No plants match "${q}".` : "No products yet."}
+          </p>
+          {q && (
+            <p className="shopProduct-empty-text">
+              Try a different word, check the spelling, or{" "}
+              <Link to="/shop" className="shopProduct-empty-link">see all plants</Link>.
+            </p>
+          )}
+        </div>
+      )}
 
       <div>
 
