@@ -1,76 +1,197 @@
+/* Search box: header (on the dark hero), mobile menu and shop page.
+   Rules are scoped as ".search-box .x" so global input styles elsewhere
+   (e.g. the checkout form's `input { height; margin-bottom }`) can't leak in. */
+
 .search-box{
+  --search-green: rgba(74, 137, 28, 0.99);
+  --search-green-dark: hsla(95, 66%, 27%, 0.99);
+  --search-height: 40px;
+
   display: flex;
   align-items: center;
-  border-radius: 30px;
-  overflow: hidden;
+  gap: 6px;
+  height: var(--search-height);
+  padding: 0 4px 0 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  box-sizing: border-box;
 }
 
-.search-box-input{
+.search-box .search-box-icon{
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.search-box .search-box-input{
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 4px;
   border: none;
   outline: none;
   background: transparent;
-  font-size: 15px;
+  box-shadow: none;
   font-family: inherit;
-  padding: 8px 4px 8px 14px;
-  width: 100%;
-  min-width: 0;
+  font-size: 15px;
+  line-height: normal;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
-.search-box-button{
+.search-box .search-box-input:focus{
   border: none;
-  background: transparent;
-  cursor: pointer;
+  outline: none;
+  padding: 0 4px;
+}
+
+/* Hide the browser's own clear (x) button; we draw our own. */
+.search-box .search-box-input::-webkit-search-cancel-button,
+.search-box .search-box-input::-webkit-search-decoration{
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.search-box .search-box-clear{
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  padding: 8px 12px;
-  font-size: 18px;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background-color 0.2s, color 0.2s;
 }
 
-/* Header (desktop): sits on the dark hero image */
+.search-box .search-box-submit{
+  flex-shrink: 0;
+  height: calc(var(--search-height) - 10px);
+  padding: 0 14px;
+  margin: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  color: white;
+  background-color: var(--search-green);
+  transition: background-color 0.2s;
+}
+
+.search-box .search-box-submit:hover{
+  background-color: var(--search-green-dark);
+}
+
+.search-box .search-box-clear:focus-visible,
+.search-box .search-box-submit:focus-visible{
+  outline: 2px solid var(--search-green);
+  outline-offset: 2px;
+}
+
+/* --- Header (desktop): glassy pill on the dark hero image --- */
 .search-box--header{
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  width: 190px;
+  width: 230px;
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: white;
 }
 
-.search-box--header .search-box-input,
-.search-box--header .search-box-button{
+.search-box--header .search-box-input{
   color: white;
 }
 
 .search-box--header .search-box-input::placeholder{
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.search-box--header .search-box-clear{
+  color: white;
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.search-box--header .search-box-clear:hover{
+  background-color: rgba(255, 255, 255, 0.35);
 }
 
 .search-box--header:focus-within{
-  border-color: white;
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 3px rgba(74, 137, 28, 0.45);
 }
 
-/* Mobile menu and shop page: light background */
+/* The header has no room for a text button: round icon button instead. */
+.search-box .search-box-submit--icon{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--search-height) - 10px);
+  padding: 0;
+  font-size: 15px;
+}
+
+.search-box--header{
+  padding-left: 16px;
+}
+
+/* --- Mobile menu and shop page: white pill --- */
 .search-box--mobile,
 .search-box--page{
-  border: 1px solid #c9c9c9;
   background-color: white;
+  border-color: #d6d6d6;
+  color: #8a8a8a;
 }
 
-.search-box--mobile .search-box-button,
-.search-box--page .search-box-button{
-  color: rgba(74, 137, 28, 0.99);
+.search-box--mobile .search-box-input,
+.search-box--page .search-box-input{
+  color: #222;
+}
+
+.search-box--mobile .search-box-input::placeholder,
+.search-box--page .search-box-input::placeholder{
+  color: #9a9a9a;
+}
+
+.search-box--mobile .search-box-clear,
+.search-box--page .search-box-clear{
+  color: #666;
+  background-color: #eeeeee;
+}
+
+.search-box--mobile .search-box-clear:hover,
+.search-box--page .search-box-clear:hover{
+  color: white;
+  background-color: var(--search-green);
 }
 
 .search-box--mobile:focus-within,
 .search-box--page:focus-within{
-  border-color: rgba(74, 137, 28, 0.99);
+  border-color: var(--search-green);
+  box-shadow: 0 0 0 3px rgba(74, 137, 28, 0.15);
+  color: var(--search-green);
 }
 
 .search-box--page{
-  width: 320px;
+  --search-height: 44px;
+  width: 360px;
   max-width: 100%;
+}
+
+.search-box--mobile{
+  width: 100%;
 }
 
 @media (max-width: 1100px) {
   .search-box--header{
-    width: 150px;
+    width: 180px;
   }
 }
 
