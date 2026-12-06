@@ -1,0 +1,45 @@
+.site-notice{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background-color: rgba(74, 137, 28, 0.99);
+  color: white;
+  text-align: center;
+  animation: site-notice-in 0.25s ease;
+}
+
+.site-notice-close{
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  cursor: pointer;
+}
+
+.site-notice-close:hover{
+  background-color: rgba(255, 255, 255, 0.35);
+}
+
+.site-notice-close:focus-visible{
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+@keyframes site-notice-in {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: translateY(0); }
+}

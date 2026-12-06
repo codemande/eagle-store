@@ -30,9 +30,6 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-  const [message, setMessage] = useState("");
-  const [showPopUp, setShowPopUp] = useState(false); // logout notification
-  const [timer, setTimer] = useState(null); // clears the logout notification
   const { cart, removeFromCart } = useCart();
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -62,29 +59,14 @@ function Header() {
     };
   }, [userOpen]);
 
+  // Go home first, then log out: logging out on a members-only page (like
+  // My Account) would otherwise bounce to /login. The "logged out" notice is
+  // shown by AuthProvider, so it survives the page change.
   async function handleLogout() {
     setUserOpen(false);
     setMenuOpen(false);
-    const msg = await logout();
     navigate("/");
-    setMessage(msg);
-
-    // reset timer if already showing
-    if (timer) clearTimeout(timer);
-    setShowPopUp(true);
-
-    const newTimer = setTimeout(() => {
-      setShowPopUp(false);
-      setMessage("");
-    }, 5000);
-
-    setTimer(newTimer);
-  }
-
-  function removePopUp() {
-    if (timer) clearTimeout(timer);
-    setShowPopUp(false);
-    setMessage("");
+    await logout();
   }
 
   const closeMenu = () => setMenuOpen(false);
@@ -194,15 +176,6 @@ function Header() {
           </button>
         </div>
       </div>
-
-      {showPopUp && (
-        <div className="header-desktop-logout-popup" role="status">
-          {message}
-          <button type="button" className="header-popup-close" aria-label="Dismiss" onClick={removePopUp}>
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-      )}
 
       {/* Mobile Nav Panel */}
       {menuOpen && (

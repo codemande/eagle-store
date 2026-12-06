@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import apiClient, { SESSION_EXPIRED_EVENT } from "../services/apiClient";
 import AuthContext from "./AuthContext";
+import Notice from "../components/notice/Notice";
 
 const AUTH_PATH = "/api/v1/auth";
 
@@ -10,6 +11,9 @@ const errorMessage = (error, fallback) =>
 
 // Keys older versions of the site may have left in browser storage. Login
 // now lives only in httpOnly cookies, so these are wiped on every load.
+// How long the "logged out" notice stays up.
+const NOTICE_MS = 5000;
+
 const LEGACY_KEYS = ["user", "token", "accessToken", "refreshToken", "authToken"];
 
 function clearLegacyStorage() {
@@ -28,6 +32,24 @@ export const AuthProvider = ({ children }) => {
   // `user` is the plain user object: { _id, email, fullname, phone, role, ... }
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Site-wide notice (e.g. after logout). It lives here, not in the Header,
+  // because every page has its own Header and the page changes on logout.
+  const [notice, setNotice] = useState("");
+  const noticeTimer = useRef(null);
+
+  const dismissNotice = useCallback(() => {
+    clearTimeout(noticeTimer.current);
+    setNotice("");
+  }, []);
+
+  const showNotice = useCallback((message) => {
+    clearTimeout(noticeTimer.current);
+    setNotice(message);
+    noticeTimer.current = setTimeout(() => setNotice(""), NOTICE_MS);
+  }, []);
+
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
   useEffect(() => {
     clearLegacyStorage();
@@ -64,20 +86,25 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
+  // Logs out and shows the server's message in the notice bar.
   async function logout() {
+    let message;
     try {
       const res = await apiClient.post(`${AUTH_PATH}/logout`, {});
-      return res.data.message;
+      message = res.data.message || "You have been logged out";
     } catch (error) {
-      return errorMessage(error, "Logout failed");
+      message = errorMessage(error, "Logout failed");
     } finally {
       // Log out locally even if the server call failed.
       setUser(null);
     }
+    showNotice(message);
+    return message;
   }
 
   return (
-    <AuthContext.Provider value={{ user, setUser, login, logout, loading }}>
+    <AuthContext.Provider value={{ user, setUser, login, logout, loading, showNotice }}>
+      <Notice message={notice} onClose={dismissNotice} />
       {children}
     </AuthContext.Provider>
   );

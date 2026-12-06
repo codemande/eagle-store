@@ -274,36 +274,6 @@ header .logo{
   background-color: rgba(180, 35, 24, 0.08);
 }
 
-/* --- Logout notification --- */
-.header-desktop-logout-popup{
-  position: fixed;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background-color: var(--brand-green);
-  color: white;
-  left: 0;
-  right: 0;
-  top: 0;
-  padding: 10px 0;
-  z-index: 101;
-  text-align: center;
-}
-
-.header-popup-close{
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.2);
-  color: white;
-  cursor: pointer;
-}
-
 /* === MOBILE STYLES === */
 .mobile-only {
   display: none;
