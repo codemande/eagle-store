@@ -61,8 +61,8 @@
 }
 
 .homeDivider1-button:hover{
-  background-color: white;
-  color: black;
+  background-color: var(--t-bg-ffffff);
+  color: var(--t-fg-000000);
 }
 
 .homeDivider2-button:hover{

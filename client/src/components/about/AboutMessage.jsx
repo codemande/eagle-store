@@ -7,7 +7,7 @@ function AboutMessage() {
       <div className="aboutMessage-contains">
 
         <div className="aboutMessage-image-container">
-          <img className="aboutMessage-image" src="/images/home/home-motive.jpg" />
+          <img className="aboutMessage-image" src="/images/home/home-motive.jpg" loading="lazy" decoding="async" width="590" height="610" alt="Potted plants in a bright room" />
         </div>
 
         <div className="aboutMessage-message-wrap">
@@ -27,7 +27,7 @@ function AboutMessage() {
 
           <div className="ceo-details-wrap">
 
-            <img className="aboutMessage-ceo-image" src="/images/about/ceo-image.jpg" alt="" />
+            <img className="aboutMessage-ceo-image" src="/images/about/ceo-image.jpg" alt="" loading="lazy" decoding="async" width="740" height="493" />
 
             <div className="ceo-details">
               <p className="ceo-name">Jay Momoa</p>

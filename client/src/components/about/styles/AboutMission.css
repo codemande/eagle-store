@@ -47,7 +47,7 @@
 }
 
 .aboutMission-point{
-  color: rgba(74, 137, 28, 0.99);
+  color: var(--t-fg-74-137-28-099);
 }
 
 .aboutMission-point-message{

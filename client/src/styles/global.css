@@ -1,0 +1,318 @@
+/* Site-wide look and feel: base colours, dark mode, loading states and
+   motion. Loaded once in main.jsx, after index.css. */
+
+:root{
+  --es-green: #4a891c;
+  --es-green-dark: #3a6e14;
+  --es-bg: #ffffff;
+  --es-surface: #ffffff;
+  --es-text: #1f2420;
+  --es-muted: #6b6f6a;
+  --es-border: #e6e8e3;
+  --es-skeleton-a: #eef0ec;
+  --es-skeleton-b: #f6f7f4;
+  --es-focus: #4a891c;
+  --es-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+html[data-theme="dark"]{
+  --es-bg: #0f1310;
+  --es-surface: #161a16;
+  --es-text: #e3e8e1;
+  --es-muted: #a2a9a0;
+  --es-border: #2c342c;
+  --es-skeleton-a: #1d231d;
+  --es-skeleton-b: #283028;
+  --es-focus: #8fd05a;
+  color-scheme: dark;
+}
+
+body{
+  background-color: var(--es-bg);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-theme="dark"] body{
+  color: var(--es-text);
+}
+
+/* No page should ever scroll sideways on a phone. */
+html, body{
+  overflow-x: clip;
+}
+
+/* Images keep their shape: width/height attributes reserve the space
+   (no jumping while they load), CSS decides the shown size. */
+img{
+  max-width: 100%;
+  height: auto;
+}
+
+/* Smooth scrolling for in-page links (not for people who prefer less motion). */
+@media (prefers-reduced-motion: no-preference){
+  html{ scroll-behavior: smooth; }
+}
+
+:focus-visible{
+  outline-color: var(--es-focus);
+}
+
+/* Short colour fade when the theme is switched (class added by theme.js). */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after{
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease !important;
+}
+
+/* ------------------------------------------------------------ dark mode extras */
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{
+  color: #8a9387;
+}
+
+html[data-theme="dark"] hr{
+  border-color: var(--es-border);
+  background-color: var(--es-border);
+}
+
+/* Photos are a little bright on a dark page; tone them down slightly. */
+html[data-theme="dark"] img:not([src$=".png"]):not([src$=".svg"]){
+  filter: brightness(0.94);
+}
+
+/* Admin dashboard keeps its own colour variables. */
+html[data-theme="dark"] .adm-shell{
+  --adm-green: #5a9e2a;
+  --adm-green-dark: #8fd05a;
+  --adm-green-soft: #1f2a18;
+  --adm-bg: #0f1310;
+  --adm-surface: #161a16;
+  --adm-border: #2c342c;
+  --adm-text: #e3e8e1;
+  --adm-muted: #a2a9a0;
+  --adm-danger: #e0675c;
+  --adm-danger-soft: #2e1916;
+  --adm-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Admin: the selected order tab uses a solid green pill in dark mode. */
+html[data-theme="dark"] .adm-tabs button.is-active{
+  background: var(--adm-green);
+  border-color: var(--adm-green);
+  color: #fff;
+}
+
+/* Shared colour variables from the shop, header and orders stylesheets. */
+html[data-theme="dark"]{
+  --shop-green-soft: #1f2a18;
+  --shop-ink: #e3e8e1;
+  --shop-muted: #a2a9a0;
+  --shop-line: #2c342c;
+  --border: #2c342c;
+  --es-green-text: #8fd05a;
+}
+
+/* Dark green text is too dark on a dark page: use a lighter green. */
+html[data-theme="dark"] .order-btn--outline,
+html[data-theme="dark"] .order-back,
+html[data-theme="dark"] .header-account-item,
+html[data-theme="dark"] .mobile-nav a:hover,
+html[data-theme="dark"] .mobile-nav a.active,
+html[data-theme="dark"] .pcard-name a:hover,
+html[data-theme="dark"] .pcard-price,
+html[data-theme="dark"] .stock-badge--in{
+  color: var(--es-green-text);
+}
+
+html[data-theme="dark"] .loginLeftCard-name,
+html[data-theme="dark"] .loginLeftCard-header,
+html[data-theme="dark"] .loginRightCard-label span{
+  color: var(--es-green-text);
+}
+
+html[data-theme="dark"] .login-container{
+  background-color: #0b0e0b;
+}
+
+/* Form fields without their own colours get calm dark fields.
+   (:where keeps this weaker than any field's own styles.) */
+:where(html[data-theme="dark"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select){
+  background-color: #1a1f1a;
+  border: 1px solid #3a443a;
+  color: var(--es-text);
+}
+
+html[data-theme="dark"] .header-account-logout{
+  color: #f08a80;
+}
+
+/* ------------------------------------------------------------- skeletons */
+.skeleton{
+  background: linear-gradient(90deg, var(--es-skeleton-a) 25%, var(--es-skeleton-b) 50%, var(--es-skeleton-a) 75%);
+  background-size: 200% 100%;
+  animation: es-shimmer 1.3s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+.skeleton-line{
+  display: block;
+  height: 12px;
+}
+
+.skeleton-stack{
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@keyframes es-shimmer{
+  0%{ background-position: 200% 0; }
+  100%{ background-position: -200% 0; }
+}
+
+/* --------------------------------------------------------------- spinner */
+.es-spinner{
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: es-spin 0.7s linear infinite;
+  vertical-align: -0.15em;
+  flex-shrink: 0;
+}
+
+.es-btn-loading{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+}
+
+@keyframes es-spin{ to{ transform: rotate(360deg); } }
+
+/* Full-area loader used while a page's code is downloading. */
+.es-page-loader{
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--es-green);
+  font-size: 28px;
+}
+
+.es-page-loader p{
+  font-size: 14px;
+  color: var(--es-muted);
+}
+
+/* ------------------------------------------------ top loading progress bar */
+.es-progress{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease 0.15s;
+}
+
+.es-progress.is-active{
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.es-progress-bar{
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #7cc242, var(--es-green));
+  box-shadow: 0 0 8px rgba(124, 194, 66, 0.7);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.es-progress.is-active .es-progress-bar{
+  transform: scaleX(0.85);
+  transition: transform 8s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+.es-progress.is-done .es-progress-bar{
+  transform: scaleX(1);
+  transition: transform 0.2s ease;
+}
+
+/* ------------------------------------------------------------ page motion */
+.es-page{
+  animation: es-page-in 0.35s var(--es-ease) both;
+}
+
+@keyframes es-page-in{
+  from{ opacity: 0; }
+  to{ opacity: 1; }
+}
+
+/* Gentle reveal for content blocks as they appear. */
+.es-fade-up{
+  animation: es-fade-up 0.45s var(--es-ease) both;
+}
+
+@keyframes es-fade-up{
+  from{ opacity: 0; transform: translateY(10px); }
+  to{ opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------ theme toggle */
+.theme-toggle{
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle svg{
+  transition: transform 0.4s var(--es-ease), opacity 0.25s ease;
+}
+
+.theme-toggle .theme-toggle-sun,
+.theme-toggle .theme-toggle-moon{
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.theme-toggle .theme-toggle-sun{ opacity: 0; transform: rotate(-90deg) scale(0.6); }
+.theme-toggle .theme-toggle-moon{ opacity: 1; transform: none; }
+html[data-theme="dark"] .theme-toggle .theme-toggle-sun{ opacity: 1; transform: none; }
+html[data-theme="dark"] .theme-toggle .theme-toggle-moon{ opacity: 0; transform: rotate(90deg) scale(0.6); }
+
+/* ----------------------------------------------------- accessibility helper */
+.visually-hidden{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------- people who prefer less motion */
+@media (prefers-reduced-motion: reduce){
+  *,
+  *::before,
+  *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .es-spinner{
+    animation: es-spin 1.5s linear infinite !important;
+  }
+}

@@ -6,7 +6,7 @@
 .cartTable-table{
   width: 100%;
   text-align: left;
-  border: 1px solid #ddd;
+  border: 1px solid var(--t-bd-dddddd);
   margin-bottom: 6rem;
 }
 
@@ -20,12 +20,12 @@ table{
 }
 
 table th, tr, td {
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--t-bd-dddddd);
   padding: 1rem;
 }
 
 .cartTable-remove{
-  border: 2px solid #ddd;
+  border: 2px solid var(--t-bd-dddddd);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -39,7 +39,7 @@ table th, tr, td {
 }
 
 .cartTable-product-name{
-  color: rgba(74, 137, 28, 0.99);
+  color: var(--t-fg-74-137-28-099);
 }
 
 .cartTable-product-quantity{

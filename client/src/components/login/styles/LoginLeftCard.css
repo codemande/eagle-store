@@ -3,7 +3,7 @@
 }
 
 .loginLeftCard-container{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   width: 30%;
   position: relative;
 }
@@ -44,7 +44,7 @@
 .loginLeftCard-login-options{
   display: flex;
   align-items: center;
-  background-color: rgb(227, 226, 226);
+  background-color: var(--t-bg-e3e2e2);
   margin: 15px 0;
   cursor: pointer;
 }

@@ -41,7 +41,7 @@ input:focus,
 
 .checkoutForm-order-summary{
   width: 40%;
-  border: 1px solid rgb(203, 203, 203);
+  border: 1px solid var(--t-bd-cbcbcb);
   padding: 30px;
   display: flex;
   flex-direction: column;
@@ -94,7 +94,7 @@ input:focus,
 }
 
 .checkoutForm-error{
-  color: #c62828;
+  color: var(--t-fg-c62828);
   font-size: 14px;
   margin: -12px 0 12px;
 }
@@ -114,6 +114,6 @@ input:focus,
 
 .checkoutForm-summary-note{
   font-size: 13px;
-  color: #777;
+  color: var(--t-fg-777777);
   margin: -6px 0 12px;
 }

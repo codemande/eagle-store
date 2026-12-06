@@ -10,7 +10,7 @@
 .notFound-text{
   font-size: 1.2rem;
   font-weight: 300;
-  color: #555;
+  color: var(--t-fg-555555);
   max-width: 520px;
 }
 
@@ -37,7 +37,7 @@
 
 .notFound-button--outline{
   background-color: transparent;
-  color: rgba(74, 137, 28, 0.99);
+  color: var(--t-fg-74-137-28-099);
 }
 
 .notFound-button--outline:hover{

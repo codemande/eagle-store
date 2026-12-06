@@ -5,7 +5,7 @@ function HomeMotive() {
     <div className="homeMotive-container">
 
       <div className="homeMotive-column-image">
-        <img src="/images/home/home-motive.jpg" alt="home motive" className="homeMotive-image" />
+        <img src="/images/home/home-motive.jpg" alt="home motive" className="homeMotive-image" loading="lazy" decoding="async" width="590" height="610" />
       </div>
 
       <div className="homeMotive-column-text">

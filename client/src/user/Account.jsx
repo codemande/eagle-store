@@ -7,6 +7,7 @@ import "./user.css";
 import HomeDivider2 from "../components/home/HomeDivider2";
 import Footer from "../components/Footer";
 import AuthContext from "../context/AuthContext";
+import Seo from "../seo/Seo";
 
 function Account() {
 
@@ -14,6 +15,7 @@ function Account() {
 
   return(
     <div>
+      <Seo title="My Account" description="Your Eagle Store account details." noindex />
       <header className="pages-header" style={{backgroundImage: "url(/account-header.jpg)"}}>
         <div className="pages-header-overlay">
           <Header/>

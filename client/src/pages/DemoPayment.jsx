@@ -10,6 +10,8 @@ import { formatMoney } from "../components/orders/orderFormat";
 import { demoPay, getOrder } from "../services/orderService";
 import useCart from "../context/useCart";
 import "../components/orders/Orders.css";
+import Seo from "../seo/Seo";
+import Spinner from "../components/loading/Spinner";
 
 // Used only when the server has no Stripe keys. It looks like a card form so
 // the checkout flow can be shown end to end, but nothing is sent anywhere:
@@ -50,6 +52,7 @@ function DemoPayment() {
 
   return (
     <div className="pages-header-container">
+      <Seo title="Payment" description="Pay for your Eagle Store order." noindex />
       <PageHero image="/images/checkout/checkout-header.jpg" kicker="PAYMENT" title="Almost there" />
 
       <main className="order-page">
@@ -88,8 +91,8 @@ function DemoPayment() {
               {error && <p className="order-error" role="alert">{error}</p>}
 
               <button type="submit" className="order-btn" disabled={paying}>
-                <Lock size={16} aria-hidden="true" />
-                {paying ? "Processing..." : `Pay ${formatMoney(order.total)} (demo)`}
+                {!paying && <Lock size={16} aria-hidden="true" />}
+                {paying ? <span className="es-btn-loading"><Spinner /> Processing payment…</span> : `Pay ${formatMoney(order.total)} (demo)`}
               </button>
               <Link to="/cart" className="order-back" style={{ marginTop: 16 }}>Back to cart</Link>
             </form>

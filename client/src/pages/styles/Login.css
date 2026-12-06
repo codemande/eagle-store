@@ -1,5 +1,5 @@
 .login-container{
-  background-color: rgb(133, 133, 133);
+  background-color: var(--t-bg-858585);
   width: 100vw;
   height: 100vh;
   position: fixed;

@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../../context/AuthContext";
 import "./styles/LoginRightCard.css";
+import Spinner from "../loading/Spinner";
 
 function LoginRightCard() {
 
@@ -73,7 +74,7 @@ function LoginRightCard() {
           <p className="loginRightCard-label loginRightCard-forgot">Forget <span>Password?</span></p>
 
           <button className="loginRightCard-input loginRightCard-btn" type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
+            {loading ? <span className="es-btn-loading"><Spinner /> Logging in…</span> : "Login"}
           </button>
 
           <Link to="/signUp" className="loginRightCard-label"> 

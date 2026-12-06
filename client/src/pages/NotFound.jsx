@@ -3,11 +3,13 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./styles/pages-section.css";
 import "./styles/NotFound.css";
+import Seo from "../seo/Seo";
 
 // Shown for any address the site does not know, and for products that do not exist.
 function NotFound() {
   return (
     <div className="pages-header-container">
+      <Seo title="Page Not Found" description="Sorry, we could not find that page." noindex />
       <header className="pages-header">
         <div className="pages-header-overlay">
           <Header />

@@ -5,6 +5,7 @@ import useCart from "../context/useCart";
 import useWishlist from "../context/useWishlist";
 import AuthContext from "../context/AuthContext";
 import SearchBox from "./search/SearchBox";
+import ThemeToggle from "../theme/ThemeToggle";
 import './styles/Header.css';
 
 // One icon set (lucide) and one size everywhere in the header.
@@ -45,6 +46,14 @@ function Header() {
   // total price
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
+  // Escape closes the cart panel.
+  useEffect(() => {
+    if (!cartOpen) return;
+    const onKeyDown = (e) => { if (e.key === "Escape") setCartOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [cartOpen]);
+
   // Close the account menu on a click outside it or on Escape.
   useEffect(() => {
     if (!userOpen) return;
@@ -80,7 +89,7 @@ function Header() {
       <div className="header-desktop-container container">
 
         <Link to="/" className="header-logo-container container">
-          <img className="logo" src="/plant-logo.png" alt="eagle store logo" />
+          <img className="logo" src="/plant-logo.png" alt="Eagle Store logo" width="56" height="56" decoding="async" />
           <h1>EAGLE STORE</h1>
         </Link>
 
@@ -100,6 +109,8 @@ function Header() {
           <SearchBox variant="header" />
 
           <span className="header-actions-divider" aria-hidden="true" />
+
+          <ThemeToggle className="header-icon-btn" size={ICON_SIZE} />
 
           <div className="header-account" ref={accountRef}>
             {!user ? (
@@ -208,6 +219,7 @@ function Header() {
             <NavLink key={p.to} to={p.to} end={p.end} onClick={closeMenu}>{p.label}</NavLink>
           ))}
           <hr className="mobile-nav-sep" />
+          <ThemeToggle withLabel className="mobile-nav-icon-link mobile-nav-theme" size={ICON_SIZE} />
           <Link to="/wishlist" className="mobile-nav-icon-link" onClick={closeMenu}>
             <Heart size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Wishlist{wishCount > 0 ? ` (${wishCount})` : ""}
           </Link>
@@ -256,7 +268,7 @@ function Header() {
                 <div key={item._id}>
                   <div className="cart-slide-items-container">
                     <div className="cart-slide-image-container">
-                      <img src={item.image} alt={item.name} className="cart-slide-item-image" />
+                      <img src={item.image} alt={item.name} className="cart-slide-item-image" width="65" height="65" loading="lazy" decoding="async" />
                       <div className="cart-slide-name-container">
                         <div className="cart-slide-item-name">{item.name}</div>
                         <div className="cart-slide-item-price">{item.qty} X {`$${item.price}`}</div>
@@ -266,7 +278,7 @@ function Header() {
                       <X size={12} strokeWidth={2} aria-hidden="true" />
                     </button>
                   </div>
-                  <hr style={{ border: "1px solid #e9e9e9ff" }} />
+                  <hr className="cart-slide-sep" />
                 </div>
               );
             })

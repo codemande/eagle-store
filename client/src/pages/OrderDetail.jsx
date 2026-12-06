@@ -10,6 +10,8 @@ import { formatDate } from "../components/orders/orderFormat";
 import { getOrder, goToPayment, payForOrder } from "../services/orderService";
 import "../user/user.css";
 import "../components/orders/Orders.css";
+import Seo from "../seo/Seo";
+import Spinner from "../components/loading/Spinner";
 
 const PAID_WITH = {
   stripe: "Card (Stripe test mode)",
@@ -48,6 +50,7 @@ function OrderDetail() {
 
   return (
     <div>
+      <Seo title="Order Details" description="Details of your Eagle Store order." noindex />
       <PageHero image="/account-header.jpg" kicker="ORDERS" title="Order Details" />
 
       <div className="user-container orders-layout">
@@ -62,7 +65,16 @@ function OrderDetail() {
           <div className="order-detail">
             <Link to="/orders" className="order-back">← All orders</Link>
 
-            {!order && !error && <p>Loading order...</p>}
+            {!order && !error && (
+              <div className="skeleton-stack order-detail-skeleton" aria-busy="true" aria-label="Loading order">
+                <span className="skeleton skeleton-line" style={{ width: 90, height: 22, borderRadius: 999 }} />
+                <span className="skeleton skeleton-line" style={{ width: 160 }} />
+                <div className="order-detail-grid">
+                  <span className="skeleton" style={{ height: 170, borderRadius: 12 }} />
+                  <span className="skeleton" style={{ height: 170, borderRadius: 12 }} />
+                </div>
+              </div>
+            )}
             {error && <p className="order-error" role="alert">{error}</p>}
 
             {order && (
@@ -74,7 +86,7 @@ function OrderDetail() {
                   </div>
                   {order.status === "pending" && (
                     <button type="button" className="order-btn" onClick={handlePay} disabled={paying}>
-                      {paying ? "Opening payment..." : "Pay now"}
+                      {paying ? <span className="es-btn-loading"><Spinner /> Opening payment…</span> : "Pay now"}
                     </button>
                   )}
                 </div>

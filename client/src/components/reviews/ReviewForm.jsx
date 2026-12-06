@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Star } from "lucide-react";
+import Spinner from "../loading/Spinner";
 
 const RATING_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 const MAX = 1000;
@@ -112,7 +113,7 @@ function ReviewForm({ initial, onSubmit, onCancel, submitLabel = "Post review" }
 
       <div className="review-form-actions">
         <button type="submit" className="review-btn review-btn--primary" disabled={saving}>
-          {saving ? "Saving…" : submitLabel}
+          {saving ? <span className="es-btn-loading"><Spinner /> Saving…</span> : submitLabel}
         </button>
         {onCancel && (
           <button type="button" className="review-btn review-btn--ghost" onClick={onCancel} disabled={saving}>

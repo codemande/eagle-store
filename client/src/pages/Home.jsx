@@ -11,11 +11,13 @@ import HomeDivider2 from "../components/home/HomeDivider2.jsx";
 import Footer from "../components/Footer.jsx";
 import AuthContext from "../context/AuthContext.jsx";
 import "./styles/Home.css";
+import Seo from "../seo/Seo";
 
 function Home() {
 
   return(
     <div className="home-page-container">
+<Seo description="Shop healthy indoor plants, outdoor plants and succulents at Eagle Store. Free shipping, secure checkout and plants delivered with care." />
 
       <div className="hero-home-page-container">
         <div className="hero-page-overlay">

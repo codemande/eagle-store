@@ -10,6 +10,7 @@ import { formatDate } from "../components/orders/orderFormat";
 import { confirmPayment } from "../services/orderService";
 import useCart from "../context/useCart";
 import "../components/orders/Orders.css";
+import Seo from "../seo/Seo";
 
 // Stripe (or the demo payment page) sends the shopper here after paying.
 // The server double-checks the payment with Stripe before showing "paid".
@@ -63,6 +64,7 @@ function OrderSuccess() {
 
   return (
     <div className="pages-header-container">
+      <Seo title="Order Confirmed" description="Your Eagle Store order is confirmed." noindex />
       <PageHero image="/images/thankYou/thank-you-header.jpg" kicker="ORDER" title="We're Grateful for your Order" />
 
       <main className="order-page">

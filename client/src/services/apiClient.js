@@ -1,4 +1,5 @@
 import axios from "axios";
+import { startLoading, stopLoading } from "./loadingBus";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:4100";
 
@@ -33,9 +34,19 @@ function refreshSession() {
 
 // The access token cookie is short-lived. When a request comes back 401,
 // ask the server for new cookies with the refresh token, then try once more.
+// Every request shows the top progress bar until it finishes.
+apiClient.interceptors.request.use((config) => {
+  startLoading();
+  return config;
+});
+
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    stopLoading();
+    return response;
+  },
   async (error) => {
+    stopLoading();
     const original = error.config;
     const status = error.response?.status;
     const url = original?.url || "";

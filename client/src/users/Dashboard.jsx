@@ -1,5 +1,6 @@
 import { useContext } from "react";
 import AuthContext from "../context/AuthContext";
+import Seo from "../seo/Seo";
 
 const Dashboard = () => {
 
@@ -20,6 +21,7 @@ const Dashboard = () => {
 
   return (
     <div style={styles.container}>
+      <Seo title="Dashboard" description="Your Eagle Store dashboard." noindex />
       <h2 style={styles.title}>Welcome, {user.fullname} </h2>
       <p>Email: {user.email}</p>
       <p>Phone: {user.phone}</p>

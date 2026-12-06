@@ -8,6 +8,7 @@ import TestCardHint from "../orders/TestCardHint";
 import { formatMoney } from "../orders/orderFormat";
 import "./styles/CheckoutForm.css"
 import "../ThankYou/ThankYouDetails.css";
+import Spinner from "../loading/Spinner";
 
 const EMPTY_FORM = {
   name: "",
@@ -290,7 +291,7 @@ function CheckoutForm() {
           <p className="checkoutForm-error checkoutForm-submit-error" role="alert">{submitError}</p>
         )}
         <button type="submit" className="checkoutForm-summary-btn" disabled={isSubmitting}>
-          {isSubmitting ? "Processing..." : paymentMode === "stripe" ? "Place Order and Pay" : "Place Order"}
+          {isSubmitting ? <span className="es-btn-loading"><Spinner /> Placing your order…</span> : paymentMode === "stripe" ? "Place Order and Pay" : "Place Order"}
         </button>
       </div>
     </form>

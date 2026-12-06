@@ -31,7 +31,7 @@ function AdminLayout() {
     <div className="adm-shell">
       <aside className="adm-sidebar">
         <Link to="/admin" className="adm-brand">
-          <img src="/plant-logo.png" alt="" />
+          <img src="/plant-logo.png" alt="" loading="lazy" decoding="async" width="256" height="256" />
           <span>
             Eagle Store
             <small>Admin</small>

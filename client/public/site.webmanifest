@@ -1,0 +1,13 @@
+{
+  "name": "Eagle Store",
+  "short_name": "Eagle Store",
+  "description": "Healthy indoor and outdoor plants, delivered to your door.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4a891c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

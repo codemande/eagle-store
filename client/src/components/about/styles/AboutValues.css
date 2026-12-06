@@ -1,5 +1,5 @@
 .aboutValues-container{
-  background-color: #ecf4d3;
+  background-color: var(--t-bg-ecf4d3);
 }
 
 .aboutValues-content{

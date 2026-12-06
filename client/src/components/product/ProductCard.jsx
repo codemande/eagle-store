@@ -36,7 +36,7 @@ function ProductCard({ product }) {
     <article className={`pcard${soldOut ? " is-sold-out" : ""}`}>
       <div className="pcard-media">
         <Link to={href} className="pcard-image-link" tabIndex={-1} aria-hidden="true">
-          <img className="pcard-image" src={product.image} alt="" loading="lazy" />
+          <img className="pcard-image" src={product.image} alt="" loading="lazy" decoding="async" />
         </Link>
         <StockBadge product={product} className="pcard-stock" />
         <WishlistButton product={product} className="pcard-wish" />

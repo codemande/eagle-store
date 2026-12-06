@@ -15,9 +15,9 @@
   margin: 2rem auto;
   padding: 1.5rem;
   max-width: 500px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--t-bd-dddddd);
   border-radius: 8px;
-  background-color: #fafafa;
+  background-color: var(--t-bg-fafafa);
   text-align: left;
 }
 

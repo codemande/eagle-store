@@ -16,6 +16,39 @@ import "../components/home/styles/ShopProduct.css";
 import "./styles/Product.css";
 import { getProductBySlug } from "../services/productService";
 import NotFound from "./NotFound";
+import Seo from "../seo/Seo";
+import { absoluteUrl, SITE_NAME } from "../seo/site";
+
+// Structured data so search engines can show price, stock and stars.
+function productJsonLd(product, rating) {
+  const status = stockStatus(product);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: [absoluteUrl(product.image)],
+    description: product.description || `${product.name} from ${SITE_NAME}.`,
+    sku: String(product._id),
+    category: product.category ? categoryLabel(product.category) : undefined,
+    brand: { "@type": "Brand", name: SITE_NAME },
+    offers: {
+      "@type": "Offer",
+      url: absoluteUrl(`/product/${product.slug}`),
+      priceCurrency: "USD",
+      price: Number(product.price).toFixed(2),
+      availability: status.kind === "out" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+  if (rating?.count > 0) {
+    data.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: Number(rating.average).toFixed(1),
+      reviewCount: rating.count,
+    };
+  }
+  return data;
+}
 
 function ProductSkeleton() {
   return (
@@ -100,6 +133,17 @@ function Product() {
 
   return (
     <div>
+      {product ? (
+        <Seo
+          title={product.name}
+          description={product.description || `Buy ${product.name} online at ${SITE_NAME}. Free shipping and secure checkout.`}
+          image={product.image}
+          type="product"
+          jsonLd={productJsonLd(product, rating)}
+        />
+      ) : (
+        <Seo title={error ? "Plant unavailable" : "Loading plant"} />
+      )}
       <PageHero
         image="/slug-header.webp"
         kicker="PRODUCT VIEW"
@@ -138,7 +182,15 @@ function Product() {
         {!loading && !error && product && (
           <div className="pdp">
             <div className={`pdp-media${soldOut ? " is-sold-out" : ""}`}>
-              <img src={product.image} alt={product.name} className="pdp-image" />
+              <img
+                src={product.image}
+                alt={product.name}
+                className="pdp-image"
+                width="600"
+                height="600"
+                decoding="async"
+                fetchPriority="high"
+              />
               <StockBadge product={product} className="pdp-media-badge" />
             </div>
 

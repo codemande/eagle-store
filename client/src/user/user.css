@@ -1,12 +1,12 @@
 .user-container{
   padding: 3rem 10%;
-  background-color: rgb(246, 246, 246);
+  background-color: var(--t-bg-f6f6f6);
   display: flex;
   gap: 30px;
 }
 
 .user-second-container{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .05);
   width: 900px;
 }
@@ -41,4 +41,50 @@
 
 .user-detail-info{
   padding: 30px;
+}
+/* --- Phones and tablets: stack the menu above the content --- */
+.user-detail-card{
+  border-color: var(--t-bd-dddddd);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+@media (max-width: 900px){
+  .user-container{
+    flex-direction: column;
+    padding: 2rem 16px;
+    gap: 16px;
+  }
+
+  .user-second-container{
+    width: 100%;
+    min-width: 0;
+    border-radius: 14px;
+  }
+
+  .user-second-header{
+    padding: 20px;
+    font-size: 21px;
+  }
+
+  .user-details{
+    margin: 1rem 16px 1.5rem;
+  }
+
+  .user-second-top-card{
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .user-detail-card{
+    width: 100%;
+    height: auto;
+    min-height: 110px;
+  }
+
+  .user-detail-info{
+    padding: 16px 20px 20px;
+    overflow-wrap: anywhere;
+  }
 }

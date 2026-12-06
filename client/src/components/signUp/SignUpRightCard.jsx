@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import apiClient from "../../services/apiClient";
 import { useNavigate } from "react-router-dom";
 import "../login/styles/LoginRightCard.css";
+import Spinner from "../loading/Spinner";
 
 function SignUpRightCard() {
 
@@ -96,12 +97,12 @@ function SignUpRightCard() {
             <span>I agree with the rules</span>
           </div>
 
-          {message && <p style={{textAlign: "center", color: "#444",}}>{message}</p>}
+          {message && <p style={{textAlign: "center", color: "var(--t-fg-444444)"}}>{message}</p>}
 
           <button className="loginRightCard-input loginRightCard-btn"
             type="submit" disabled={loading}
           >
-            {loading ? "Registering..." : "Sign Up"}
+            {loading ? <span className="es-btn-loading"><Spinner /> Creating account…</span> : "Sign Up"}
           </button>
 
           <Link to="/login" className="loginRightCard-label"> 

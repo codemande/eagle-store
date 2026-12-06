@@ -1,5 +1,5 @@
 .sideMenu-container{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   width: 300px;
   height: 340px;
   display: flex;
@@ -11,26 +11,26 @@
   padding: 30px 0 30px 25px;
   text-decoration: none;
   /* color: hsla(95, 66%, 27%, 0.99); */
-  color: black;
+  color: var(--t-fg-000000);
 }
 
 .sideMenu-container-item:hover,
 .sideMenu-container-item:hover 
 .sideMenu-container-title{
-  background-color: rgb(246, 246, 246);
+  background-color: var(--t-bg-f6f6f6);
   font-weight: 400;
 }
 
 .sideMenu-container-item.active,
 .sideMenu-container-item.active 
 .sideMenu-container-title{
-  background-color: rgb(199, 198, 198);
+  background-color: var(--t-bg-c7c6c6);
   font-weight: 400;
 }
 
 .sideMenu-container-link{
   text-decoration: none;
-  color: hsla(95, 66%, 27%, 0.99);
+  color: var(--t-fg-61-114-23-099);
   font-weight: 500;
 }
 
@@ -52,11 +52,11 @@
 }
 
 .sideMenu-container-item:last-child:hover{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
 }
 
 .sideMenu-container-item:last-child:active{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
 }
 
 .sideMenu-container-item:last-child
@@ -68,4 +68,54 @@
 .sideMenu-container-item:last-child
 .sideMenu-container-link:hover{
   background-color: hsla(95, 66%, 27%, 0.2);
+}
+.sideMenu-container-item{
+  transition: background-color 0.2s ease;
+}
+
+/* Phones and small tablets: the menu becomes one row of tabs you can swipe,
+   instead of a tall list above the page content. */
+@media (max-width: 900px){
+  .sideMenu-container,
+  .orders-layout .sideMenu-container{
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 14px;
+  }
+
+  .sideMenu-container::-webkit-scrollbar{
+    display: none;
+  }
+
+  .sideMenu-container hr{
+    display: none;
+  }
+
+  .sideMenu-container-item,
+  .sideMenu-container-item:last-child{
+    flex-shrink: 0;
+    padding: 9px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  .sideMenu-container-icon{
+    font-size: 18px;
+    margin-right: 8px;
+  }
+
+  .sideMenu-container-title{
+    font-size: 14px;
+  }
+
+  .sideMenu-container-item:last-child .sideMenu-container-link{
+    padding: 0;
+  }
 }

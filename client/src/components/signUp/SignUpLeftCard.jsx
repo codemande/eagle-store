@@ -9,7 +9,7 @@ function SignUpLeftCard() {
       <div className="loginLeftCard-top-container">
 
         <Link to="/" className="loginLeftCard-logo-container">
-          <img className="loginLeftCard-logo" src="/plant-logo.png" alt="eagle store logo" />
+          <img className="loginLeftCard-logo" src="/plant-logo.png" alt="Eagle Store logo" loading="lazy" decoding="async" width="256" height="256" />
           <p className="loginLeftCard-name">EAGLE STORE</p>
         </Link>
 
@@ -19,19 +19,19 @@ function SignUpLeftCard() {
         </p>
 
         <div className="loginLeftCard-login-options">
-          <img className="loginLeftCard-login-option-logo" src="/google.png" alt="google logo" />
+          <img className="loginLeftCard-login-option-logo" src="/google.png" alt="google logo" loading="lazy" decoding="async" width="96" height="96" />
           <p className="loginLeftCard-login-option-text">SignUp with Google</p>
         </div>
         
         <p>or</p>
         <div className="loginLeftCard-login-options">
-          <img className="loginLeftCard-login-option-logo" src="/gmail.png" alt="mail logo" />
+          <img className="loginLeftCard-login-option-logo" src="/gmail.png" alt="mail logo" loading="lazy" decoding="async" width="96" height="96" />
           <p className="loginLeftCard-login-option-text">SignUp with Email Address</p>
         </div>
       </div>
 
       <div className="loginLeftCard-image-container">
-        <img className="loginLeftCard-image" src="/loginleftimage.png" alt="plant-img" />
+        <img className="loginLeftCard-image" src="/loginleftimage.png" alt="" loading="lazy" decoding="async" width="720" height="720" />
       </div>
     </div>
   )

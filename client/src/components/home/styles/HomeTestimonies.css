@@ -1,5 +1,5 @@
 .homeTestimonies-container{
-  background-color: #ecf4d3;
+  background-color: var(--t-bg-ecf4d3);
   height: 100vh;
   display: flex;
   justify-content: center;
@@ -32,7 +32,7 @@
 }
 
 .homeTestimonies-card{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   padding: 40px;
   border-radius: 10px;
   display: flex;
@@ -42,7 +42,7 @@
 
 .homeTestimonies-quote{
   font-size: 20px;
-  color: #7cb342;
+  color: var(--t-fg-7cb342);
   margin-bottom: 30px;
 }
 

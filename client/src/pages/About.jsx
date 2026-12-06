@@ -6,11 +6,13 @@ import Header from "../components/Header";
 import HomeDivider2 from "../components/home/HomeDivider2";
 
 import "./styles/pages-section.css";
+import Seo from "../seo/Seo";
 
 
 function About() {
   return(
     <div className="pages-header-container">
+      <Seo title="About Us" description="Meet Eagle Store: a small plant shop that cares about healthy plants, honest advice and careful delivery." />
       <header className="pages-header" style={{backgroundImage: "url(/images/about/about-page.jpg)"}}>
         <div className="pages-header-overlay">
           <Header/>

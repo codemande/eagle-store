@@ -21,7 +21,7 @@
 }
 
 .contactDetails-icon-container{
-  background-color: #ecf4d3;
+  background-color: var(--t-bg-ecf4d3);
   width: 72px;
   height: 72px;
   border-radius: 50%;
@@ -54,7 +54,7 @@
   height: 40px;
   margin-bottom: 30px;
   font-weight: 400;
-  border: 1px solid rgb(203, 203, 203);
+  border: 1px solid var(--t-bd-cbcbcb);
   padding-left: 15px;
   font-size: 16px;
 }
@@ -62,14 +62,14 @@
 .contactDetails-form-textArea{
   height: 120px;
   resize: none;
-  border: 1px solid rgb(203, 203, 203);
+  border: 1px solid var(--t-bd-cbcbcb);
   padding: 15px;
   font-size: 16px;
 }
 
 .contactDetails-form-input:focus,
 .contactDetails-form-textArea:focus{
-  border: 1px dotted rgb(203, 203, 203); 
+  border: 1px dotted var(--t-bd-cbcbcb); 
   outline: none;
 }
 

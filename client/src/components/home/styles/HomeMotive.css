@@ -1,7 +1,7 @@
 .homeMotive-container{
   display: flex;
   height: 94vh;
-  background-color: #ecf4d3;
+  background-color: var(--t-bg-ecf4d3);
   align-items: center;
   justify-content: space-evenly;
 }
@@ -25,7 +25,7 @@
 }
 
 .homeMotive-about{
-  color: #595858;
+  color: var(--t-fg-595858);
   font-size: 16px;
   font-weight: 350;
   margin-bottom: 30px;
@@ -34,7 +34,7 @@
 .homeMotive-divider{
   border: none;
   height: 1px;
-  background-color: #dadada;
+  background-color: var(--t-bg-dadada);
 }
 
 .homeMotive-counts-wrap{
@@ -52,7 +52,7 @@
 }
 
 .homeMotive-details{
-  color: #595858;
+  color: var(--t-fg-595858);
   font-size: 16px;
   font-weight: 350;
 }

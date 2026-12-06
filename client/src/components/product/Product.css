@@ -24,7 +24,7 @@
 .pcard{
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--t-bg-ffffff);
   border-radius: var(--shop-radius);
   border: 1px solid var(--shop-line);
   overflow: hidden;
@@ -40,7 +40,7 @@
 .pcard-media{
   position: relative;
   aspect-ratio: 1 / 1;
-  background: #f3f4f1;
+  background: var(--t-bg-f3f4f1);
   overflow: hidden;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .pcard-add:disabled{
-  background: #8b8f8a;
+  background: var(--t-bg-8b8f8a);
   cursor: not-allowed;
 }
 
@@ -233,7 +233,7 @@
 }
 
 .star-rating-empty{
-  color: #c9ccc6;
+  color: var(--t-fg-c9ccc6);
 }
 
 .star-rating-fill{
@@ -279,13 +279,13 @@
 }
 
 .stock-badge--low{
-  background: #fff4e0;
-  color: #9a5b00;
+  background: var(--t-bg-fff4e0);
+  color: var(--t-fg-9a5b00);
 }
 
 .stock-badge--out{
-  background: #f1f1f1;
-  color: #5d5f5c;
+  background: var(--t-bg-f1f1f1);
+  color: var(--t-fg-5d5f5c);
 }
 
 .stock-badge--in{
@@ -303,7 +303,7 @@
   height: 40px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--t-bg-255-255-255-092);
   color: var(--shop-ink);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
@@ -344,7 +344,7 @@
   border-radius: 10px;
   border: 1px solid var(--shop-line);
   box-shadow: none;
-  background: #fff;
+  background: var(--t-bg-ffffff);
   font-size: 15px;
 }
 
@@ -355,7 +355,7 @@
 
 /* ----------------------------------------------------------- skeleton */
 .skeleton{
-  background: linear-gradient(90deg, #eef0ec 25%, #f6f7f4 50%, #eef0ec 75%);
+  background: linear-gradient(90deg, var(--t-bg-eef0ec) 25%, var(--t-bg-f6f7f4) 50%, var(--t-bg-eef0ec) 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.3s ease-in-out infinite;
   border-radius: 6px;
@@ -424,4 +424,18 @@
   .star-rating-count{
     font-size: 12px;
   }
+}
+
+/* ------------------------------------------------- entrance animation */
+.pgrid > .pcard:not(.pcard--skeleton){
+  animation: es-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.pgrid > .pcard:nth-child(2){ animation-delay: 0.05s; }
+.pgrid > .pcard:nth-child(3){ animation-delay: 0.1s; }
+.pgrid > .pcard:nth-child(4){ animation-delay: 0.15s; }
+.pgrid > .pcard:nth-child(5){ animation-delay: 0.2s; }
+.pgrid > .pcard:nth-child(n+6){ animation-delay: 0.25s; }
+
+.pcard-add:active:not(:disabled){
+  transform: scale(0.97);
 }

@@ -10,6 +10,7 @@ import { formatDate, formatMoney } from "../components/orders/orderFormat";
 import { getMyOrders } from "../services/orderService";
 import "../user/user.css";
 import "../components/orders/Orders.css";
+import Seo from "../seo/Seo";
 
 function MyOrders() {
   const [orders, setOrders] = useState(null);
@@ -23,6 +24,7 @@ function MyOrders() {
 
   return (
     <div>
+      <Seo title="My Orders" description="Your Eagle Store orders." noindex />
       <PageHero image="/account-header.jpg" kicker="ORDERS" title="Your Orders" />
 
       <div className="user-container orders-layout">
@@ -34,7 +36,24 @@ function MyOrders() {
           </div>
           <hr />
 
-          {!orders && !error && <p className="orders-empty">Loading your orders...</p>}
+          {!orders && !error && (
+            <div className="orders-list" aria-busy="true" aria-label="Loading your orders">
+              {[0, 1, 2].map((i) => (
+                <div className="orders-row orders-row--skeleton" key={i} aria-hidden="true">
+                  <div className="skeleton-stack">
+                    <span className="skeleton skeleton-line" style={{ width: 70, height: 14 }} />
+                    <span className="skeleton skeleton-line" style={{ width: 50 }} />
+                  </div>
+                  <span className="skeleton skeleton-line orders-row-date" style={{ width: 90 }} />
+                  <div className="skeleton-stack">
+                    <span className="skeleton skeleton-line" style={{ width: 80, height: 20, borderRadius: 999 }} />
+                    <span className="skeleton skeleton-line" style={{ width: 60 }} />
+                  </div>
+                  <span />
+                </div>
+              ))}
+            </div>
+          )}
           {error && <p className="orders-empty order-error" role="alert">{error}</p>}
 
           {orders && orders.length === 0 && (

@@ -10,6 +10,7 @@ import AuthContext from "../context/AuthContext.jsx";
 import "./styles/Cart.css";
 import "./styles/Checkout.css";
 import "./styles/pages-section.css";
+import Seo from "../seo/Seo";
 
 function Checkout() {
   // Access the user from your AuthContext
@@ -28,6 +29,7 @@ function Checkout() {
   // If there is a user, render the checkout page as normal
   return(
     <div className="checkout-container">
+      <Seo title="Checkout" description="Enter your delivery details and place your Eagle Store order." noindex />
       <header className="pages-header" style={{backgroundImage: "url(/images/checkout/checkout-header.jpg)"}}>
         <div className="pages-header-overlay">
         <Header />

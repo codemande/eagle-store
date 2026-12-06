@@ -15,6 +15,16 @@
   background-color: hsla(77, 87%, 79%, 0.99);
   padding: 20px;
   border-radius: 50%;
+  color: #111;
+  transition: transform 0.3s ease;
+}
+
+.home-fixture-content:hover .home-fixture-content-icon{
+  transform: translateY(-4px) rotate(-4deg);
+}
+
+html[data-theme="dark"] .home-fixture-content-icon{
+  background-color: #c7e38f;
 }
 
 .home-fixture-content-title{

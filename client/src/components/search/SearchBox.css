@@ -145,25 +145,25 @@
 /* --- Mobile menu and shop page: white pill --- */
 .search-box--mobile,
 .search-box--page{
-  background-color: white;
-  border-color: #d6d6d6;
-  color: #8a8a8a;
+  background-color: var(--t-bg-ffffff);
+  border-color: var(--t-bd-d6d6d6);
+  color: var(--t-fg-8a8a8a);
 }
 
 .search-box--mobile .search-box-input,
 .search-box--page .search-box-input{
-  color: #222;
+  color: var(--t-fg-222222);
 }
 
 .search-box--mobile .search-box-input::placeholder,
 .search-box--page .search-box-input::placeholder{
-  color: #9a9a9a;
+  color: var(--t-fg-9a9a9a);
 }
 
 .search-box--mobile .search-box-clear,
 .search-box--page .search-box-clear{
-  color: #666;
-  background-color: #eeeeee;
+  color: var(--t-fg-666666);
+  background-color: var(--t-bg-eeeeee);
 }
 
 .search-box--mobile .search-box-clear:hover,

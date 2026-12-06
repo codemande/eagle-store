@@ -56,7 +56,7 @@ function ImageUpload({ value, onChange, onBusyChange, error }) {
         }}
       >
         {value ? (
-          <img src={value} alt="Product preview" className="adm-upload-preview" />
+          <img src={value} alt="Product preview" className="adm-upload-preview" loading="lazy" decoding="async" />
         ) : (
           <button type="button" className="adm-upload-empty" onClick={() => inputRef.current?.click()} disabled={uploading}>
             <ImagePlus size={30} aria-hidden="true" />

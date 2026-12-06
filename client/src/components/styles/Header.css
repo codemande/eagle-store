@@ -56,6 +56,7 @@
 
 header .logo{
   height: var(--header-logo-height);
+  width: auto;
   display: block;
 }
 
@@ -208,7 +209,7 @@ header .logo{
   z-index: 102;
   width: 210px;
   padding: 8px;
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
   animation: slideDown 0.15s ease forwards;
@@ -222,7 +223,7 @@ header .logo{
   right: 14px;
   width: 12px;
   height: 12px;
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   transform: rotate(45deg);
   border-radius: 2px;
 }
@@ -230,7 +231,7 @@ header .logo{
 .header-account-greeting{
   padding: 8px 12px 10px;
   font-size: 13px;
-  color: #777;
+  color: var(--t-fg-777777);
 }
 
 .header-account-item{
@@ -254,7 +255,7 @@ header .logo{
 
 /* Only admins see this item; green so it stands out from the shopper links. */
 .header-account-admin{
-  color: hsla(95, 66%, 27%, 0.99);
+  color: var(--t-fg-61-114-23-099);
   font-weight: 500;
 }
 
@@ -268,11 +269,11 @@ header .logo{
   margin: 6px 4px;
   border: none;
   height: 1px;
-  background-color: #eee;
+  background-color: var(--t-bg-eeeeee);
 }
 
 .header-account-logout{
-  color: #b42318;
+  color: var(--t-fg-b42318);
 }
 
 .header-account-logout:hover,
@@ -290,7 +291,7 @@ header .logo{
   flex-direction: column;
   gap: 0.25rem;
   padding: 1rem;
-  background: white;
+  background: var(--t-bg-ffffff);
   border-top: 1px solid var(--border);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
   animation: slideDown 0.3s ease forwards;
@@ -298,6 +299,9 @@ header .logo{
   left: 0;
   right: 0;
   z-index: 100;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mobile-nav .search-box{
@@ -314,7 +318,7 @@ header .logo{
   padding: 10px 4px;
   font-size: 1rem;
   font-weight: 500;
-  color: #222;
+  color: var(--t-fg-222222);
   text-decoration: none;
   border-radius: 6px;
 }
@@ -337,19 +341,32 @@ header .logo{
   gap: 0.75rem;
 }
 
+.mobile-nav-theme{
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  color: var(--t-fg-222222);
+}
+
 .mobile-nav-logout{
   border: none;
   background: transparent;
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  color: #b42318;
+  color: var(--t-fg-b42318);
 }
 
 /* Cart Slide */
 .header-cart-slide-overlay{
   width: 100vw;
   height: 100vh;
+  animation: fadeIn 0.25s ease both;
   background-color: hsla(0, 0%, 0%, 0.4);
   position: fixed;
   top: 0;
@@ -364,26 +381,41 @@ header .logo{
   top: 0;
   right: 0;
   bottom: 0;
-  left: 65%;
+  left: auto;
   z-index: 100;
-  width: 35%;
+  width: min(420px, 92vw);
   height: 100vh;
   overflow-y: auto;
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.18);
+  animation: slideInRight 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes slideInRight{
+  from{ transform: translateX(100%); }
+  to{ transform: none; }
+}
+
+@keyframes fadeIn{
+  from{ opacity: 0; }
+}
+
+.cart-slide-sep{
+  border: none;
+  height: 1px;
+  background-color: var(--t-bg-eeeeee);
 }
 
 .header-cart-slide-header{
-  background-color: white;
+  background-color: var(--t-bg-ffffff);
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 30px;
   z-index: 100;
-  position: fixed;
+  position: sticky;
   top: 0;
-  right: 0;
-  left: 65%;
-  border-bottom: 1px solid rgb(219, 217, 217);
+  border-bottom: 1px solid var(--t-bd-dbd9d9);
 }
 
 .header-cart-slide-title{
@@ -399,13 +431,13 @@ header .logo{
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: #333;
+  color: var(--t-fg-333333);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .header-cart-slide-close:hover{
-  background-color: #f1f1f1;
+  background-color: var(--t-bg-f1f1f1);
 }
 
 .header-cart-slide-close:focus-visible{
@@ -414,7 +446,7 @@ header .logo{
 }
 
 .header-cart-slide-items{
-  padding: 115px 25px;
+  padding: 10px 25px 230px;
   z-index: 90;
 }
 
@@ -422,7 +454,7 @@ header .logo{
   display: flex;
   justify-content: center;
   align-items: center;
-  height: calc(100vh - 204px);
+  height: calc(100vh - 300px);
 }
 
 .cart-slide-items-container{
@@ -438,6 +470,8 @@ header .logo{
 .cart-slide-item-image{
   width: 65px;
   height: 65px;
+  object-fit: cover;
+  border-radius: 8px;
   margin-right: 10px;
 }
 
@@ -454,9 +488,9 @@ header .logo{
 
 .cart-slide-item-remove{
   flex-shrink: 0;
-  border: 2px solid #ddd;
+  border: 2px solid var(--t-bd-dddddd);
   background: transparent;
-  color: #aaa;
+  color: var(--t-fg-aaaaaa);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -476,15 +510,16 @@ header .logo{
 }
 
 hr{
-  background-color: #ddd;
+  background-color: var(--t-bg-dddddd);
 }
 
 .cart-slide-button-container{
   position: fixed;
   bottom: 0;
   right: 0;
-  left: 65%;
-  background-color: white;
+  width: min(420px, 92vw);
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.06);
+  background-color: var(--t-bg-ffffff);
   padding: 25px;
 }
 
@@ -506,8 +541,16 @@ hr{
   font-weight: 300;
 }
 
+.header-cart-slide-button{
+  transition: background-color 0.2s, transform 0.15s;
+}
+
 .header-cart-slide-button:hover{
   background-color: hsla(95, 66%, 27%, 0.99);
+}
+
+.header-cart-slide-button:active{
+  transform: scale(0.98);
 }
 
 /* === MEDIA QUERIES === */
@@ -519,6 +562,20 @@ hr{
 
   .desktop-pages-links{
     gap: 1.25rem;
+  }
+}
+
+/* Small laptops and tablets: the header search moves out (the shop page
+   and the mobile menu both have search) so the icons always fit. */
+@media (max-width: 1100px) {
+  .header-actions .search-box--header{
+    width: 160px;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-actions .search-box--header{
+    display: none;
   }
 }
 

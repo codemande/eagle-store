@@ -43,7 +43,7 @@ function AboutMission() {
       </div>
 
       <div className="aboutMission-image-container">
-        <img className="aboutMission-images" src="/images/about/about-mission.jpg" />
+        <img className="aboutMission-images" src="/images/about/about-mission.jpg" loading="lazy" decoding="async" width="590" height="610" alt="Plants cared for by the Eagle Store team" />
       </div>
     </div>
   )

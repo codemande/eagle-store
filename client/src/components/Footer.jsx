@@ -12,7 +12,7 @@ function Footer() {
 
         <div className="footer-content-top">
           <Link to="/" className="footer-logo-container">
-            <img className="footer-logo" src="/plant-logo.png" alt="eagle store logo" />
+            <img className="footer-logo" src="/plant-logo.png" alt="Eagle Store logo" loading="lazy" decoding="async" width="256" height="256" />
             <h1 className="footer-brand-name"> EAGLE STORE </h1>
           </Link>
 

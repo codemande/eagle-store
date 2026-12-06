@@ -45,7 +45,7 @@ function CartTable() {
                   </div>
                 </td>
 
-                <td><img src={ item.image } className="cartTable-image" alt={item.name} /></td>
+                <td><img src={ item.image } className="cartTable-image" alt={item.name} loading="lazy" decoding="async" /></td>
                 <td className="cartTable-product-name"> {item.name}</td>
                 <td>${(item.price).toLocaleString()}</td>
 
@@ -74,7 +74,7 @@ function CartTable() {
           <div className="cartTable-mobile" key={item._id}>
             <div className="cartTable-mobile-left">
               <div className="cartTable-mobile-image-container">
-                <img src={ item.image }  className="cartTable-image" alt={item.name}/>
+                <img src={ item.image }  className="cartTable-image" alt={item.name} loading="lazy" decoding="async" />
               </div>
               <div className="cartTable-mobile-name-container">
                 <p className="cartTable-product-name">{item.name}</p>

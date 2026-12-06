@@ -10,6 +10,7 @@ import { getProducts } from "../services/productService";
 import "../components/product/Product.css";
 import "../components/home/styles/ShopProduct.css";
 import "./styles/Wishlist.css";
+import Seo from "../seo/Seo";
 
 // Saved plants. Works for guests too (saved in this browser); logged-in
 // shoppers' hearts are kept on their account.
@@ -46,6 +47,7 @@ function Wishlist() {
 
   return (
     <div>
+      <Seo title="Your Wishlist" description="The plants you have saved at Eagle Store." noindex />
       <PageHero image="/images/shop/shop-title.jpeg" kicker="WISHLIST" title="Plants You Love" />
 
       <main className="wishlist-page">

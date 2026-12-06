@@ -3,7 +3,7 @@
 .pdp-page{
   width: min(1200px, 88vw);
   margin: 32px auto 72px;
-  color: #1f2420;
+  color: var(--t-fg-1f2420);
 }
 
 .pdp-breadcrumb{
@@ -13,21 +13,21 @@
   gap: 6px;
   margin-bottom: 28px;
   font-size: 14px;
-  color: #6b6f6a;
+  color: var(--t-fg-6b6f6a);
 }
 
 .pdp-breadcrumb a{
-  color: #4a4e49;
+  color: var(--t-fg-4a4e49);
   text-decoration: none;
 }
 
 .pdp-breadcrumb a:hover{
-  color: hsla(95, 66%, 27%, 0.99);
+  color: var(--t-fg-61-114-23-099);
   text-decoration: underline;
 }
 
 .pdp-breadcrumb [aria-current]{
-  color: #1f2420;
+  color: var(--t-fg-1f2420);
 }
 
 .pdp{
@@ -42,7 +42,7 @@
   aspect-ratio: 1 / 1;
   border-radius: 18px;
   overflow: hidden;
-  background: #f3f4f1;
+  background: var(--t-bg-f3f4f1);
 }
 
 .pdp-image{
@@ -74,7 +74,7 @@
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #6b6f6a;
+  color: var(--t-fg-6b6f6a);
 }
 
 .pdp-name{
@@ -89,7 +89,7 @@
   gap: 10px;
   align-self: flex-start;
   font-size: 14px;
-  color: #4a4e49;
+  color: var(--t-fg-4a4e49);
   text-decoration: none;
 }
 
@@ -107,12 +107,12 @@
 .pdp-price{
   font-size: 1.9rem;
   font-weight: 600;
-  color: hsla(95, 66%, 27%, 0.99);
+  color: var(--t-fg-61-114-23-099);
 }
 
 .pdp-description{
   line-height: 1.7;
-  color: #4a4e49;
+  color: var(--t-fg-4a4e49);
   max-width: 56ch;
 }
 
@@ -127,7 +127,7 @@
   display: inline-flex;
   align-items: center;
   height: 52px;
-  border: 1px solid #d9dcd5;
+  border: 1px solid var(--t-bd-d9dcd5);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -136,8 +136,8 @@
   width: 46px;
   height: 100%;
   border: none;
-  background: #fff;
-  color: #1f2420;
+  background: var(--t-bg-ffffff);
+  color: var(--t-fg-1f2420);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -145,11 +145,11 @@
 }
 
 .pdp-qty button:hover:not(:disabled){
-  background: #f3f4f1;
+  background: var(--t-bg-f3f4f1);
 }
 
 .pdp-qty button:disabled{
-  color: #b9bcb6;
+  color: var(--t-fg-b9bcb6);
   cursor: not-allowed;
 }
 
@@ -183,7 +183,7 @@
 }
 
 .pdp-add:disabled{
-  background: #9a9d98;
+  background: var(--t-bg-9a9d98);
   cursor: not-allowed;
 }
 
@@ -191,7 +191,7 @@
 .pdp-qty button:focus-visible,
 .pdp-rating:focus-visible,
 .pdp-breadcrumb a:focus-visible{
-  outline: 3px solid rgba(74, 137, 28, 0.45);
+  outline: 3px solid var(--t-bd-74-137-28-045);
   outline-offset: 2px;
 }
 
@@ -201,11 +201,11 @@
 
 .pdp-note{
   font-size: 14px;
-  color: #4a4e49;
+  color: var(--t-fg-4a4e49);
 }
 
 .pdp-note a{
-  color: hsla(95, 66%, 27%, 0.99);
+  color: var(--t-fg-61-114-23-099);
 }
 
 .pdp-perks{
@@ -215,9 +215,9 @@
   gap: 10px 24px;
   margin-top: 8px;
   padding-top: 18px;
-  border-top: 1px solid #e6e8e3;
+  border-top: 1px solid var(--t-bd-e6e8e3);
   font-size: 14px;
-  color: #4a4e49;
+  color: var(--t-fg-4a4e49);
 }
 
 .pdp-perks li{
@@ -227,7 +227,7 @@
 }
 
 .pdp-perks svg{
-  color: hsla(95, 66%, 27%, 0.99);
+  color: var(--t-fg-61-114-23-099);
 }
 
 .pdp-error{
