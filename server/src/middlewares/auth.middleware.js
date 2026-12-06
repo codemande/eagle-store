@@ -27,3 +27,14 @@ export const verifyJWT = asyncHandler(async(req, res, next) => {
   req.user = toPublicUser(user);
   next();
 })
+
+// Use after verifyJWT. Lets the request through only when the logged-in user
+// has role "admin" in the users table. The role is read from the database on
+// every request (verifyJWT loads the user), so making someone admin, or taking
+// it away, works straight away without logging in again.
+export const verifyAdmin = (req, res, next) => {
+  if (req.user?.role !== "admin") {
+    return next(new ApiError(403, "Only admins can do this"));
+  }
+  next();
+};

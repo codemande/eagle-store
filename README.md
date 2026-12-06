@@ -101,6 +101,24 @@ npm run dev
 
 Set `VITE_API_URL=http://localhost:4100` in `client/.env` so the client calls the API on the right port.
 
+## Admin accounts (who can change products)
+
+Anyone can view products. Adding, editing and deleting products
+(`POST /api/v1/products`, `PUT`/`PATCH`/`DELETE /api/v1/products/:id`) needs a logged-in
+user whose `role` is `admin`. Not logged in gives 401, logged in but not admin gives 403.
+
+To make your own account an admin:
+
+1. Register and log in on the site with your account.
+2. In Supabase open **SQL Editor > New query**, paste the line from
+   [`supabase/make-admin.sql`](supabase/make-admin.sql) with your email in place of
+   `you@example.com`, and click **Run**. It should say 1 row affected.
+3. That's it: the server reads the role on every request, so no need to log in again.
+
+If Supabase says the `role` column does not exist (only possible if your tables were made
+before it was in the schema), run [`supabase/add-role-column.sql`](supabase/add-role-column.sql) first.
+New sign-ups are always plain users; the role can only be changed in the database.
+
 ## Staying inside the free plan
 
 - **Limits that matter here**: 500 MB database, 2 active projects per account, no automatic backups.
