@@ -1,9 +1,20 @@
-import { NavLink } from "react-router-dom";
+import { useContext } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import AuthContext from "../../context/AuthContext";
 import { FaRegUser, FaRegEnvelope } from "react-icons/fa";
 import { LiaBoxOpenSolid } from "react-icons/lia";
 import "./SideMenu.css";
 
 function SideMenu() {
+  const { logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  async function handleLogout(event) {
+    event.preventDefault();
+    await logout();
+    navigate("/");
+  }
+
   return(
     <div className="sideMenu-container">
 
@@ -31,7 +42,7 @@ function SideMenu() {
       <hr />
 
       <div className="sideMenu-container-item">
-        <NavLink className="sideMenu-container-link">Logout</NavLink>
+        <NavLink to="/" className="sideMenu-container-link" onClick={handleLogout}>Logout</NavLink>
       </div>
     </div>
   )

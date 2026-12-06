@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import useCart from "../context/useCart";
 import { FaFacebook, FaInstagram, FaYoutube, FaShoppingCart } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
@@ -14,12 +14,13 @@ import './styles/Header.css';
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false); 
   const [cartOpen, setCartOpen] = useState(false);
-  // const [userOpen, setUserOpen] = useState(false);
-  // const [message, setMessage] = useState(" ");
-  // const [showPopUp, setShowPopUp] = useState(false);//logout notification
-  // const [timer, setTimer] = useState(null);// clear logout notification
+  const [userOpen, setUserOpen] = useState(false);
+  const [message, setMessage] = useState("");
+  const [showPopUp, setShowPopUp] = useState(false);//logout notification
+  const [timer, setTimer] = useState(null);// clear logout notification
   const { cart, removeFromCart } = useCart();
-  // const { user, logout } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   //count total quantity instead of cart.length
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
@@ -27,27 +28,30 @@ function Header() {
   // calculate total price
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  // async function handleLogout() {
-  //   const msg = await logout();
-  //   setMessage(msg);
+  async function handleLogout() {
+    setUserOpen(false);
+    setMenuOpen(false);
+    const msg = await logout();
+    navigate("/");
+    setMessage(msg);
 
-  //   //reset timer if already showing
-  //   if (timer) clearTimeout(timer); 
-  //   setShowPopUp(true);
+    //reset timer if already showing
+    if (timer) clearTimeout(timer); 
+    setShowPopUp(true);
 
-  //   const newTimer = setTimeout(() => {
-  //     setShowPopUp(false);
-  //     setMessage("");
-  //   }, 5000);
+    const newTimer = setTimeout(() => {
+      setShowPopUp(false);
+      setMessage("");
+    }, 5000);
 
-  //   setTimer(newTimer)
-  // }
+    setTimer(newTimer)
+  }
 
-  // function removePopUp() {
-  //   if(timer) clearTimeout(timer);
-  //   setShowPopUp(false);
-  //   setMessage("");
-  // }
+  function removePopUp() {
+    if(timer) clearTimeout(timer);
+    setShowPopUp(false);
+    setMessage("");
+  }
 
   return (
     <header className="header-desktop-header">
@@ -66,38 +70,47 @@ function Header() {
             <li><Link to="/about">About</Link></li>
             <li><Link to="/contact">Contact</Link></li>
 
-            {/* <li onClick={() => setUserOpen(prev => !prev)}>
+            <li>
               {!user ?
-                <Link to="/login"><FaUserAlt style={{fontSize: "18px"}}/></Link> : 
+                <Link to="/login" aria-label="Login" title="Login"><FaUserAlt style={{fontSize: "18px"}}/></Link> :
                 (<div>
-                  <Link><FaUserAlt style={{fontSize: "18px"}}/></Link>
-                  
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Account menu"
+                    aria-expanded={userOpen}
+                    title={user.fullname}
+                    style={{cursor: "pointer"}}
+                    onClick={() => setUserOpen(prev => !prev)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setUserOpen(prev => !prev); }}
+                  >
+                    <FaUserAlt style={{fontSize: "18px"}}/>
+                  </span>
+
                   {userOpen &&
                     <ul className="header-desktop-account-sections">
                       <li>
-                        <Link to="/account">
-                          <FaRegUser className="header-desktop-account-icons" /> 
+                        <Link to="/account" onClick={() => setUserOpen(false)}>
+                          <FaRegUser className="header-desktop-account-icons" />
                           <span className="header-desktop-account-name">My Account</span>
                         </Link>
                       </li>
 
-                      <li><Link><BsBoxSeam className="header-desktop-account-icons" /> <span className="header-desktop-account-name">Order</span></Link></li>
+                      <li><Link to="/account" onClick={() => setUserOpen(false)}><BsBoxSeam className="header-desktop-account-icons" /> <span className="header-desktop-account-name">Order</span></Link></li>
 
-                      <li><Link><FaRegEnvelope className="header-desktop-account-icons" /> <span className="header-desktop-account-name">Inbox</span></Link></li>
+                      <li><Link to="/account" onClick={() => setUserOpen(false)}><FaRegEnvelope className="header-desktop-account-icons" /> <span className="header-desktop-account-name">Inbox</span></Link></li>
 
                       <hr />
 
-                      <li className="header-desktop-btn-section"><Link className="header-desktop-account-link" onClick={handleLogout}>Logout</Link></li>
+                      <li className="header-desktop-btn-section"><Link to="/" className="header-desktop-account-link" onClick={(e) => { e.preventDefault(); handleLogout(); }}>Logout</Link></li>
                     </ul>
                   }
-                </div>)  
+                </div>)
               }
               {showPopUp && (
                 <div className="header-desktop-logout-popup">{message}<MdClose onClick={removePopUp} className="addtocart-notification-close"/></div>
               )}
-              
-              
-            </li> */}
+            </li>
           </ul>
           
           <span className="header-link-socials links">
@@ -157,7 +170,13 @@ function Header() {
             </span>
             Cart
           </Link>
-          {/* <Link to="/login" className="cart-link-mobile"><FaUserAlt style={{fontSize: "18px"}}/> Account </Link> */}
+          {!user ?
+            <Link to="/login" className="cart-link-mobile" onClick={() => setMenuOpen(false)}><FaUserAlt style={{fontSize: "18px"}}/> Login </Link> :
+            <>
+              <Link to="/account" className="cart-link-mobile" onClick={() => setMenuOpen(false)}><FaUserAlt style={{fontSize: "18px"}}/> My Account </Link>
+              <Link to="/" onClick={(e) => { e.preventDefault(); handleLogout(); }}> Logout </Link>
+            </>
+          }
 
           {cartOpen && <div className="header-cart-slide-container">
             <div className="header-cart-slide-header">
