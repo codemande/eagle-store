@@ -87,3 +87,27 @@ input:focus,
     width: 100%;
   }
 }
+/* === VALIDATION === */
+.checkoutForm-form input.checkoutForm-input-error,
+.checkoutForm-form textarea.checkoutForm-input-error{
+  border: 1px solid #c62828;
+}
+
+.checkoutForm-error{
+  color: #c62828;
+  font-size: 14px;
+  margin: -12px 0 12px;
+}
+
+.checkoutForm-form textarea + .checkoutForm-error{
+  margin-top: 6px;
+}
+
+.checkoutForm-submit-error{
+  margin: 10px 0 0;
+}
+
+.checkoutForm-summary-btn:disabled{
+  opacity: 0.6;
+  cursor: not-allowed;
+}
