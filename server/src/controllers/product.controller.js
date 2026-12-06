@@ -2,9 +2,11 @@ import {
   listProducts,
   findProductBySlug,
   createProduct as insertProduct,
+  findProductById,
   updateProductById,
   deleteProductById,
 } from "../models/product.models.js";
+import { uploadProductImage, deleteProductImage } from "../utils/storage.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
@@ -81,10 +83,20 @@ const getSingleProduct = asyncHandler(async(req, res) => {
 const updateProduct = asyncHandler(async(req, res) => {
   const { id } = req.params;
 
+  const before = await findProductById(id);
+  if (!before) {
+    throw new ApiError(404, "Product not found");
+  }
+
   const product = await updateProductById(id, req.body);
 
   if (!product) {
     throw new ApiError(404, "Product not found");
+  }
+
+  // The photo was replaced: remove the old file from Supabase Storage.
+  if (before.image && before.image !== product.image) {
+    await deleteProductImage(before.image);
   }
 
   return res
@@ -108,6 +120,10 @@ const deleteProduct = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Product not found");
   }
 
+  // Past orders keep their own copy of the name and price, so only the photo
+  // file is left to clean up.
+  await deleteProductImage(product.image);
+
   return res
     .status(200)
     .json(
@@ -119,7 +135,17 @@ const deleteProduct = asyncHandler(async (req, res) => {
     );
 });
 
+// Upload a product photo (admin). multipart/form-data with one file in the
+// "image" field. Returns { url } to put in the product's image field.
+const uploadImage = asyncHandler(async (req, res) => {
+  const { url } = await uploadProductImage(req.file);
+  return res
+    .status(201)
+    .json(new ApiResponse(201, { url }, "Photo uploaded"));
+});
+
 export{
+  uploadImage,
   createProduct,
   getAllProducts,
   getSingleProduct,

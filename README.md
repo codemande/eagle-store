@@ -119,6 +119,57 @@ If Supabase says the `role` column does not exist (only possible if your tables 
 before it was in the schema), run [`supabase/add-role-column.sql`](supabase/add-role-column.sql) first.
 New sign-ups are always plain users; the role can only be changed in the database.
 
+## Admin dashboard
+
+Admins get a dashboard at **http://localhost:5173/admin** (also linked as **Admin dashboard**
+in the account menu, the phone menu and the My Account side menu; only admins see the link).
+
+- **Overview**: revenue (paid, shipped and delivered orders), number of orders, orders ready to ship,
+  number of products, and the latest 5 orders.
+- **Products**: every product with photo, category, price and stock. Search, filter by indoor/outdoor,
+  edit, or delete (asks "Are you sure?" first). **Add product** opens a form with checks on every field
+  (name 2-80 characters, price 0-100,000 with up to 2 decimals, whole-number stock, description up to 2,000).
+- **Photos**: click or drag a photo onto the form. It uploads at once, shows a preview, and is saved in
+  **Supabase Storage** (free plan: 1 GB). JPG, PNG or WebP only, up to 5 MB. Replacing or removing a photo,
+  or deleting a product, also deletes the old file, so storage does not fill up with leftovers.
+  The original 7 photos in `client/public/images` are never touched.
+- **Orders**: every order, newest first, with tabs per status and a search. Change an order's status from the
+  drop-down (cancelling asks first); the customer sees the new status in My Orders. Click the arrow on a row
+  to see the items, shipping address and payment.
+
+Anyone else who opens `/admin` sees "Admins only" (or the login page if not logged in), and the server
+refuses every admin request from a non-admin anyway (401/403), so hiding the pages is not the only lock.
+
+### Set it up (about 2 minutes)
+
+1. Make your account an admin (see [Admin accounts](#admin-accounts-who-can-change-products) above) if you have not yet.
+2. Restart the server (`Ctrl+C`, then `npm run dev` in `server/`). No new packages are needed.
+3. Log in, open the account menu (person icon) and click **Admin dashboard**.
+4. Go to **Products > Add product**, fill in a name and price, drag in a photo and click **Add product**.
+   You should see "... was added to the shop", and the product appears in the Shop page.
+
+The first photo upload creates a public storage bucket called `product-images` by itself.
+In Supabase you can see it under **Storage**. If the upload instead says it "could not create the
+product-images storage bucket", open **SQL Editor > New query**, paste the contents of
+[`supabase/storage-bucket.sql`](supabase/storage-bucket.sql), click **Run** (it should say
+"Success. No rows returned"), and try the upload again.
+
+How it stays safe: the browser sends the photo to **our server**, which checks that you are an admin,
+that the file really is a JPG/PNG/WebP (it reads the file's first bytes, not just its name) and that it
+is at most 5 MB, then gives it a random name and stores it with the secret key from `server/.env`.
+The secret key never reaches the browser. The bucket is public for *viewing* only, so the shop can show the photos.
+
+### Admin API
+
+| Method and path | What it does |
+| --- | --- |
+| `POST /api/v1/products/upload-image` | `multipart/form-data` with one file in `image`. Returns `{ url }`. Max 30 uploads per 15 minutes |
+| `POST /api/v1/products` | Create. JSON: `name`, `price` (required), `description`, `category`, `stock`, `isFeatured`, `image` |
+| `PUT /api/v1/products/:id` | Update the fields sent (the slug stays the same, so old links keep working) |
+| `DELETE /api/v1/products/:id` | Delete (and its uploaded photo). Past orders keep their own copy of name and price |
+| `GET /api/v1/orders/admin/all` | All orders (latest 200) with the customer's name and email |
+| `PATCH /api/v1/orders/:id/status` | JSON `{ "status": "pending" \| "paid" \| "shipped" \| "delivered" \| "cancelled" }` |
+
 ## Login and security
 
 - **Login lives in cookies only.** Logging in sets two `httpOnly` cookies (`accessToken`, short-lived,
@@ -235,6 +286,8 @@ If your tables were created before checkout existed, run
     a free scheduled job (a GitHub Actions cron, or cron-job.org) that calls
     `GET https://<your-deployed-api>/api/v1/products` every 3 days. That endpoint reads the database, so it counts as activity.
     The healthcheck endpoint does not touch the database, so it would not help.
+- **Photo storage**: 1 GB on the free plan. At up to 5 MB a photo that is at least 200 photos, and
+  old photos are deleted when replaced, so a demo store stays far below it.
 - **Backups**: free projects have none. For a portfolio project that is fine; `npm run seed` rebuilds the product catalogue.
 
 ## Database tables

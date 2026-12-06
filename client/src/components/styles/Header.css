@@ -252,6 +252,12 @@ header .logo{
   transition: background-color 0.15s;
 }
 
+/* Only admins see this item; green so it stands out from the shopper links. */
+.header-account-admin{
+  color: hsla(95, 66%, 27%, 0.99);
+  font-weight: 500;
+}
+
 .header-account-item:hover,
 .header-account-item:focus-visible{
   background-color: hsla(95, 66%, 27%, 0.12);

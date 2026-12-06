@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { UserRound, ShoppingBag, Menu, X, Package, Mail, LogOut, LogIn } from "lucide-react";
+import { UserRound, ShoppingBag, Menu, X, Package, Mail, LogOut, LogIn, LayoutDashboard } from "lucide-react";
 import useCart from "../context/useCart";
 import AuthContext from "../context/AuthContext";
 import SearchBox from "./search/SearchBox";
@@ -70,6 +70,7 @@ function Header() {
   }
 
   const closeMenu = () => setMenuOpen(false);
+  const isAdmin = user?.role === "admin";
 
   return (
     <header className="header-desktop-header">
@@ -120,6 +121,12 @@ function Header() {
                   <div className="header-account-menu" role="menu">
                     {user.fullname && (
                       <p className="header-account-greeting">Hi, {user.fullname.split(" ")[0]}</p>
+                    )}
+                    {isAdmin && (
+                      <Link to="/admin" role="menuitem" className="header-account-item header-account-admin" onClick={() => setUserOpen(false)}>
+                        <LayoutDashboard size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                        Admin dashboard
+                      </Link>
                     )}
                     <Link to="/account" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
                       <UserRound size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
@@ -191,6 +198,11 @@ function Header() {
             </Link>
           ) : (
             <>
+              {isAdmin && (
+                <Link to="/admin" className="mobile-nav-icon-link" onClick={closeMenu}>
+                  <LayoutDashboard size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Admin dashboard
+                </Link>
+              )}
               <Link to="/account" className="mobile-nav-icon-link" onClick={closeMenu}>
                 <UserRound size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> My Account
               </Link>

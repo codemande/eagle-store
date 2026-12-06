@@ -133,7 +133,69 @@ const orderStatusValidator = (statuses) => {
   ]
 };
 
+// Admin product form. On create, name and price are required; on update
+// every field is optional (only the fields sent are changed).
+const productValidator = ({ partial = false } = {}) => {
+  const field = (name) => (partial ? body(name).optional() : body(name));
+  return [
+    field("name")
+      .isString().withMessage("Name is required")
+      .trim()
+      .isLength({ min: 2, max: 80 })
+      .withMessage("Name must be 2 to 80 characters"),
+    field("price")
+      .isFloat({ min: 0, max: 100000 })
+      .withMessage("Price must be a number from 0 to 100,000")
+      .toFloat()
+      .customSanitizer((value) => Math.round(value * 100) / 100),
+    body("description")
+      .optional()
+      .isString().withMessage("Description must be text")
+      .trim()
+      .isLength({ max: 2000 })
+      .withMessage("Description can be at most 2,000 characters"),
+    body("category")
+      .optional()
+      .isIn(["indoor", "outdoor"])
+      .withMessage("Category must be indoor or outdoor"),
+    body("stock")
+      .optional()
+      .isInt({ min: 0, max: 100000 })
+      .withMessage("Stock must be a whole number from 0 to 100,000")
+      .toInt(),
+    body("isFeatured")
+      .optional()
+      .isBoolean({ strict: true })
+      .withMessage("Featured must be true or false"),
+    // A photo uploaded to Supabase Storage (https://...) or one of the
+    // original photos in client/public (/images/...). Nothing else, so a
+    // javascript: or data: address can never end up in an <img>.
+    body("image")
+      .optional()
+      .isString().withMessage("Image must be an address")
+      .trim()
+      .isLength({ max: 500 })
+      .withMessage("Image address is too long")
+      .custom((value) => value === "" || /^https:\/\/[^\s"'<>]+$/i.test(value) || /^\/[\w./-]+$/.test(value))
+      .withMessage("Image must be an uploaded photo or a path like /images/products/photo.jpg"),
+    body("slug")
+      .optional()
+      .isString()
+      .trim()
+      .isLength({ min: 2, max: 100 })
+      .withMessage("Slug must be 2 to 100 characters"),
+  ];
+};
+
+const productIdValidator = () => {
+  return [
+    param("id").isUUID().withMessage("Product not found"),
+  ]
+};
+
 export {
+  productValidator,
+  productIdValidator,
   orderCreateValidator,
   orderIdValidator,
   orderStatusValidator,

@@ -1,12 +1,14 @@
+import { AdminRoute } from "../context/AdminRoute";
+import AdminLayout from "../admin/components/AdminLayout";
 
-
+// /admin and everything under it: admins only (see context/AdminRoute.jsx).
+// The pages themselves live in src/admin/pages and are set up in App.jsx.
 function Admin() {
-  return(
-    <div style={{display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height:"100vh"}}>
-      <h1 style={{marginBottom:"20px"}}>ADMIN DASHBOARD</h1>
-      <p>STAY TUNED, Jason is coding😉</p>
-    </div>
-  )
+  return (
+    <AdminRoute>
+      <AdminLayout />
+    </AdminRoute>
+  );
 }
 
 export default Admin;

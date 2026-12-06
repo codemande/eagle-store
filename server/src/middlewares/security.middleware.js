@@ -136,6 +136,13 @@ export const orderLimiter = limiter({
   message: "Too many checkout attempts. Please wait a few minutes and try again.",
 });
 
+// Admin photo uploads: each one is up to 5 MB of storage, so cap them.
+export const uploadLimiter = limiter({
+  windowMinutes: 15,
+  max: 30,
+  message: "Too many photo uploads. Please wait a few minutes and try again.",
+});
+
 // ---------------------------------------------------------------------------
 // Proxy setting
 // ---------------------------------------------------------------------------

@@ -15,7 +15,16 @@ const COLUMN_MAP = {
   isFeatured: "is_featured",
 };
 
-export const slugify = (name) => String(name).toLowerCase().trim().replace(/\s+/g, "-");
+// "Monstera Deliciosa (Large)!" -> "monstera-deliciosa-large"
+export const slugify = (name) =>
+  String(name)
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 const toColumns = (fields) => {
   const row = {};
@@ -37,7 +46,7 @@ const toProduct = (row) => {
 // plain message; database internals (constraint and table names) only go into
 // 500 errors, which errorHandler logs and hides in production.
 const handle = (error) => {
-  if (error.code === "23505") throw new ApiError(409, "A product with this slug already exists");
+  if (error.code === "23505") throw new ApiError(409, "A product with this name (or web address) already exists. Please choose a different name.");
   if (error.code === "23514") {
     throw new ApiError(400, "Invalid product data: price and stock cannot be negative, and category must be \"indoor\" or \"outdoor\"");
   }
@@ -86,8 +95,18 @@ export const findProductBySlug = async (slug) => {
   return toProduct(data);
 };
 
+export const findProductById = async (id) => {
+  const { data, error } = await supabase.from(TABLE).select("*").eq("id", id).maybeSingle();
+  if (error) {
+    if (isInvalidId(error)) return null;
+    handle(error);
+  }
+  return toProduct(data);
+};
+
 export const createProduct = async (fields) => {
   const row = toColumns({ ...fields, slug: fields.slug || slugify(fields.name) });
+  if (!row.slug) throw new ApiError(400, "The name needs at least one letter or number");
   const { data, error } = await supabase.from(TABLE).insert(row).select("*").single();
   if (error) handle(error);
   return toProduct(data);
@@ -114,7 +133,7 @@ export const deleteProductById = async (id) => {
     .from(TABLE)
     .delete()
     .eq("id", id)
-    .select("id")
+    .select("id, image")
     .maybeSingle();
   if (error) {
     if (isInvalidId(error)) return null;

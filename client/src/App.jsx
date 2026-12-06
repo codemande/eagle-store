@@ -20,6 +20,10 @@ import DemoPayment from "./pages/DemoPayment";
 import OrderSuccess from "./pages/OrderSuccess";
 import MyOrders from "./pages/MyOrders";
 import OrderDetail from "./pages/OrderDetail";
+import AdminOverview from "./admin/pages/AdminOverview";
+import AdminProducts from "./admin/pages/AdminProducts";
+import AdminProductForm from "./admin/pages/AdminProductForm";
+import AdminOrders from "./admin/pages/AdminOrders";
 
 function App() {
 
@@ -36,7 +40,15 @@ function App() {
       <Route path="/thank-you" element={<ThankYou/>} />
       <Route path="/login" element={<Login/>} />
       <Route path="/signup" element={<SignUp/>} />
-      <Route path="/admin" element={<Admin/>} />
+      {/* Admin dashboard: admins only (Admin checks the role) */}
+      <Route path="/admin" element={<Admin/>}>
+        <Route index element={<AdminOverview/>} />
+        <Route path="products" element={<AdminProducts/>} />
+        <Route path="products/new" element={<AdminProductForm/>} />
+        <Route path="products/:id/edit" element={<AdminProductForm/>} />
+        <Route path="orders" element={<AdminOrders/>} />
+        <Route path="*" element={<NotFound/>} />
+      </Route>
       <Route path="/user" element={<User/>} />
       <Route path="/dashboard" 
         element={

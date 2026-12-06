@@ -3,10 +3,11 @@ import { NavLink, useNavigate } from "react-router-dom";
 import AuthContext from "../../context/AuthContext";
 import { FaRegUser, FaRegEnvelope } from "react-icons/fa";
 import { LiaBoxOpenSolid } from "react-icons/lia";
+import { LayoutDashboard } from "lucide-react";
 import "./SideMenu.css";
 
 function SideMenu() {
-  const { logout } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   async function handleLogout(event) {
@@ -39,6 +40,15 @@ function SideMenu() {
           <span className="sideMenu-container-title">Inbox</span>
         </div>
       </NavLink>
+
+      {user?.role === "admin" && (
+        <NavLink to="/admin" className="sideMenu-container-item">
+          <div>
+            <LayoutDashboard size={18} strokeWidth={1.75} className="sideMenu-container-icon" aria-hidden="true" />
+            <span className="sideMenu-container-title">Admin dashboard</span>
+          </div>
+        </NavLink>
+      )}
 
       <hr />
 
