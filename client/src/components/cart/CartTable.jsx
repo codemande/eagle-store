@@ -38,10 +38,10 @@ function CartTable() {
         <tbody>
           {cart.map((item) => {
             return(
-              <tr key={item.id}>
+              <tr key={item._id}>
                 <td>
                   <div className="cartTable-remove">
-                    <CloseIcon style={{fontSize: "small", color: "#ddd"}} onClick={() => removeFromCart(item.id)}/>
+                    <CloseIcon style={{fontSize: "small", color: "#ddd"}} onClick={() => removeFromCart(item._id)}/>
                   </div>
                 </td>
 
@@ -50,13 +50,13 @@ function CartTable() {
                 <td>${(item.price).toLocaleString()}</td>
 
                 <td>
-                  <button className="cartTable-quantity-btn" style={{marginRight:"5px"}} onClick={() => updateQty(item.id, Math.max(1, item.qty - 1))}>
+                  <button className="cartTable-quantity-btn" style={{marginRight:"5px"}} onClick={() => updateQty(item._id, Math.max(1, item.qty - 1))}>
                     -
                   </button>
 
                   <span>{item.qty}</span>
 
-                  <button className="cartTable-quantity-btn" style={{marginLeft:"5px"}} onClick={() => updateQty(item.id, item.qty + 1)}>
+                  <button className="cartTable-quantity-btn" style={{marginLeft:"5px"}} onClick={() => updateQty(item._id, item.qty + 1)}>
                     +
                   </button>
                 </td>
@@ -71,7 +71,7 @@ function CartTable() {
 
       {cart.map((item) => {
         return(
-          <div className="cartTable-mobile">
+          <div className="cartTable-mobile" key={item._id}>
             <div className="cartTable-mobile-left">
               <div className="cartTable-mobile-image-container">
                 <img src={ item.image }  className="cartTable-image" alt={item.name}/>
@@ -83,10 +83,10 @@ function CartTable() {
             </div>
             <div className="cartTable-mobile-remove-container">
               <div className="cartTable-remove">
-                <CloseIcon style={{fontSize: "small", color: "#ddd", }} onClick={() => removeFromCart(item.id)}/>
+                <CloseIcon style={{fontSize: "small", color: "#ddd", }} onClick={() => removeFromCart(item._id)}/>
               </div>
               <div>
-                <button className="cartTable-mobile-quantity-btn" onClick={() => updateQty(item.id, Math.max(1, item.qty - 1))}>
+                <button className="cartTable-mobile-quantity-btn" onClick={() => updateQty(item._id, Math.max(1, item.qty - 1))}>
                   -
                 </button>
 
@@ -94,7 +94,7 @@ function CartTable() {
                   {item.qty}
                 </span>
 
-                <button className="cartTable-mobile-quantity-btn" onClick={() => updateQty(item.id, item.qty + 1)}>
+                <button className="cartTable-mobile-quantity-btn" onClick={() => updateQty(item._id, item.qty + 1)}>
                   +
                 </button>
               </div>

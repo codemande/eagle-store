@@ -97,7 +97,7 @@ function CheckoutForm() {
         <p className="checkoutForm-summary-title">Order Summary</p>
         {cart.map((item) => {
           return(
-            <div className="checkoutForm-summary-flex" key={item.id}>
+            <div className="checkoutForm-summary-flex" key={item._id}>
               <p>{item.name} (x{item.qty})</p>
               <p>${item.price.toLocaleString()}</p>
             </div>

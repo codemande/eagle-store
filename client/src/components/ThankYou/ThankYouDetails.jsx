@@ -42,7 +42,7 @@ function ThankYouDetails() {
         <h4>Items:</h4>
         <ul>
           {order.items.map((item) => (
-            <li key={item.id}>
+            <li key={item._id ?? item.id}>
               {item.name} (×{item.qty}) — ${(item.price * item.qty).toLocaleString()}
             </li>
           ))}
