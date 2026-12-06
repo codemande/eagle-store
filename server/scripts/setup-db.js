@@ -18,7 +18,7 @@ dotenv.config({ path: "./.env", quiet: true });
 const checkOnly = process.argv.includes("--check");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../supabase/schema.sql");
-const TABLES = ["users", "products", "orders", "order_items"];
+const TABLES = ["users", "products", "orders", "order_items", "reviews", "wishlist_items"];
 
 const fail = (message) => {
   console.error(`❌ ${message}`);
@@ -83,7 +83,7 @@ const report = async () => {
   );
   for (const r of rows) {
     const state = !r.exists ? "missing" : r.server_access ? "ok" : "exists, but the server key has no access";
-    console.log(`   ${r.name.padEnd(12)} ${state}`);
+    console.log(`   ${r.name.padEnd(15)} ${state}`);
   }
   return rows.every((r) => r.exists && r.server_access);
 };

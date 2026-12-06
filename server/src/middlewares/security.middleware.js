@@ -143,6 +143,21 @@ export const uploadLimiter = limiter({
   message: "Too many photo uploads. Please wait a few minutes and try again.",
 });
 
+// Writing, editing or deleting reviews: enough for a real shopper, but stops
+// review spam from scripts.
+export const reviewLimiter = limiter({
+  windowMinutes: 15,
+  max: 20,
+  message: "Too many review changes. Please wait a few minutes and try again.",
+});
+
+// Adding and removing wishlist items (hearts are clicked often, so it's loose).
+export const wishlistLimiter = limiter({
+  windowMinutes: 15,
+  max: 120,
+  message: "Too many wishlist changes. Please wait a few minutes and try again.",
+});
+
 // ---------------------------------------------------------------------------
 // Proxy setting
 // ---------------------------------------------------------------------------

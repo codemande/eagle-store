@@ -1,7 +1,8 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { UserRound, ShoppingBag, Menu, X, Package, Mail, LogOut, LogIn, LayoutDashboard } from "lucide-react";
+import { UserRound, ShoppingBag, Menu, X, Package, Mail, LogOut, LogIn, LayoutDashboard, Heart } from "lucide-react";
 import useCart from "../context/useCart";
+import useWishlist from "../context/useWishlist";
 import AuthContext from "../context/AuthContext";
 import SearchBox from "./search/SearchBox";
 import './styles/Header.css';
@@ -31,6 +32,8 @@ function Header() {
   const [cartOpen, setCartOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const { cart, removeFromCart } = useCart();
+  const { count: wishCount } = useWishlist();
+  const wishLabel = `Wishlist, ${wishCount} ${wishCount === 1 ? "plant" : "plants"}`;
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const accountRef = useRef(null);
@@ -136,6 +139,10 @@ function Header() {
                       <Package size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
                       My Orders
                     </Link>
+                    <Link to="/wishlist" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
+                      <Heart size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                      Wishlist
+                    </Link>
                     <Link to="/account" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
                       <Mail size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
                       Inbox
@@ -151,6 +158,11 @@ function Header() {
             )}
           </div>
 
+          <Link to="/wishlist" className="header-icon-btn" aria-label={wishLabel} title="Wishlist">
+            <Heart size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <CartBadge count={wishCount} />
+          </Link>
+
           <button
             type="button"
             className="header-icon-btn"
@@ -165,6 +177,10 @@ function Header() {
 
         {/* Mobile: cart and menu buttons on the right */}
         <div className="header-actions mobile-only">
+          <Link to="/wishlist" className="header-icon-btn" aria-label={wishLabel} onClick={closeMenu}>
+            <Heart size={22} strokeWidth={ICON_STROKE} aria-hidden="true" />
+            <CartBadge count={wishCount} />
+          </Link>
           <Link to="/cart" className="header-icon-btn" aria-label={cartLabel} onClick={closeMenu}>
             <ShoppingBag size={22} strokeWidth={ICON_STROKE} aria-hidden="true" />
             <CartBadge count={cartCount} />
@@ -192,6 +208,9 @@ function Header() {
             <NavLink key={p.to} to={p.to} end={p.end} onClick={closeMenu}>{p.label}</NavLink>
           ))}
           <hr className="mobile-nav-sep" />
+          <Link to="/wishlist" className="mobile-nav-icon-link" onClick={closeMenu}>
+            <Heart size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Wishlist{wishCount > 0 ? ` (${wishCount})` : ""}
+          </Link>
           {!user ? (
             <Link to="/login" className="mobile-nav-icon-link" onClick={closeMenu}>
               <LogIn size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Login

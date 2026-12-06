@@ -1,5 +1,6 @@
 import {
   listProducts,
+  parseProductQuery,
   findProductBySlug,
   createProduct as insertProduct,
   findProductById,
@@ -13,7 +14,7 @@ import { asyncHandler } from "../utils/async-handler.js";
 
 // Create Product
 const createProduct = asyncHandler(async (req, res) => {
-  const { name, description, price, image, category, stock, isFeatured } = req.body;
+  const { name, description, price, image, category, stock, isFeatured, trackStock } = req.body;
 
   if(!name || price === undefined || price === null || price === "") {
     throw new ApiError(400, "Name and Price are required");
@@ -27,6 +28,7 @@ const createProduct = asyncHandler(async (req, res) => {
     category,
     stock,
     isFeatured,
+    trackStock,
   });
 
   return res
@@ -40,12 +42,14 @@ const createProduct = asyncHandler(async (req, res) => {
     );
 });
 
-// Get all Products. Optional ?search=term (or ?query=term) filters by
-// name, description or category, case-insensitive.
+// Get all Products. Every option is optional:
+//   ?search=term (or ?query=term)  name, description or category contains it
+//   ?category=indoor|outdoor
+//   ?minPrice=80&maxPrice=100       inclusive price range
+//   ?sort=featured|newest|price-asc|price-desc|name|rating
+// Unknown values are ignored. Each product includes rating: { average, count }.
 const getAllProducts = asyncHandler(async(req, res) => {
-  const raw = req.query.search ?? req.query.query ?? "";
-  const search = Array.isArray(raw) ? raw[0] : raw;
-  const products = await listProducts({ search });
+  const products = await listProducts(parseProductQuery(req.query));
 
   return res
     .status(200)

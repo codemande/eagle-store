@@ -1,150 +1,165 @@
-import { useEffect, useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
-import useCart from "../../context/useCart";
-import { CiStar } from "react-icons/ci";
-import { GiShoppingBag } from "react-icons/gi";
-import { MdClose } from "react-icons/md";
-import "./styles/DisplayProduct.css";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import "./styles/ShopProduct.css";
 import { getProducts } from "../../services/productService";
 import SearchBox from "../search/SearchBox";
+import ProductCard, { ProductCardSkeleton, ProductGrid } from "../product/ProductCard";
+import {
+  CATEGORY_OPTIONS,
+  PRICE_OPTIONS,
+  SORT_OPTIONS,
+  readFilters,
+  toApiQuery,
+  hasActiveFilters,
+} from "../shop/shopFilters";
+
+function FilterGroup({ label, name, options, value, onChange }) {
+  return (
+    <div className="shop-filter-group" role="group" aria-label={label}>
+      <span className="shop-filter-label">{label}</span>
+      <div className="shop-chips">
+        {options.map((o) => (
+          <button
+            key={o.value || "all"}
+            type="button"
+            className={`shop-chip${value === o.value ? " is-active" : ""}`}
+            aria-pressed={value === o.value}
+            onClick={() => onChange(name, o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function ShopProduct() {
+  const [params, setParams] = useSearchParams();
+  const filters = readFilters(params);
+  const { search, category, price, sort } = filters;
 
-  const [params] = useSearchParams();
-  const q = (params.get("search") || "").trim();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [showPopUp, setShowPopUp] = useState(false); // state for added to cart notification
-  const [timer, setTimer] = useState(null); // clear add to cart notification
-  const { addToCart } = useCart();
+  const [reloadKey, setReloadKey] = useState(0);
 
-  function addIconClick() {
-    //reset timer if already showing
-    if (timer) clearTimeout(timer); 
-    setShowPopUp(true);
-
-    const newTimer = setTimeout(() => {
-      setShowPopUp(false);
-    }, 5000);
-
-    setTimer(newTimer)
-  }
-
-  function removePopUp() {
-    if(timer) clearTimeout(timer);
-    setShowPopUp(false);
-  }
-
-  // Cleanup timeout when component unmounts
   useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    getProducts(toApiQuery({ search, category, price, sort }))
+      .then((data) => {
+        if (!cancelled) setItems(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(String(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
-      if (timer) clearTimeout(timer);
+      cancelled = true;
     };
-  }, [timer]);
+  }, [search, category, price, sort, reloadKey]);
 
- useEffect(() => {
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  // Changes one filter in the address bar and keeps the others.
+  const setFilter = useCallback(
+    (name, value) => {
+      const next = new URLSearchParams(params);
+      if (!value || (name === "sort" && value === "featured")) next.delete(name);
+      else next.set(name, value);
+      setParams(next);
+    },
+    [params, setParams]
+  );
 
-      const data = await getProducts(q);
-      setItems(data);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
+  const clearFilters = () => {
+    const next = new URLSearchParams();
+    if (sort !== "featured") next.set("sort", sort);
+    setParams(next);
   };
 
-  fetchProducts();
-}, [q]);
+  const active = hasActiveFilters(filters);
+  const countText = loading
+    ? "Loading plants…"
+    : `${items.length} ${items.length === 1 ? "plant" : "plants"}${search ? ` for "${search}"` : ""}`;
 
-  return(
+  return (
     <div className="shopProduct-container">
+      <div className="shop-toolbar">
+        <div className="shop-toolbar-top">
+          <div className="shop-search">
+            <SearchBox variant="page" />
+          </div>
+          <label className="shop-sort">
+            <span>Sort by</span>
+            <select value={sort} onChange={(e) => setFilter("sort", e.target.value)}>
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
 
-      <div className="shopProduct-select-container">
-        <div className="shopProduct-search-wrap">
-          <SearchBox variant="page" />
-          {!loading && !error && (
-            <p className="shopProduct-count">
-              {q
-                ? `${items.length} ${items.length === 1 ? "result" : "results"} for "${q}"`
-                : `Showing all ${items.length} ${items.length === 1 ? "result" : "results"}`}
-            </p>
+        <div className="shop-filters">
+          <SlidersHorizontal className="shop-filters-icon" size={18} strokeWidth={1.75} aria-hidden="true" />
+          <FilterGroup label="Category" name="category" options={CATEGORY_OPTIONS} value={category} onChange={setFilter} />
+          <FilterGroup label="Price" name="price" options={PRICE_OPTIONS} value={price} onChange={setFilter} />
+        </div>
+
+        <div className="shop-result-bar">
+          <p className="shop-count" aria-live="polite">{countText}</p>
+          {active && (
+            <button type="button" className="shop-clear" onClick={clearFilters}>
+              <RotateCcw size={14} strokeWidth={2} aria-hidden="true" /> Clear filters
+            </button>
           )}
         </div>
-        <select name="" id="" className="shopProduct-select">
-          <option value="">Default sorting</option>
-          <option value="">Sort by latest</option>
-          <option value="">Sort by price: low to high</option>
-          <option value="">Sort by price: high to low</option>
-        </select>
       </div>
 
-      {loading && <p>Loading products...</p>}
-      {error && <p style={{ color: "red" }}>{String(error)}</p>}
+      {error && (
+        <div className="shop-state shop-state--error" role="alert">
+          <p className="shop-state-title">We couldn't load the plants.</p>
+          <p className="shop-state-text">{error}</p>
+          <button type="button" className="shop-state-btn" onClick={() => setReloadKey((k) => k + 1)}>
+            Try again
+          </button>
+        </div>
+      )}
 
-      {!loading && !error && items.length === 0 && (
-        <div className="shopProduct-empty">
-          <p className="shopProduct-empty-title">
-            {q ? `No plants match "${q}".` : "No products yet."}
+      {!error && loading && (
+        <ProductGrid aria-busy="true" aria-label="Loading plants">
+          {Array.from({ length: 6 }, (_, i) => <ProductCardSkeleton key={i} />)}
+        </ProductGrid>
+      )}
+
+      {!error && !loading && items.length === 0 && (
+        <div className="shop-state">
+          <p className="shop-state-title">
+            {search ? `No plants match "${search}"` : "No plants match these filters"}
           </p>
-          {q && (
-            <p className="shopProduct-empty-text">
-              Try a different word, check the spelling, or{" "}
-              <Link to="/shop" className="shopProduct-empty-link">see all plants</Link>.
-            </p>
+          <p className="shop-state-text">
+            {active
+              ? "Try another word, a different price, or clear the filters to see everything."
+              : "There are no products yet."}
+          </p>
+          {active && (
+            <button type="button" className="shop-state-btn" onClick={clearFilters}>
+              Clear filters
+            </button>
           )}
         </div>
       )}
 
-      <div>
-
-        <div className="displayProduct-grid">
-
-          {/* Add to cart notification */}
-          {showPopUp && (
-            <div className="addtocart-notification">Added Successfully <MdClose onClick={removePopUp} className="addtocart-notification-close"/></div>
-          )}
-
-          {!loading && 
-            !error &&
-            items.map((p) => {
-              return (
-                <Link to={`/product/${p.slug}`} className="displayProduct-item" key={p._id}>
-                  <div className="displayProduct-image-container">
-        
-                    <img className="displayProduct-image" src={ p.image } alt={p.name} />
-        
-                    <div className="displayProduct-cart-container">
-                      <div className="displayProduct-cart-tooltip">
-                        Add to cart
-                      </div>
-                      <GiShoppingBag className="displayProduct-image-cart" onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        addToCart(p) 
-                        addIconClick()
-                      }}/>
-                    </div>
-                  </div>
-        
-                  <div className="displayProduct-description">
-                    <CiStar /><CiStar className="displayProduct-stars" /><CiStar className="displayProduct-stars" /><CiStar className="displayProduct-stars" /><CiStar className="displayProduct-stars" />
-                    <p className="displayProduct-name">{p.name}</p>
-                    <p className="displayProduct-price">${p.price.toLocaleString()}</p>
-                  </div>
-                </Link>
-              )
-            })
-          }
-        </div> 
-      </div>
+      {!error && !loading && items.length > 0 && (
+        <ProductGrid>
+          {items.map((p) => <ProductCard key={p._id} product={p} />)}
+        </ProductGrid>
+      )}
     </div>
-  )
+  );
 }
 
 export default ShopProduct;

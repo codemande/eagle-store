@@ -328,6 +328,8 @@
   text-transform: capitalize;
 }
 .adm-pill--gold{ background: #fff6dc; color: #8a6400; padding: 2px 8px; font-size: 12px; }
+.adm-pill--muted{ text-transform: none; background: #f1f1f1; color: #5d5f5c; padding: 2px 8px; font-size: 12px; }
+.adm-form input:disabled{ background: #f3f4f1; color: #9a9d98; cursor: not-allowed; }
 
 .adm-status-cell{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .adm-status-select{
@@ -508,6 +510,7 @@
 .adm-switch input:checked + .adm-switch-track::after{ transform: translateX(18px); }
 .adm-switch input:focus-visible + .adm-switch-track{ outline: 2px solid var(--adm-green); outline-offset: 2px; }
 .adm-switch strong{ display: block; font-weight: 500; font-size: 15px; }
+.adm-switch--spaced{ margin: -4px 0 14px; }
 .adm-switch small{ color: var(--adm-muted); font-size: 13px; }
 
 .adm-upload{

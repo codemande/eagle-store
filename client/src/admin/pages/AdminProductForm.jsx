@@ -6,7 +6,7 @@ import { createProduct, listProducts, updateProduct } from "../../services/admin
 import ImageUpload from "../components/ImageUpload";
 import { ErrorState } from "../components/States";
 
-const EMPTY = { name: "", price: "", category: "indoor", stock: "0", description: "", isFeatured: false, image: "" };
+const EMPTY = { name: "", price: "", category: "indoor", stock: "0", trackStock: false, description: "", isFeatured: false, image: "" };
 
 // Same rules as the server (server/src/validators/index.js), so most mistakes
 // are caught before anything is sent.
@@ -22,7 +22,7 @@ function validate(f) {
   else if (!/^\d+(\.\d{1,2})?$/.test(String(f.price).trim())) errors.price = "Use at most 2 decimals, for example 24.99";
 
   const stock = Number(f.stock);
-  if (f.stock === "" || !Number.isInteger(stock) || stock < 0 || stock > 100000) {
+  if (f.trackStock && (f.stock === "" || !Number.isInteger(stock) || stock < 0 || stock > 100000)) {
     errors.stock = "Stock must be a whole number from 0 to 100,000";
   }
   if (f.description.length > 2000) errors.description = "Description can be at most 2,000 characters";
@@ -60,6 +60,7 @@ function AdminProductForm() {
           price: String(p.price),
           category: p.category || "indoor",
           stock: String(p.stock ?? 0),
+          trackStock: Boolean(p.trackStock),
           description: p.description || "",
           isFeatured: Boolean(p.isFeatured),
           image: p.image || "",
@@ -94,11 +95,17 @@ function AdminProductForm() {
       name: form.name.trim(),
       price: Number(form.price),
       category: form.category,
-      stock: Number(form.stock),
       description: form.description.trim(),
       isFeatured: form.isFeatured,
       image: form.image,
     };
+    // Stock only counts when tracking is on. trackStock is only sent when it
+    // is on or was changed, so the form keeps working on databases that don't
+    // have the column yet (supabase/shop-features.sql).
+    if (form.trackStock) payload.stock = Number(form.stock);
+    if (form.trackStock || (original && Boolean(original.trackStock) !== form.trackStock)) {
+      payload.trackStock = form.trackStock;
+    }
 
     setSaving(true);
     try {
@@ -157,10 +164,24 @@ function AdminProductForm() {
                   <input id="product-price" inputMode="decimal" value={form.price} onChange={set("price")} onBlur={blur("price")} placeholder="0.00" aria-invalid={!!showError("price")} />
                 </div>
               </Field>
-              <Field id="product-stock" label="Stock" error={showError("stock")}>
-                <input id="product-stock" type="number" min="0" step="1" value={form.stock} onChange={set("stock")} onBlur={blur("stock")} aria-invalid={!!showError("stock")} />
+              <Field
+                id="product-stock"
+                label="Stock"
+                error={showError("stock")}
+                hint={form.trackStock ? (Number(form.stock) === 0 ? "Shows as \"Out of stock\"" : Number(form.stock) <= 5 ? `Shows "Only ${form.stock} left"` : "In stock") : "Not tracked"}
+              >
+                <input id="product-stock" type="number" min="0" step="1" value={form.stock} onChange={set("stock")} onBlur={blur("stock")} aria-invalid={!!showError("stock")} disabled={!form.trackStock} />
               </Field>
             </div>
+
+            <label className="adm-switch adm-switch--spaced">
+              <input type="checkbox" checked={form.trackStock} onChange={set("trackStock")} />
+              <span className="adm-switch-track" aria-hidden="true" />
+              <span>
+                <strong>Track stock</strong>
+                <small>Shows "Only 3 left" or "Out of stock" in the shop and stops overselling. Paid orders lower the stock. Off: always available.</small>
+              </span>
+            </label>
 
             <Field id="product-category" label="Category">
               <select id="product-category" value={form.category} onChange={set("category")}>

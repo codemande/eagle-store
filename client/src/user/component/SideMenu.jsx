@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import AuthContext from "../../context/AuthContext";
 import { FaRegUser, FaRegEnvelope } from "react-icons/fa";
 import { LiaBoxOpenSolid } from "react-icons/lia";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, Heart } from "lucide-react";
 import "./SideMenu.css";
 
 function SideMenu() {
@@ -31,6 +31,13 @@ function SideMenu() {
         <div>
           <LiaBoxOpenSolid className="sideMenu-container-icon" /> 
           <span className="sideMenu-container-title">Orders</span>
+        </div>
+      </NavLink>
+
+      <NavLink to="/wishlist" className={({ isActive }) => isActive ? "sideMenu-container-item active" : "sideMenu-container-item"}>
+        <div>
+          <Heart size={18} strokeWidth={1.75} className="sideMenu-container-icon" aria-hidden="true" />
+          <span className="sideMenu-container-title">Wishlist</span>
         </div>
       </NavLink>
 

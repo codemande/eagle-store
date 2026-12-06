@@ -16,6 +16,7 @@ import { PrivateRoute } from "./context/PrivateRoute";
 import Product from "./pages/Product";
 import Account from "./user/Account";
 import NotFound from "./pages/NotFound";
+import Wishlist from "./pages/Wishlist";
 import DemoPayment from "./pages/DemoPayment";
 import OrderSuccess from "./pages/OrderSuccess";
 import MyOrders from "./pages/MyOrders";
@@ -36,6 +37,8 @@ function App() {
       <Route path="/about" element={<About/>} />
       <Route path="/contact" element={<Contact/>} />
       <Route path="/cart" element={<Cart/>} />
+      {/* Wishlist: guests (saved in the browser) and members (saved to the account) */}
+      <Route path="/wishlist" element={<Wishlist/>} />
       <Route path="/checkout" element={<Checkout/>} />
       <Route path="/thank-you" element={<ThankYou/>} />
       <Route path="/login" element={<Login/>} />

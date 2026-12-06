@@ -39,7 +39,7 @@ There are two ways. Option A needs no SQL Editor.
    npm run db:setup
    ```
 
-   It runs [`supabase/schema.sql`](supabase/schema.sql) and ends with "Database is ready" when all four tables exist
+   It runs [`supabase/schema.sql`](supabase/schema.sql) and ends with "Database is ready" when all six tables exist
    and the server has access. `npm run db:setup -- --check` only reports, without changing anything.
    Only this script uses `DATABASE_URL`; the API server never reads it.
 
@@ -275,6 +275,58 @@ Placing orders and starting payments is limited to 20 per 15 minutes per visitor
 If your tables were created before checkout existed, run
 [`supabase/add-order-payment-columns.sql`](supabase/add-order-payment-columns.sql) once in the SQL Editor.
 
+## Shop: filters, product pages, reviews, wishlist and stock
+
+What shoppers get:
+
+- **Filters and sorting on `/shop`**: category (indoor / outdoor), price range (under $80, $80 to $100,
+  over $100) and sort (featured, newest, price low to high, price high to low, name, top rated).
+  They work together with the search box and live in the address bar, for example
+  `/shop?category=indoor&price=80-100&sort=price-asc&search=fern`, so a filtered view can be bookmarked or shared.
+- **Product pages** at `/product/<slug>`: large photo, price, stock label, rating summary, quantity picker
+  (it never goes above the stock), add to cart, save to wishlist, and the reviews.
+- **Reviews and ratings**: logged-in shoppers can post one review per plant (1 to 5 stars and a short text),
+  then edit or delete it. Admins can delete any review. Reviews from shoppers who have a paid order with
+  that plant get a "Verified buyer" badge. Every product card shows the average rating.
+- **Wishlist**: a heart on every card and product page, a heart with a count in the header, and a
+  `/wishlist` page. Logged-out visitors' hearts are saved in the browser; after logging in they are moved
+  to the account (Supabase), so the list follows the shopper to any device.
+- **Stock labels**: "Only 3 left" (5 or fewer) and "Out of stock". They only show for products where the
+  admin switched on **Track stock** (Admin dashboard > Products > Edit). With tracking on, the add-to-cart
+  buttons and checkout refuse more than the stock, and stock goes down when an order is paid.
+  With tracking off (the default) a product is always available and shows no label, so a stock of 0 that
+  was simply never filled in never shows "Out of stock".
+
+### Set it up (about 3 minutes)
+
+1. Supabase dashboard > **SQL Editor** > **New query**. Paste all of
+   [`supabase/shop-features.sql`](supabase/shop-features.sql) and click **Run**. You should see "Success. No rows returned".
+   (Or, from the `server` folder, `npm run db:setup`: it now creates these tables too.)
+2. Optional, for the demo: a new query with [`supabase/demo-stock.sql`](supabase/demo-stock.sql), **Run**.
+   It gives the 7 original plants realistic stock (one of them sold out, two running low) so the labels show.
+3. Restart the server (`npm run dev` in `server`). No new npm packages are needed.
+
+Until step 1 is done the shop still works; reviews and the account wishlist answer with a message
+that says to run the SQL file.
+
+### Shop API
+
+| Route | Who | What |
+| --- | --- | --- |
+| `GET /api/v1/products?search=&category=&minPrice=&maxPrice=&sort=` | Public | Filtered, sorted list; each product has `rating: { average, count }` and `trackStock` |
+| `GET /api/v1/reviews?productId=&page=` | Public | 10 newest reviews per page, plus `summary: { average, count, breakdown }` |
+| `GET /api/v1/reviews/mine?productId=` | Logged in | Your own review of that product, or `null` |
+| `POST /api/v1/reviews` | Logged in | `{ productId, rating, body }`; one per product (409 if you already have one) |
+| `PATCH /api/v1/reviews/:id` | Author | `{ rating?, body? }` |
+| `DELETE /api/v1/reviews/:id` | Author or admin | |
+| `GET /api/v1/wishlist` | Logged in | `{ productIds }`, newest first |
+| `POST /api/v1/wishlist` | Logged in | `{ productId }` |
+| `POST /api/v1/wishlist/merge` | Logged in | `{ productIds }`: moves a guest wishlist into the account |
+| `DELETE /api/v1/wishlist/:productId` | Logged in | |
+
+Reviewer names are shown as first name and last initial ("Maria L."); user ids never leave the server.
+Review changes are limited to 20 per 15 minutes per visitor and wishlist changes to 120.
+
 ## Staying inside the free plan
 
 - **Limits that matter here**: 500 MB database, 2 active projects per account, no automatic backups.
@@ -295,7 +347,9 @@ If your tables were created before checkout existed, run
 | Table | Purpose |
 | --- | --- |
 | `users` | Accounts: email and phone are unique, bcrypt password hash, refresh token, email-verification and reset-password tokens (stored hashed) |
-| `products` | Catalogue: unique `slug`, `price` as `numeric(10,2)`, `category` is `indoor` or `outdoor` |
+| `products` | Catalogue: unique `slug`, `price` as `numeric(10,2)`, `category` is `indoor` or `outdoor`, `stock` and `track_stock` (labels and limits only when tracking is on) |
 | `orders`, `order_items` | Orders from checkout: status, totals (worked out on the server), shipping details, payment info, and a snapshot of each item's name and price |
+| `reviews` | One review per shopper per product: 1 to 5 stars, text, "verified buyer" flag |
+| `wishlist_items` | Saved products per shopper (one row per product) |
 
 The API still returns the same JSON shape as before (camelCase fields plus `_id`), so the client did not need changes.

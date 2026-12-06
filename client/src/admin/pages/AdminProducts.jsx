@@ -149,7 +149,11 @@ function AdminProducts() {
                     </td>
                     <td data-label="Category"><span className="adm-pill">{p.category}</span></td>
                     <td data-label="Price" className="adm-num">{formatMoney(p.price)}</td>
-                    <td data-label="Stock" className="adm-num">{p.stock}</td>
+                    <td data-label="Stock" className="adm-num">
+                      {p.trackStock
+                        ? (p.stock === 0 ? <span className="adm-pill adm-pill--muted">Out of stock</span> : p.stock)
+                        : <span className="adm-muted" title="Stock tracking is off for this product">Not tracked</span>}
+                    </td>
                     <td className="adm-actions">
                       <Link to={`/admin/products/${p._id}/edit`} className="adm-icon-btn" aria-label={`Edit ${p.name}`} title="Edit">
                         <Pencil size={17} aria-hidden="true" />

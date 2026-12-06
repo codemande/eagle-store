@@ -130,3 +130,28 @@
     display: none;
   }
 } 
+/* Home rows use the shared product cards (components/product). */
+.displayProduct-container .pgrid--three{
+  width: min(1100px, 88vw);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.displayProduct-error{
+  color: #8a2b2b;
+}
+
+@media (max-width: 768px){
+  .displayProduct-container{
+    gap: 2.5rem;
+  }
+
+  .displayProduct-container .pgrid--three{
+    width: 92vw;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Two per row on phones: the third card would sit alone. */
+  .displayProduct-container .pgrid--three > :nth-child(3){
+    display: none;
+  }
+}

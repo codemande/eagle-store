@@ -64,7 +64,9 @@ export const priceCart = async (cartItems) => {
 
   const { data: products, error } = await supabase
     .from("products")
-    .select("id, name, price")
+    // "*" rather than a column list, so checkout keeps working on databases
+    // that don't have the track_stock column yet (shop-features.sql).
+    .select("*")
     .in("id", ids);
   if (error) {
     if (isInvalidId(error)) throw new ApiError(400, "Your cart has an item that is not a valid product");
@@ -77,6 +79,26 @@ export const priceCart = async (cartItems) => {
       409,
       "Some items in your cart are no longer available. Please remove them and try again.",
       missing.map((productId) => ({ productId }))
+    );
+  }
+
+  // Stock is only checked for products with stock tracking switched on.
+  const short = [];
+  for (const id of ids) {
+    const product = products.find((p) => p.id === id);
+    const stock = Number(product.stock) || 0;
+    if (product.track_stock && quantities.get(id) > stock) {
+      short.push({ productId: id, name: product.name, available: stock });
+    }
+  }
+  if (short.length > 0) {
+    const first = short[0];
+    throw new ApiError(
+      409,
+      first.available === 0
+        ? `Sorry, ${first.name} is out of stock. Please remove it from your cart.`
+        : `Sorry, only ${first.available} ${first.name} left. Please lower the quantity in your cart.`,
+      short
     );
   }
 
@@ -207,7 +229,42 @@ export const updateOrder = async (id, fields, { onlyIfStatus } = {}) => {
   return order;
 };
 
+// Lowers stock for the products in a paid order (tracked products only).
+// Supabase's JS client has no "stock = stock - n", so each product is read
+// and then updated only if its stock hasn't changed meanwhile (retried a few
+// times). Never below 0. A failure here is logged and never blocks payment:
+// the money has already been taken, and an admin can fix stock by hand.
+export const reduceStockForOrder = async (order) => {
+  for (const item of order.items || []) {
+    if (!item.productId) continue;
+    try {
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        const { data: product, error } = await supabase
+          .from("products")
+          .select("*")
+          .eq("id", item.productId)
+          .maybeSingle();
+        if (error || !product || !product.track_stock) break;
+
+        const current = Number(product.stock) || 0;
+        const next = Math.max(0, current - item.quantity);
+        const { data: changed, error: updateError } = await supabase
+          .from("products")
+          .update({ stock: next, updated_at: new Date().toISOString() })
+          .eq("id", item.productId)
+          .eq("stock", current)
+          .select("id");
+        if (updateError) throw updateError;
+        if (changed.length > 0) break;
+      }
+    } catch (error) {
+      console.error(` ❌ Could not update stock for product ${item.productId}:`, error.message || error);
+    }
+  }
+};
+
 // Marks a pending order as paid. Returns the order (already paid is fine).
+// Stock goes down only once: when this call is the one that moved it to paid.
 export const markOrderPaid = async (id, { provider, reference }) => {
   const updated = await updateOrder(
     id,
@@ -219,5 +276,6 @@ export const markOrderPaid = async (id, { provider, reference }) => {
     },
     { onlyIfStatus: "pending" }
   );
+  if (updated) await reduceStockForOrder(updated);
   return updated || findOrderById(id);
 };

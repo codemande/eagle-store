@@ -1,4 +1,4 @@
-import { body, param } from "express-validator";
+import { body, param, query } from "express-validator";
 
 const userRegisterValidator = () => {
   return [
@@ -167,6 +167,10 @@ const productValidator = ({ partial = false } = {}) => {
       .optional()
       .isBoolean({ strict: true })
       .withMessage("Featured must be true or false"),
+    body("trackStock")
+      .optional()
+      .isBoolean({ strict: true })
+      .withMessage("Track stock must be true or false"),
     // A photo uploaded to Supabase Storage (https://...) or one of the
     // original photos in client/public (/images/...). Nothing else, so a
     // javascript: or data: address can never end up in an <img>.
@@ -187,6 +191,62 @@ const productValidator = ({ partial = false } = {}) => {
   ];
 };
 
+// Reviews: 1 to 5 whole stars and a short text.
+const reviewValidator = ({ partial = false } = {}) => {
+  const field = (name) => (partial ? body(name).optional() : body(name));
+  const rules = [
+    field("rating")
+      .isInt({ min: 1, max: 5 })
+      .withMessage("Please choose a rating from 1 to 5 stars")
+      .toInt(),
+    field("body")
+      .isString().withMessage("Please write a few words about the plant")
+      .trim()
+      .isLength({ min: 3, max: 1000 })
+      .withMessage("Your review must be 3 to 1,000 characters"),
+  ];
+  if (!partial) {
+    rules.unshift(body("productId").isUUID().withMessage("Product not found"));
+  }
+  return rules;
+};
+
+const reviewIdValidator = () => {
+  return [
+    param("id").isUUID().withMessage("Review not found"),
+  ]
+};
+
+const productIdQueryValidator = () => {
+  return [
+    query("productId").isUUID().withMessage("Product not found"),
+    query("page").optional().isInt({ min: 1, max: 1000 }).withMessage("Page must be a whole number").toInt(),
+  ]
+};
+
+// Wishlist: one product id, or a list of them (merging a guest's wishlist
+// into their account after they log in).
+const wishlistAddValidator = () => {
+  return [
+    body("productId").isUUID().withMessage("Product not found"),
+  ]
+};
+
+const wishlistMergeValidator = () => {
+  return [
+    body("productIds")
+      .isArray({ max: 100 })
+      .withMessage("productIds must be a list of at most 100 products"),
+    body("productIds.*").isUUID().withMessage("A product in the list is not valid"),
+  ]
+};
+
+const wishlistProductParamValidator = () => {
+  return [
+    param("productId").isUUID().withMessage("Product not found"),
+  ]
+};
+
 const productIdValidator = () => {
   return [
     param("id").isUUID().withMessage("Product not found"),
@@ -194,6 +254,12 @@ const productIdValidator = () => {
 };
 
 export {
+  reviewValidator,
+  reviewIdValidator,
+  productIdQueryValidator,
+  wishlistAddValidator,
+  wishlistMergeValidator,
+  wishlistProductParamValidator,
   productValidator,
   productIdValidator,
   orderCreateValidator,

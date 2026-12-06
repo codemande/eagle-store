@@ -50,12 +50,18 @@ create table if not exists public.products (
                 check (category in ('indoor', 'outdoor')),
   stock       integer not null default 0 check (stock >= 0),
   is_featured boolean not null default false,
+  -- stock is only shown and enforced when this is true (see shop-features.sql)
+  track_stock boolean not null default false,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
   constraint products_slug_lowercase check (slug = lower(slug))
 );
 
 create unique index if not exists products_slug_key on public.products (slug);
+-- Tables made before the shop features existed: add the stock switch.
+alter table public.products
+  add column if not exists track_stock boolean not null default false;
+
 create index if not exists products_category_idx on public.products (category);
 create index if not exists products_featured_idx
   on public.products (created_at desc) where is_featured;
@@ -109,11 +115,45 @@ create table if not exists public.order_items (
 create index if not exists order_items_order_id_idx on public.order_items (order_id);
 create index if not exists order_items_product_id_idx on public.order_items (product_id);
 
+-- -------------------------------------------------------------- reviews
+-- One review per shopper per product. Also in shop-features.sql.
+create table if not exists public.reviews (
+  id                uuid primary key default gen_random_uuid(),
+  product_id        uuid not null references public.products (id) on delete cascade,
+  user_id           uuid not null references public.users (id) on delete cascade,
+  rating            smallint not null check (rating between 1 and 5),
+  body              text not null check (char_length(body) between 3 and 1000),
+  verified_purchase boolean not null default false,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now()
+);
+
+create unique index if not exists reviews_product_user_key
+  on public.reviews (product_id, user_id);
+create index if not exists reviews_product_created_idx
+  on public.reviews (product_id, created_at desc);
+create index if not exists reviews_user_id_idx on public.reviews (user_id);
+
+-- ------------------------------------------------------------- wishlist
+create table if not exists public.wishlist_items (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.users (id) on delete cascade,
+  product_id uuid not null references public.products (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create unique index if not exists wishlist_items_user_product_key
+  on public.wishlist_items (user_id, product_id);
+create index if not exists wishlist_items_product_id_idx
+  on public.wishlist_items (product_id);
+
 -- ------------------------------------------------------------------ RLS
 alter table public.users       enable row level security;
 alter table public.products    enable row level security;
 alter table public.orders      enable row level security;
 alter table public.order_items enable row level security;
+alter table public.reviews     enable row level security;
+alter table public.wishlist_items enable row level security;
 
 -- --------------------------------------------------------------- grants
 -- Since 2026, Supabase no longer grants new tables to the API roles
@@ -125,3 +165,5 @@ grant select, insert, update, delete on table public.users       to service_role
 grant select, insert, update, delete on table public.products    to service_role;
 grant select, insert, update, delete on table public.orders      to service_role;
 grant select, insert, update, delete on table public.order_items to service_role;
+grant select, insert, update, delete on table public.reviews     to service_role;
+grant select, insert, update, delete on table public.wishlist_items to service_role;

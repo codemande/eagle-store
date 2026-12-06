@@ -1,160 +1,234 @@
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { useParams, Link, useLocation } from "react-router-dom";
+import { ChevronRight, Minus, Plus, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
 import useCart from "../context/useCart";
-import Header from "../components/Header";
-import "./styles/pages-section.css";
+import AuthContext from "../context/AuthContext";
+import PageHero from "../components/orders/PageHero";
 import HomeDivider2 from "../components/home/HomeDivider2";
 import Footer from "../components/Footer";
-import { MdClose } from "react-icons/md";
+import StarRating from "../components/product/StarRating";
+import StockBadge from "../components/product/StockBadge";
+import WishlistButton from "../components/product/WishlistButton";
+import ReviewsSection from "../components/reviews/ReviewsSection";
+import { stockStatus, formatPrice, categoryLabel } from "../components/product/productUtils";
+import "../components/product/Product.css";
+import "../components/home/styles/ShopProduct.css";
 import "./styles/Product.css";
 import { getProductBySlug } from "../services/productService";
 import NotFound from "./NotFound";
 
+function ProductSkeleton() {
+  return (
+    <div className="pdp" aria-busy="true" aria-label="Loading product">
+      <div className="pdp-media skeleton" />
+      <div className="pdp-info">
+        <span className="skeleton skeleton-line" style={{ width: 90 }} />
+        <span className="skeleton skeleton-line" style={{ width: "70%", height: 34 }} />
+        <span className="skeleton skeleton-line" style={{ width: 160 }} />
+        <span className="skeleton skeleton-line" style={{ width: 100, height: 26 }} />
+        <span className="skeleton skeleton-line" style={{ width: "100%", height: 64 }} />
+        <span className="skeleton skeleton-line" style={{ width: "100%", height: 52 }} />
+      </div>
+    </div>
+  );
+}
+
 function Product() {
   const { slug } = useParams();
+  const location = useLocation();
+  const { cart, addToCart } = useCart();
+  const { showNotice } = useContext(AuthContext);
+
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [notFound, setNotFound] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [qty, setQty] = useState(1);
-  const { addToCart } = useCart();
-  const [showPopUp, setShowPopUp] = useState(false);
-  const [timer, setTimer] = useState(null);
-
-  function addIconClick() {
-    //reset timer if already showing
-    if (timer) clearTimeout(timer); 
-    setShowPopUp(true);
-
-    const newTimer = setTimeout(() => {
-      setShowPopUp(false);
-    }, 3000);
-
-    setTimer(newTimer)
-  }
-
-  function removePopUp() {
-    if(timer) clearTimeout(timer);
-    setShowPopUp(false);
-  }
-
-  // Cleanup timeout when component unmounts
-  useEffect(() => {
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [timer]);
+  const [rating, setRating] = useState(null);
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        setNotFound(false);
-
-        const data = await getProductBySlug(slug);
+    if (!slug) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setNotFound(false);
+    setQty(1);
+    getProductBySlug(slug)
+      .then((data) => {
+        if (cancelled) return;
         setProduct(data);
-      } catch (err) {
-        if (String(err) === "Product not found") {
-          setNotFound(true);
-          return;
-        }
-        console.error(err);
-        setError("Failed to load product.");
-      } finally {
-        setLoading(false);
-      }
+        setRating(data.rating || null);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (String(err) === "Product not found") setNotFound(true);
+        else setError(String(err) || "Failed to load product.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
+  }, [slug, reloadKey]);
 
-    if (slug) {
-      fetchProduct();
+  // Coming back from "Log in to write a review" lands on the reviews.
+  useEffect(() => {
+    if (!loading && product && location.hash === "#reviews") {
+      document.getElementById("reviews")?.scrollIntoView();
     }
-  }, [slug]);
+  }, [loading, product, location.hash]);
 
+  const handleSummary = useCallback((summary) => {
+    setRating({ average: summary.average, count: summary.count });
+  }, []);
 
-  if (loading)
-    return <div className="container" style={{ padding: "2rem 0" }}>Loading product...</div>;
+  if (notFound) return <NotFound />;
 
-  if (error)
-    return <div className="container" style={{ padding: "2rem 0", color: "red" }}>{error}</div>;
+  const status = product ? stockStatus(product) : null;
+  const inCart = product ? cart.find((item) => item._id === product._id)?.qty || 0 : 0;
+  const canAdd = status ? Math.max(0, status.max - inCart) : 0;
+  const soldOut = status?.kind === "out";
 
-  if (notFound || !product)
-    return <NotFound />;
+  function handleAdd() {
+    if (qty > canAdd) return;
+    addToCart(product, qty);
+    showNotice?.(`${qty} × ${product.name} added to your cart`);
+    setQty(1);
+  }
 
-  return(
+  return (
     <div>
-      
-      <header className="pages-header" style={{backgroundImage: "url(/slug-header.webp)"}}>
-        <div className="pages-header-overlay">
-          <Header/>
-          <div className="pages-title-container">
-            <h1>PRODUCT VIEW</h1>
-            <p>{product.name} Looks Lovely</p>
+      <PageHero
+        image="/slug-header.webp"
+        kicker="PRODUCT VIEW"
+        title={product ? product.name : loading ? " " : "Product"}
+      />
+
+      <main className="pdp-page">
+        <nav className="pdp-breadcrumb" aria-label="Breadcrumb">
+          <Link to="/shop">Shop</Link>
+          {product?.category && (
+            <>
+              <ChevronRight size={14} aria-hidden="true" />
+              <Link to={`/shop?category=${product.category}`}>{categoryLabel(product.category)}</Link>
+            </>
+          )}
+          {product && (
+            <>
+              <ChevronRight size={14} aria-hidden="true" />
+              <span aria-current="page">{product.name}</span>
+            </>
+          )}
+        </nav>
+
+        {loading && <ProductSkeleton />}
+
+        {!loading && error && (
+          <div className="shop-state shop-state--error pdp-error" role="alert">
+            <p className="shop-state-title">We couldn't load this plant.</p>
+            <p className="shop-state-text">{error}</p>
+            <button type="button" className="shop-state-btn" onClick={() => setReloadKey((k) => k + 1)}>
+              Try again
+            </button>
           </div>
-        </div>
-      </header>
+        )}
 
-      {/* Add to cart notification */}
-      {showPopUp && (
-        <div className="addtocart-notification">Added Successfully <MdClose onClick={removePopUp} className="addtocart-notification-close"/></div>
-      )}
-
-      <div className="product-container">
-
-        <Link to="/shop" className="product-details-back-link product-info-btn" >
-          ← Back to Shop
-        </Link>
-
-        <div>
-
-          <div className="product-details-container">
-          {/* Product Image */}
-            <div className="product-details-image-container">
-
-              <img
-                src={product.image}
-                alt={product.name}
-                className="product-details-image"
-              />
+        {!loading && !error && product && (
+          <div className="pdp">
+            <div className={`pdp-media${soldOut ? " is-sold-out" : ""}`}>
+              <img src={product.image} alt={product.name} className="pdp-image" />
+              <StockBadge product={product} className="pdp-media-badge" />
             </div>
 
-            {/* Product Info */}
-            <div className="product-info-container">
+            <div className="pdp-info">
+              {product.category && <p className="pdp-category">{categoryLabel(product.category)} plant</p>}
+              <h2 className="pdp-name">{product.name}</h2>
 
-              <h2 className="product-info-name">{product.name}</h2>
+              <a href="#reviews" className="pdp-rating" onClick={(e) => {
+                e.preventDefault();
+                document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
+              }}>
+                <StarRating value={rating?.average} count={rating?.count ?? 0} size={18} showCount={false} />
+                <span>
+                  {rating?.count
+                    ? `${rating.average.toFixed(1)} · ${rating.count} ${rating.count === 1 ? "review" : "reviews"}`
+                    : "No reviews yet · Write the first"}
+                </span>
+              </a>
 
-              <p className="product-info-price">
-                ${product.price.toLocaleString()}
-              </p>
-
-              <p className="product-info-description">{product.description}</p>
-
-              {/* Quantity Selector */}
-              <div className="product-info-qty">
-
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="product-info-btn"> – </button>
-
-                <span className="product-info-qty-count">{qty}</span>
-
-                <button onClick={() => setQty((q) => q + 1)} className="product-info-btn">+</button>
+              <div className="pdp-price-row">
+                <p className="pdp-price">{formatPrice(product.price)}</p>
+                <StockBadge product={product} showInStock />
               </div>
 
-              <button className="product-info-btn" onClick={() => {
-                addToCart(product, qty);
-                addIconClick();
-              }} >
-                Add {qty} to Cart
-              </button>
+              {product.description && <p className="pdp-description">{product.description}</p>}
+
+              <div className="pdp-buy">
+                <div className="pdp-qty" role="group" aria-label="Quantity">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    disabled={soldOut || qty <= 1}
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={16} aria-hidden="true" />
+                  </button>
+                  <output aria-live="polite" aria-label={`Quantity ${qty}`}>{qty}</output>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(Math.max(1, canAdd), q + 1))}
+                    disabled={soldOut || qty >= canAdd}
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="pdp-add"
+                  onClick={handleAdd}
+                  disabled={soldOut || canAdd < 1}
+                >
+                  <ShoppingBag size={18} strokeWidth={1.75} aria-hidden="true" />
+                  {soldOut
+                    ? "Out of stock"
+                    : canAdd < 1
+                      ? "All available are in your cart"
+                      : `Add ${qty} to cart · ${formatPrice(product.price * qty)}`}
+                </button>
+              </div>
+
+              <WishlistButton product={product} withLabel className="pdp-wish" />
+
+              {soldOut && (
+                <p className="pdp-note">
+                  This plant is sold out right now. Save it to your wishlist to find it again easily.
+                </p>
+              )}
+              {!soldOut && inCart > 0 && (
+                <p className="pdp-note">
+                  You have {inCart} in your <Link to="/cart">cart</Link>.
+                </p>
+              )}
+
+              <ul className="pdp-perks">
+                <li><Truck size={18} aria-hidden="true" /> Free shipping on every order</li>
+                <li><ShieldCheck size={18} aria-hidden="true" /> Secure checkout</li>
+              </ul>
             </div>
           </div>
+        )}
+      </main>
 
-        </div>
-
-      </div>
+      {!loading && !error && product && (
+        <ReviewsSection key={product._id} product={product} onSummary={handleSummary} />
+      )}
 
       <HomeDivider2/>
       <Footer/>
-
     </div>
   )
 }
