@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import Header from "../components/Header";
 import SideMenu from "./component/SideMenu";
-import { MdEdit } from "react-icons/md";
+import { Link } from "react-router-dom";
 import "../pages/styles/pages-section.css";
 import "./user.css";
 import HomeDivider2 from "../components/home/HomeDivider2";
@@ -57,9 +57,12 @@ function Account() {
                 <div className="user-detail-info"> {user.phone} </div>
               </div>
               <div className="user-detail-card">
-                <div className="user-detail-header">Address Book <MdEdit style={{fontSize: "20px", cursor: "pointer"}}/></div>
+                <div className="user-detail-header">Address Book</div>
                 <hr />
-                <div className="user-detail-info"></div>
+                <div className="user-detail-info user-detail-muted">
+                  You add your delivery address at checkout, and each order keeps its own copy.{" "}
+                  <Link to="/orders" className="user-detail-link">See your orders</Link>
+                </div>
               </div>
             </div>
             

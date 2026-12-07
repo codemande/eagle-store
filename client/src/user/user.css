@@ -42,6 +42,17 @@
 .user-detail-info{
   padding: 30px;
 }
+.user-detail-muted{
+  font-size: 0.95rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.user-detail-link{
+  color: var(--t-fg-61-114-23-099);
+  font-weight: 500;
+}
+
 /* --- Phones and tablets: stack the menu above the content --- */
 .user-detail-card{
   border-color: var(--t-bd-dddddd);

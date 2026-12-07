@@ -9,6 +9,25 @@
   font-weight: 400;
 }
 
+.contactSocials-list{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
 .contactSocials-icon{
  margin: 15px;
+}
+
+.contactSocials-icon .es-social-tip{
+  color: inherit;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.contactSocials-icon .es-social-tip:hover{
+  color: var(--t-fg-61-114-23-099);
+  transform: translateY(-2px);
 }

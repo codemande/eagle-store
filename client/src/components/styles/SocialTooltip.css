@@ -1,0 +1,86 @@
+/* Small tooltip for the social icons (footer and contact page).
+   Shows on mouse hover and on keyboard focus. */
+.es-social-tip{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.es-social-tip:focus-visible{
+  outline: 2px solid var(--t-fg-61-114-23-099, #3d7217);
+  outline-offset: 3px;
+}
+
+.es-social-tip::after{
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #1f3a1f;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  z-index: 20;
+}
+
+.es-social-tip::before{
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  border: 6px solid transparent;
+  border-top-color: #1f3a1f;
+  border-bottom-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+  z-index: 20;
+}
+
+.es-social-tip:hover::after,
+.es-social-tip:focus-visible::after,
+.es-social-tip:hover::before,
+.es-social-tip:focus-visible::before{
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .es-social-tip::after,
+  .es-social-tip::before{ transition: none; }
+}
+
+/* Variant that opens below the icon (used where a heading sits above). */
+.es-social-tip--below::after{
+  bottom: auto;
+  top: calc(100% + 10px);
+  transform: translate(-50%, -4px);
+}
+
+.es-social-tip--below::before{
+  bottom: auto;
+  top: calc(100% + 4px);
+  transform: translate(-50%, -4px);
+  border-top-width: 0;
+  border-top-color: transparent;
+  border-bottom: 6px solid #1f3a1f;
+}

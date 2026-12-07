@@ -14,6 +14,7 @@ function SignUpRightCard() {
     password: "",
   });
 
+  const [agreed, setAgreed] = useState(false);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -28,6 +29,10 @@ function SignUpRightCard() {
   // Handle form submit
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!agreed) {
+      setMessage("Please tick the box to confirm you understand this is a demo store.");
+      return;
+    }
     setLoading(true);
     setMessage("");
 
@@ -36,6 +41,7 @@ function SignUpRightCard() {
 
       setMessage("Registration successful!");
       setFormData({ fullname: "", email: "", phone: "", password: "" });
+      setAgreed(false);
 
       setTimeout(() => {
         navigate("/login")
@@ -64,38 +70,42 @@ function SignUpRightCard() {
         <form onSubmit={handleSubmit}>
           <p className="loginRightCard-context">Create Your Account Below.</p>
 
-          <label className="loginRightCard-label" htmlFor="email">
+          <label className="loginRightCard-label" htmlFor="signup-email">
             Enter Email Address
           </label>
-          <input className="loginRightCard-input" type="text" required
+          <input className="loginRightCard-input" type="email" required id="signup-email" autoComplete="email"
             name="email" value={formData.email} onChange={handleChange}
           />
 
-          <label className="loginRightCard-label" htmlFor="password">
+          <label className="loginRightCard-label" htmlFor="signup-password">
             Enter Password
           </label>
-          <input className="loginRightCard-input" type="password" required
+          <input className="loginRightCard-input" type="password" required id="signup-password" autoComplete="new-password"
             name="password" value={formData.password} onChange={handleChange}
           />
 
-          <label className="loginRightCard-label" htmlFor="fullname">
+          <label className="loginRightCard-label" htmlFor="signup-fullname">
             Full Name
           </label>
-          <input className="loginRightCard-input" type="text" required
+          <input className="loginRightCard-input" type="text" required id="signup-fullname" autoComplete="name"
             name="fullname" value={formData.fullname} onChange={handleChange}
           />
 
-          <label className="loginRightCard-label" htmlFor="password">
+          <label className="loginRightCard-label" htmlFor="signup-phone">
             Phone Number
           </label>
-          <input className="loginRightCard-input" type="text" required
+          <input className="loginRightCard-input" type="tel" required id="signup-phone" autoComplete="tel"
             name="phone" value={formData.phone} onChange={handleChange}
           />
 
-          <div className="loginRightCard-label loginRightCard-forgot" style={{display: "flex", alignItems:"center"}}>
-            <input type="checkbox" checked style={{margin: "0 10px", accentColor: "rgb(26, 77, 26)"}} />
-            <span>I agree with the rules</span>
-          </div>
+          {/* A real choice now: unticked by default and needed to sign up. */}
+          <label className="loginRightCard-label loginRightCard-forgot" htmlFor="signup-agree"
+            style={{display: "flex", alignItems:"center", cursor: "pointer"}}>
+            <input type="checkbox" id="signup-agree" name="agree" required
+              checked={agreed} onChange={(event) => setAgreed(event.target.checked)}
+              style={{margin: "0 10px", accentColor: "rgb(26, 77, 26)"}} />
+            <span>I understand Eagle Store is a demo shop and no real plants are shipped</span>
+          </label>
 
           {message && <p style={{textAlign: "center", color: "var(--t-fg-444444)"}}>{message}</p>}
 

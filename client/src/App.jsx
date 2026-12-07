@@ -15,14 +15,11 @@ const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
-const ThankYou = lazy(() => import("./pages/ThankYou"));
 const Login = lazy(() => import("./pages/Login"));
 const SignUp = lazy(() => import("./pages/SignUp"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Admin = lazy(() => import("./pages/Admin"));
-const User = lazy(() => import("./pages/User"));
-const Dashboard = lazy(() => import("./users/Dashboard"));
 const Product = lazy(() => import("./pages/Product"));
 const Account = lazy(() => import("./user/Account"));
 const Wishlist = lazy(() => import("./pages/Wishlist"));
@@ -76,7 +73,6 @@ function App() {
       {/* Wishlist: guests (saved in the browser) and members (saved to the account) */}
       <Route path="/wishlist" element={<Wishlist/>} />
       <Route path="/checkout" element={<Checkout/>} />
-      <Route path="/thank-you" element={<ThankYou/>} />
       <Route path="/login" element={<Login/>} />
       <Route path="/signup" element={<SignUp/>} />
       {/* Password reset: the email links to /reset-password/<token> */}
@@ -92,14 +88,6 @@ function App() {
         <Route path="orders" element={<AdminOrders/>} />
         <Route path="*" element={<NotFound/>} />
       </Route>
-      <Route path="/user" element={<User/>} />
-      <Route path="/dashboard" 
-        element={
-          <PrivateRoute>
-            <Dashboard />
-          </PrivateRoute>
-        }
-      />
       <Route path="/account" 
         element={
           <PrivateRoute>

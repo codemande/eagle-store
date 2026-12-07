@@ -239,3 +239,55 @@
   font-family: inherit;
   line-height: 1.5;
 }
+
+/* Opening hours under the phone number, and the demo-store note. */
+.contactDetails-icon-sub{
+  font-size: 0.85rem;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+.contactDetails-demo-note{
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: -20px;
+  padding: 18px 20px;
+  max-width: 440px;
+  background: var(--t-bg-ecf4d3);
+  border: 1px solid rgba(74, 137, 28, 0.22);
+  border-radius: 16px;
+}
+
+.contactDetails-demo-icon{
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #4a891c;
+  color: #fff;
+}
+
+.contactDetails-demo-title{
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--t-fg-61-114-23-099);
+  margin-bottom: 4px;
+}
+
+.contactDetails-demo-text{
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.55;
+}
+
+@media (max-width: 768px){
+  .contactDetails-demo-note{
+    margin-top: 0;
+    max-width: none;
+    padding: 16px;
+  }
+}

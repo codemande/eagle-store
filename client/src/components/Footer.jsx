@@ -1,7 +1,17 @@
 import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
+import { SOCIAL_LINKS, socialLabel } from "../config/store";
 import './styles/Footer.css';
+import './styles/SocialTooltip.css';
+
+const FOOTER_ICONS = { facebook: FaFacebook, instagram: FaInstagram, youtube: FaYoutube, x: FaXTwitter };
+const FOOTER_SOCIALS = SOCIAL_LINKS.filter((social) => FOOTER_ICONS[social.id]);
+
+// No real profiles yet: the icon stays put and explains itself on hover.
+function stayOnPage(event, social) {
+  if (!social.url) event.preventDefault();
+}
 
 function Footer() {
   const year = new Date().getFullYear();
@@ -23,11 +33,25 @@ function Footer() {
             <li><Link to="/contact">Contact</Link></li>
           </ul>
 
-          <ul className="footer-socials-container">
-            <li><a href=""><FaFacebook /></a></li>
-            <li><a href=""><FaInstagram /></a></li>
-            <li><a href=""><FaYoutube/></a></li>
-            <li><a href=""><FaXTwitter /></a></li>
+          <ul className="footer-socials-container" aria-label="Eagle Store on social media">
+            {FOOTER_SOCIALS.map((social) => {
+              const Icon = FOOTER_ICONS[social.id];
+              const label = socialLabel(social);
+              return (
+                <li key={social.id}>
+                  <a
+                    href={social.url || "#"}
+                    className="es-social-tip"
+                    aria-label={label}
+                    data-tip={label}
+                    onClick={(event) => stayOnPage(event, social)}
+                    {...(social.url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    <Icon aria-hidden="true" />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
 

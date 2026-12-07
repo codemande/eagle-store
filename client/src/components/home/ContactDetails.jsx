@@ -2,10 +2,11 @@ import { useContext, useEffect, useRef, useState } from "react";
 import LocalPhoneIcon from '@mui/icons-material/LocalPhone';
 import EmailIcon from '@mui/icons-material/Email';
 import LocationPinIcon from '@mui/icons-material/LocationPin';
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Sprout } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
 import Spinner from "../loading/Spinner";
 import { sendContactMessage } from "../../services/contactService";
+import { STORE_CONTACT } from "../../config/store";
 
 import "./styles/ContactDetails.css"
 
@@ -172,7 +173,8 @@ function ContactDetails(){
 
           <div>
             <p className='contactDetails-icon-title'>Phone</p>
-            <p className='contactDetails-icon-detail'>789-1234-678</p>
+            <p className='contactDetails-icon-detail'>{STORE_CONTACT.phone}</p>
+            <p className='contactDetails-icon-sub'>{STORE_CONTACT.hours}</p>
           </div>
         </div>
 
@@ -183,7 +185,7 @@ function ContactDetails(){
           
           <div>
             <p className='contactDetails-icon-title'>Email</p>
-            <p className='contactDetails-icon-detail'>email@eaglestore.com</p>
+            <p className='contactDetails-icon-detail'>{STORE_CONTACT.email}</p>
           </div>
         </div>
 
@@ -194,9 +196,19 @@ function ContactDetails(){
           
           <div>
             <p className='contactDetails-icon-title'>Address</p>
-            <p className='contactDetails-icon-detail'>1843 Maplewood Drive. Haverly, Illinois 75291</p>
+            <p className='contactDetails-icon-detail'>{STORE_CONTACT.address}</p>
           </div>
         </div>
+
+        <aside className='contactDetails-demo-note' role="note">
+          <span className='contactDetails-demo-icon' aria-hidden="true">
+            <Sprout size={20} strokeWidth={1.9} />
+          </span>
+          <div>
+            <p className='contactDetails-demo-title'>{STORE_CONTACT.noteTitle}</p>
+            <p className='contactDetails-demo-text'>{STORE_CONTACT.note}</p>
+          </div>
+        </aside>
       </div>
 
       <div className='contactDetails-form-container'>
