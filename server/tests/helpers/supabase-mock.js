@@ -1,8 +1,8 @@
 // In-memory stand-in for server/src/db/supabase.js, used only by the tests.
 // It understands the small part of the supabase-js query builder this server
 // uses (select / insert / update / delete with eq, neq, gt, lt, gte, lte, is, in,
-// order, limit, single, maybeSingle), so the real controllers and models run
-// against it unchanged.
+// not, ilike, or, order, range, limit, single, maybeSingle, and count/head),
+// so the real controllers and models run against it unchanged.
 import crypto from "node:crypto";
 
 // table name -> array of rows. Only tables listed here "exist"; any other
@@ -40,6 +40,16 @@ const pick = (row, columns) => {
   return out;
 };
 
+// SQL ILIKE with % wildcards.
+const likeMatch = (value, pattern) => {
+  if (value == null) return false;
+  const re = new RegExp(
+    "^" + String(pattern).split("%").map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$",
+    "is"
+  );
+  return re.test(String(value));
+};
+
 class Query {
   constructor(table) {
     this.table = table;
@@ -49,11 +59,19 @@ class Query {
     this.returning = false;
     this.mode = "many";
     this.limitN = null;
+    this.rangeFrom = null;
+    this.rangeTo = null;
+    this.sorts = [];
+    this.countMode = null;
+    this.head = false;
   }
 
-  select(columns = "*") {
-    if (this.action === "select") this.columns = columns;
-    else this.returning = columns;
+  select(columns = "*", { count, head } = {}) {
+    if (this.action === "select") {
+      this.columns = columns;
+      this.countMode = count || null;
+      this.head = !!head;
+    } else this.returning = columns;
     return this;
   }
   insert(rows) { this.action = "insert"; this.payload = rows; return this; }
@@ -68,9 +86,29 @@ class Query {
   lte(col, val) { this.filters.push((r) => r[col] != null && r[col] <= val); return this; }
   is(col, val) { this.filters.push((r) => (r[col] ?? null) === val); return this; }
   in(col, vals) { this.filters.push((r) => vals.includes(r[col])); return this; }
-  order() { return this; }
+  ilike(col, pattern) { this.filters.push((r) => likeMatch(r[col], pattern)); return this; }
+  // Only the forms this server uses: not(col, "is", null).
+  not(col, op, val) {
+    if (op !== "is") throw new Error(`mock: not(${op}) is not supported`);
+    this.filters.push((r) => (r[col] ?? null) !== val);
+    return this;
+  }
+  // "a.ilike.x,b.eq.y" with optional double quotes around values.
+  or(expression) {
+    const parts = expression.match(/(?:[^,"]|"[^"]*")+/g) || [];
+    const tests = parts.map((part) => {
+      const [col, op, ...rest] = part.split(".");
+      const value = rest.join(".").replace(/^"|"$/g, "");
+      if (op === "ilike") return (r) => likeMatch(r[col], value);
+      if (op === "eq") return (r) => String(r[col]) === value;
+      throw new Error(`mock: or(${op}) is not supported`);
+    });
+    this.filters.push((r) => tests.some((t) => t(r)));
+    return this;
+  }
+  order(col, { ascending = true } = {}) { this.sorts.push({ col, ascending }); return this; }
   limit(n) { this.limitN = n; return this; }
-  range() { return this; }
+  range(from, to) { this.rangeFrom = from; this.rangeTo = to; return this; }
 
   single() { this.mode = "single"; return this; }
   maybeSingle() { this.mode = "maybeSingle"; return this; }
@@ -125,8 +163,23 @@ class Query {
       db[this.table] = rows.filter((r) => !matches.includes(r));
       result = matches;
     } else {
-      result = matches.map((r) => pick(r, this.columns));
+      let sorted = matches;
+      if (this.sorts.length > 0) {
+        sorted = [...matches].sort((a, b) => {
+          for (const { col, ascending } of this.sorts) {
+            if (a[col] === b[col]) continue;
+            const less = a[col] == null ? true : b[col] == null ? false : a[col] < b[col];
+            return (less ? -1 : 1) * (ascending ? 1 : -1);
+          }
+          return 0;
+        });
+      }
+      result = sorted.map((r) => pick(r, this.columns));
+      if (this.rangeFrom != null) result = result.slice(this.rangeFrom, this.rangeTo + 1);
       if (this.limitN != null) result = result.slice(0, this.limitN);
+      if (this.countMode) {
+        return { data: this.head ? null : result, count: matches.length, error: null };
+      }
     }
 
     if (this.mode === "single") {

@@ -12,7 +12,7 @@ dotenv.config({ path: "./.env", quiet: true });
 const checkOnly = process.argv.includes("--check");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../supabase/schema.sql");
-const TABLES = ["users", "products", "orders", "order_items", "reviews", "wishlist_items", "contact_messages"];
+const TABLES = ["users", "products", "orders", "order_items", "reviews", "wishlist_items", "contact_messages", "contact_replies"];
 
 const fail = (message) => {
   console.error(`❌ ${message}`);

@@ -6,10 +6,12 @@ import { LiaBoxOpenSolid } from "react-icons/lia";
 import { LayoutDashboard, Heart } from "lucide-react";
 import "./SideMenu.css";
 import { canViewAdmin } from "../../context/roles";
+import useMyUnreadCount from "../../context/useMyUnreadCount";
 
 function SideMenu() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const unread = useMyUnreadCount();
 
   async function handleLogout(event) {
     event.preventDefault();
@@ -42,10 +44,11 @@ function SideMenu() {
         </div>
       </NavLink>
 
-      <NavLink to="/shop" className={({ isActive }) => isActive ? "sideMenu-container-item active" : "sideMenu-container-item"}>
+      <NavLink to="/messages" className={({ isActive }) => isActive ? "sideMenu-container-item active" : "sideMenu-container-item"}>
         <div>
-          <FaRegEnvelope className="sideMenu-container-icon" /> 
+          <FaRegEnvelope className="sideMenu-container-icon" />
           <span className="sideMenu-container-title">Inbox</span>
+          {unread > 0 && <span className="sideMenu-count" aria-label={`${unread} unread`}>{unread}</span>}
         </div>
       </NavLink>
 

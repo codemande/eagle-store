@@ -1,7 +1,8 @@
 .sideMenu-container{
   background-color: var(--t-bg-ffffff);
   width: 300px;
-  height: 340px;
+  height: fit-content;
+  align-self: flex-start;
   display: flex;
   flex-direction: column;
   box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .05);
@@ -116,4 +117,19 @@
   .sideMenu-container-item:last-child .sideMenu-container-link{
     padding: 0;
   }
+}
+
+.sideMenu-count{
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--brand-green, #4a891c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  vertical-align: middle;
 }

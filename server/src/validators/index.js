@@ -223,6 +223,55 @@ const orderStatusValidator = (statuses) => {
   ]
 };
 
+// Admin inbox
+const inboxListValidator = () => {
+  return [
+    query("view")
+      .optional()
+      .isIn(["inbox", "unread", "read", "archived"])
+      .withMessage("View must be inbox, unread, read or archived"),
+    query("page").optional().isInt({ min: 1, max: 1000 }).withMessage("Page must be a whole number"),
+    query("search")
+      .optional()
+      .isString().withMessage("Search must be text")
+      .isLength({ max: 100 })
+      .withMessage("Search can be at most 100 characters"),
+  ]
+};
+
+const inboxIdValidator = () => {
+  return [
+    param("id").isUUID().withMessage("Message not found"),
+  ]
+};
+
+const inboxUpdateValidator = () => {
+  return [
+    body("read")
+      .optional()
+      .isBoolean({ strict: true })
+      .withMessage("Read must be true or false")
+      .toBoolean(true),
+    body("archived")
+      .optional()
+      .isBoolean({ strict: true })
+      .withMessage("Archived must be true or false")
+      .toBoolean(true),
+    body().custom((value) => value && (value.read !== undefined || value.archived !== undefined))
+      .withMessage("Nothing to change: send read or archived"),
+  ]
+};
+
+const inboxReplyValidator = () => {
+  return [
+    body("body")
+      .isString().withMessage("Please write a reply")
+      .trim()
+      .isLength({ min: 1, max: 2000 })
+      .withMessage("Your reply must be 1 to 2,000 characters"),
+  ]
+};
+
 // Products: name and price required on create; all fields optional on update.
 const productValidator = ({ partial = false } = {}) => {
   const field = (name) => (partial ? body(name).optional() : body(name));
@@ -341,6 +390,10 @@ const productIdValidator = () => {
 
 export {
   contactMessageValidator,
+  inboxListValidator,
+  inboxIdValidator,
+  inboxUpdateValidator,
+  inboxReplyValidator,
   reviewValidator,
   reviewIdValidator,
   productIdQueryValidator,

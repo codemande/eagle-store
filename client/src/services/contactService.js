@@ -10,7 +10,8 @@ const fail = (error, fallback) => {
 export async function sendContactMessage(form) {
   try {
     const res = await apiClient.post("/api/v1/contact", form);
-    return res.data.message;
+    // inInbox: the sender was logged in, so replies also show in their Inbox.
+    return { text: res.data.message, inInbox: !!res.data.data?.inInbox };
   } catch (error) {
     if (!error.response) {
       throw fail(error, "We couldn't reach the store. Check your connection and try again.");

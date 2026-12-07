@@ -30,6 +30,10 @@ const detailRow = (label, value) => `
     <td style="padding:6px 0;font-size:14px;color:${C.ink};">${value}</td>
   </tr>`;
 
+// Link to this message in the admin inbox.
+export const inboxLink = (msg) =>
+  `${siteUrl()}/admin/inbox${msg?.id ? `?open=${encodeURIComponent(msg.id)}` : ""}`;
+
 export const contactOwnerEmail = (msg) => {
   const subject = `New message from ${msg.name} (contact form)`;
   const mailto = `mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent(`Re: your message to ${STORE_NAME()}`)}`;
@@ -43,7 +47,11 @@ export const contactOwnerEmail = (msg) => {
         ${detailRow("Email", `<a href="mailto:${escapeHtml(msg.email)}" style="color:${C.green};">${escapeHtml(msg.email)}</a>`)}
         ${msg.phone ? detailRow("Phone", escapeHtml(msg.phone)) : ""}
       </table>
-      ${quoteBox(msg.message)}`,
+      ${quoteBox(msg.message)}
+      <p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:${C.muted};">
+        It is also saved in your <a href="${escapeHtml(inboxLink(msg))}" style="color:${C.green};">admin inbox</a>,
+        where you can mark it read or archive it.
+      </p>`,
     buttonText: `Reply to ${firstName(msg.name)}`,
     buttonUrl: mailto,
     footerNote: `Sent from the contact form at ${siteUrl()}/contact.`,
@@ -58,6 +66,7 @@ export const contactOwnerEmail = (msg) => {
     msg.message,
     "",
     "Reply to this email to answer them.",
+    `Admin inbox: ${inboxLink(msg)}`,
   ].join("\n");
   return { subject, html, text };
 };
@@ -88,6 +97,88 @@ export const contactAutoReplyEmail = (msg) => {
     `${STORE_NAME()} - ${siteUrl()}/shop`,
   ].join("\n");
   return { subject, html, text };
+};
+
+// The store answered in the inbox. Written by the store, so it can quote the
+// shopper's own message back to them.
+export const contactReplyEmail = (msg, reply) => {
+  const subject = `Re: your message to ${STORE_NAME()}`;
+  const url = msg.hasAccount ? `${siteUrl()}/messages?open=${encodeURIComponent(msg._id)}` : `${siteUrl()}/shop`;
+  const html = layout({
+    preheader: String(reply.body).slice(0, 120),
+    heading: "We replied to your message",
+    intro: `Hi ${escapeHtml(safeFirstName(msg.name))}, here is our answer.`,
+    body: `
+      ${quoteBox(reply.body)}
+      <p style="margin:18px 0 6px;font-size:13px;color:${C.muted};">You wrote:</p>
+      <p style="margin:0;font-size:13px;line-height:1.6;color:${C.muted};">${paragraph(String(msg.message).slice(0, 600))}</p>`,
+    buttonText: msg.hasAccount ? "Open your inbox" : "Visit the shop",
+    buttonUrl: url,
+    footerNote: msg.hasAccount
+      ? "You can also reply to this email or answer from your Inbox on our website."
+      : "Just reply to this email if you have more questions.",
+  });
+  const text = [
+    `Hi ${safeFirstName(msg.name)},`,
+    "",
+    reply.body,
+    "",
+    "You wrote:",
+    String(msg.message).slice(0, 600),
+    "",
+    msg.hasAccount ? `Open your inbox: ${url}` : url,
+  ].join("\n");
+  return { subject, html, text };
+};
+
+// The shopper answered from their Inbox: tell the store.
+export const customerReplyOwnerEmail = (msg, reply) => {
+  const subject = `New reply from ${msg.name} (contact inbox)`;
+  const link = inboxLink({ id: msg._id });
+  const html = layout({
+    preheader: String(reply.body).slice(0, 120),
+    heading: "New reply in your inbox",
+    intro: `${escapeHtml(msg.name)} answered in your conversation.`,
+    body: quoteBox(reply.body),
+    buttonText: "Open the conversation",
+    buttonUrl: link,
+    footerNote: "Press Reply to answer by email, or answer from the admin inbox.",
+  });
+  const text = ["New reply in your inbox", "", `From: ${msg.name} <${msg.email}>`, "", reply.body, "", `Open the conversation: ${link}`].join("\n");
+  return { subject, html, text };
+};
+
+// Never throws.
+export const sendContactReplyEmail = async (msg, reply) => {
+  try {
+    const inbox = contactInbox();
+    return await sendEmail({
+      to: { email: msg.email, name: msg.name },
+      ...(inbox ? { replyTo: { email: inbox, name: STORE_NAME() } } : {}),
+      ...contactReplyEmail(msg, reply),
+      tags: ["contact-reply"],
+    });
+  } catch (error) {
+    console.error(" ❌ Reply email failed:", error?.message || error);
+    return { sent: false, reason: "error" };
+  }
+};
+
+// Never throws.
+export const sendCustomerReplyNotice = async (msg, reply) => {
+  try {
+    const inbox = contactInbox();
+    if (!inbox) return { sent: false, reason: "no-inbox" };
+    return await sendEmail({
+      to: { email: inbox, name: STORE_NAME() },
+      replyTo: { email: msg.email, name: msg.name },
+      ...customerReplyOwnerEmail(msg, reply),
+      tags: ["contact-customer-reply"],
+    });
+  } catch (error) {
+    console.error(" ❌ Reply notice failed:", error?.message || error);
+    return { sent: false, reason: "error" };
+  }
 };
 
 // Never throws. Resolves to { owner, autoReply }.

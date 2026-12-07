@@ -26,11 +26,13 @@ const Wishlist = lazy(() => import("./pages/Wishlist"));
 const DemoPayment = lazy(() => import("./pages/DemoPayment"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const MyOrders = lazy(() => import("./pages/MyOrders"));
+const Messages = lazy(() => import("./pages/Messages"));
 const OrderDetail = lazy(() => import("./pages/OrderDetail"));
 const AdminOverview = lazy(() => import("./admin/pages/AdminOverview"));
 const AdminProducts = lazy(() => import("./admin/pages/AdminProducts"));
 const AdminProductForm = lazy(() => import("./admin/pages/AdminProductForm"));
 const AdminOrders = lazy(() => import("./admin/pages/AdminOrders"));
+const AdminInbox = lazy(() => import("./admin/pages/AdminInbox"));
 
 // Prefetch the other route chunks once the first page has rendered.
 const PRELOAD = [
@@ -85,6 +87,7 @@ function App() {
         <Route path="products/new" element={<AdminProductForm/>} />
         <Route path="products/:id/edit" element={<AdminProductForm/>} />
         <Route path="orders" element={<AdminOrders/>} />
+        <Route path="inbox" element={<AdminInbox/>} />
         <Route path="*" element={<NotFound/>} />
       </Route>
       <Route path="/account" 
@@ -114,6 +117,13 @@ function App() {
         element={
           <PrivateRoute>
             <MyOrders />
+          </PrivateRoute>
+        }
+      />
+      <Route path="/messages"
+        element={
+          <PrivateRoute>
+            <Messages />
           </PrivateRoute>
         }
       />

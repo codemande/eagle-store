@@ -70,3 +70,20 @@ export const verifyAdmin = (req, res, next) => {
   }
   return next(new ApiError(403, "Only admins can do this"));
 };
+
+// For public routes that do more for a logged-in visitor (the contact form
+// links the message to the account). Never rejects: a missing or bad token
+// just means "not logged in". The demo admin counts as not logged in.
+export const optionalUser = async (req, res, next) => {
+  const token = req.cookies?.accessToken;
+  if (!token) return next();
+  try {
+    const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+    const user = await findUserById(decoded?._id);
+    const stale = decoded.pv && user && decoded.pv !== passwordVersion(user);
+    if (user && !stale && !isDemoUser(user)) req.user = toPublicUser(user);
+  } catch {
+    // Treat as logged out.
+  }
+  next();
+};

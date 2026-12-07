@@ -1,19 +1,22 @@
 import { useContext } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Package, ReceiptText, Store, LogOut, Eye } from "lucide-react";
+import { LayoutDashboard, Package, ReceiptText, Inbox, Store, LogOut, Eye } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
 import { isDemoAdmin } from "../../context/roles";
+import useUnreadCount from "../inbox/useUnreadCount";
 import "../Admin.css";
 
 const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/orders", label: "Orders", icon: ReceiptText },
+  { to: "/admin/inbox", label: "Inbox", icon: Inbox, badge: "unread" },
 ];
 
 function AdminLayout() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const unread = useUnreadCount();
 
   async function handleLogout() {
     navigate("/");
@@ -45,6 +48,9 @@ function AdminLayout() {
               <NavLink key={item.to} to={item.to} end={item.end} className="adm-nav-link">
                 <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
                 <span>{item.label}</span>
+                {item.badge && unread > 0 && (
+                  <span className="adm-nav-badge" aria-label={`${unread} unread`}>{unread > 99 ? "99+" : unread}</span>
+                )}
               </NavLink>
             );
           })}

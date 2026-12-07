@@ -161,11 +161,36 @@ create table if not exists public.contact_messages (
   email      text not null check (char_length(email) between 3 and 254),
   phone      text check (phone is null or char_length(phone) <= 30),
   message    text not null check (char_length(message) between 10 and 2000),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  read_at     timestamptz,
+  archived_at timestamptz,
+  user_id     uuid references public.users (id) on delete set null
+);
+
+-- Inbox state, for tables created before it existed.
+alter table public.contact_messages add column if not exists read_at     timestamptz;
+alter table public.contact_messages add column if not exists archived_at timestamptz;
+alter table public.contact_messages add column if not exists user_id uuid references public.users (id) on delete set null;
+
+-- Replies between the store and the shopper. read_at: when the other side read it.
+create table if not exists public.contact_replies (
+  id          uuid primary key default gen_random_uuid(),
+  message_id  uuid not null references public.contact_messages (id) on delete cascade,
+  author_role text not null check (author_role in ('admin', 'customer')),
+  author_id   uuid references public.users (id) on delete set null,
+  body        text not null check (char_length(body) between 1 and 2000),
+  created_at  timestamptz not null default now(),
+  read_at     timestamptz
 );
 
 create index if not exists contact_messages_created_at_idx
   on public.contact_messages (created_at desc);
+create index if not exists contact_messages_inbox_idx
+  on public.contact_messages (archived_at, read_at, created_at desc);
+create index if not exists contact_messages_user_idx
+  on public.contact_messages (user_id, created_at desc);
+create index if not exists contact_replies_message_idx
+  on public.contact_replies (message_id, created_at);
 
 -- Row Level Security
 alter table public.users       enable row level security;
@@ -175,6 +200,7 @@ alter table public.order_items enable row level security;
 alter table public.reviews     enable row level security;
 alter table public.wishlist_items enable row level security;
 alter table public.contact_messages enable row level security;
+alter table public.contact_replies  enable row level security;
 
 -- Grants
 -- New Supabase projects no longer auto-grant tables to API roles, so grant
@@ -187,3 +213,4 @@ grant select, insert, update, delete on table public.order_items to service_role
 grant select, insert, update, delete on table public.reviews     to service_role;
 grant select, insert, update, delete on table public.wishlist_items to service_role;
 grant select, insert, update, delete on table public.contact_messages to service_role;
+grant select, insert, update, delete on table public.contact_replies  to service_role;

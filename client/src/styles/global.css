@@ -199,9 +199,8 @@ html[data-theme="dark"] .header-account-logout{
 
 /* Skeletons */
 .skeleton{
-  background: linear-gradient(90deg, var(--es-skeleton-a) 25%, var(--es-skeleton-b) 50%, var(--es-skeleton-a) 75%);
-  background-size: 200% 100%;
-  animation: es-shimmer 1.3s ease-in-out infinite;
+  background: var(--es-skeleton-a);
+  animation: es-pulse 1.4s ease-in-out infinite;
   border-radius: 6px;
 }
 
@@ -216,9 +215,8 @@ html[data-theme="dark"] .header-account-logout{
   gap: 12px;
 }
 
-@keyframes es-shimmer{
-  0%{ background-position: 200% 0; }
-  100%{ background-position: -200% 0; }
+@keyframes es-pulse{
+  50%{ opacity: 0.55; }
 }
 
 /* Spinner */
@@ -281,8 +279,7 @@ html[data-theme="dark"] .header-account-logout{
 .es-progress-bar{
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #7cc242, var(--es-green));
-  box-shadow: 0 0 8px rgba(124, 194, 66, 0.7);
+  background: var(--es-green);
   transform-origin: left;
   transform: scaleX(0);
 }

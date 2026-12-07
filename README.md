@@ -34,11 +34,13 @@ To explore the admin side, use **Try the admin demo** on the login page. It sign
 - Cookie-based authentication with access and refresh tokens.
 - Password reset with single-use links that expire after 20 minutes. Only a hash of each token is stored.
 - Contact form that saves each message, emails the store owner and sends the customer an auto-reply. It is rate limited and has a honeypot field.
+- Inbox for logged-in shoppers (`/messages`): their messages to the store, the store's replies and a reply box, with an unread count in the account menu.
 
 ### Admin dashboard
 - Revenue, order and product overview.
 - Create, edit and delete products, with drag-and-drop image upload to Supabase Storage.
 - Order management with status filters, search and status updates.
+- Inbox for contact messages: unread badge, search, read/unread/archived views, replies that are emailed to the sender (and shown in their Inbox when they were logged in), archive and delete.
 - A read-only demo admin: every page works, but writes are rejected, customer details are masked and no emails are sent.
 
 ### Quality
@@ -164,7 +166,7 @@ Sign up on the site, then run [`supabase/make-admin.sql`](supabase/make-admin.sq
 | `supabase/demo-reviews.sql` | Adds sample reviews |
 | `supabase/demo-stock.sql` | Adds sample stock levels |
 | `supabase/storage-bucket.sql` | Creates the image bucket manually (the server normally creates it) |
-| `supabase/add-*.sql`, `shop-features.sql`, `contact-messages.sql` | Migrations for databases created before these features existed |
+| `supabase/add-*.sql`, `shop-features.sql`, `contact-messages.sql`, `contact-inbox.sql` | Migrations for databases created before these features existed |
 
 ## Scripts
 
@@ -212,7 +214,7 @@ Every push and pull request to `main` runs the [CI workflow](.github/workflows/c
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; password reset; read-only demo admin |
+| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; admin and shopper inbox; password reset; read-only demo admin |
 | Client (Vitest + Testing Library) | `cd client && npm test` | Cart (add, update, remove, repairing old saved carts), shop filters in the URL, login and sign-up validation with accessible error messages, toast notifications |
 | Browser (Playwright) | `cd client && npm run e2e` | Shop, add to cart, log in, check out and pay with the demo payment |
 

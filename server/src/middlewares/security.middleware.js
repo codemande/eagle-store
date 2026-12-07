@@ -146,6 +146,13 @@ export const contactLimiter = limiter({
   message: "You've sent several messages already. Please wait an hour, or email us directly.",
 });
 
+// Replies in the inbox (shopper and admin). Each one may send an email.
+export const replyLimiter = limiter({
+  windowMinutes: 15,
+  max: 30,
+  message: "You've sent a lot of replies in a short time. Please wait a few minutes.",
+});
+
 // Stops scripts from minting demo sessions in a loop.
 export const demoLoginLimiter = limiter({
   windowMinutes: 15,

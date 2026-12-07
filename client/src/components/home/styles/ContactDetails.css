@@ -291,3 +291,9 @@
     padding: 16px;
   }
 }
+
+.contactDetails-status-link{
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}

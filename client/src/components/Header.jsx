@@ -8,6 +8,7 @@ import SearchBox from "./search/SearchBox";
 import ThemeToggle from "../theme/ThemeToggle";
 import './styles/Header.css';
 import { canViewAdmin } from "../context/roles";
+import useMyUnreadCount from "../context/useMyUnreadCount";
 
 const ICON_SIZE = 20;
 const ICON_STROKE = 1.75;
@@ -38,6 +39,7 @@ function Header() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const accountRef = useRef(null);
+  const unreadReplies = useMyUnreadCount();
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartLabel = `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`;
@@ -116,13 +118,14 @@ function Header() {
                 <button
                   type="button"
                   className={`header-icon-btn${userOpen ? " is-active" : ""}`}
-                  aria-label="Account menu"
+                  aria-label={unreadReplies > 0 ? `Account menu, ${unreadReplies} unread ${unreadReplies === 1 ? "reply" : "replies"}` : "Account menu"}
                   aria-haspopup="menu"
                   aria-expanded={userOpen}
                   title={user.fullname}
                   onClick={() => setUserOpen((prev) => !prev)}
                 >
                   <UserRound size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" />
+                  {unreadReplies > 0 && <span className="header-unread-dot" aria-hidden="true" />}
                 </button>
 
                 {userOpen && (
@@ -148,9 +151,12 @@ function Header() {
                       <Heart size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
                       Wishlist
                     </Link>
-                    <Link to="/account" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
+                    <Link to="/messages" role="menuitem" className="header-account-item" onClick={() => setUserOpen(false)}>
                       <Mail size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />
                       Inbox
+                      {unreadReplies > 0 && (
+                        <span className="header-menu-count" aria-label={`${unreadReplies} unread`}>{unreadReplies}</span>
+                      )}
                     </Link>
                     <hr className="header-account-sep" />
                     <button type="button" role="menuitem" className="header-account-item header-account-logout" onClick={handleLogout}>
@@ -233,6 +239,9 @@ function Header() {
               </Link>
               <Link to="/orders" className="mobile-nav-icon-link" onClick={closeMenu}>
                 <Package size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> My Orders
+              </Link>
+              <Link to="/messages" className="mobile-nav-icon-link" onClick={closeMenu}>
+                <Mail size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Inbox{unreadReplies > 0 ? ` (${unreadReplies} new)` : ""}
               </Link>
               <button type="button" className="mobile-nav-icon-link mobile-nav-logout" onClick={handleLogout}>
                 <LogOut size={ICON_SIZE} strokeWidth={ICON_STROKE} aria-hidden="true" /> Logout

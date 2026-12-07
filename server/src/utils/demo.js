@@ -86,3 +86,18 @@ export const maskOrder = (order) => {
 
 export const maskOrdersFor = (user, orders) =>
   isDemoUser(user) ? orders.map(maskOrder) : orders;
+
+// Contact messages are written by real visitors, so the demo hides the text too.
+export const DEMO_HIDDEN_MESSAGE =
+  "The message text is hidden in demo mode to protect the sender's privacy.";
+
+export const maskContactMessage = (message) => {
+  if (!message) return message;
+  return {
+    ...message,
+    name: maskName(message.name),
+    email: maskEmail(message.email),
+    phone: message.phone ? maskPhone(message.phone) : null,
+    message: DEMO_HIDDEN_MESSAGE,
+  };
+};

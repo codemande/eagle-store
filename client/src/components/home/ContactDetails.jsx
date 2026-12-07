@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { CheckCircle2, AlertCircle, Sprout, Phone, Mail, MapPin } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
 import Spinner from "../loading/Spinner";
@@ -106,14 +107,14 @@ function ContactDetails(){
     setSending(true);
     setStatus(null);
     try {
-      const text = await sendContactMessage({
+      const { text, inInbox } = await sendContactMessage({
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
         message: form.message.trim(),
         website: form.website,
       });
-      setStatus({ type: "success", text });
+      setStatus({ type: "success", text, inInbox });
       setForm({ ...EMPTY, name: form.name, email: form.email, phone: form.phone });
       setTouched({});
       setErrors({});
@@ -222,6 +223,11 @@ function ContactDetails(){
                 {status.type === "success" ? "Message sent" : "Message not sent"}
               </p>
               <p>{status.text}</p>
+              {status.inInbox && (
+                <p>
+                  Our reply will also show in your <Link to="/messages" className="contactDetails-status-link">Inbox</Link>.
+                </p>
+              )}
             </div>
           </div>
         )}

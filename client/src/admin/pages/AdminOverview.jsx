@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Package, ReceiptText, DollarSign, Truck, Plus, ArrowRight } from "lucide-react";
+import { listMessages } from "../../services/inboxService";
+import { initials, shortDate } from "../inbox/inboxFormat";
 import OrderStatus from "../../components/orders/OrderStatus";
 import { formatDate, formatMoney } from "../../components/orders/orderFormat";
 import { listAllOrders, listProducts } from "../../services/adminService";
@@ -16,8 +18,9 @@ function AdminOverview() {
   const load = useCallback(() => {
     setError("");
     setData(null);
-    Promise.all([listProducts(), listAllOrders()])
-      .then(([products, orders]) => setData({ products, orders }))
+    // The inbox is optional here: if it fails, the rest of the overview still shows.
+    Promise.all([listProducts(), listAllOrders(), listMessages({ view: "inbox" }).catch(() => null)])
+      .then(([products, orders, inbox]) => setData({ products, orders, inbox }))
       .catch((err) => setError(err.message));
   }, []);
 
@@ -88,6 +91,42 @@ function AdminOverview() {
                     </span>
                     <OrderStatus status={o.status} />
                     <span className="adm-recent-total">{formatMoney(o.total)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {!error && data?.inbox && !data.inbox.setupNeeded && (
+        <section className="adm-card">
+          <div className="adm-card-head">
+            <h2>
+              Latest messages
+              {data.inbox.counts.unread > 0 && <span className="adm-tab-count adm-card-count">{data.inbox.counts.unread} unread</span>}
+            </h2>
+            <Link to="/admin/inbox" className="adm-link">
+              Open inbox <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          {data.inbox.messages.length === 0 ? (
+            <p className="adm-empty-inline">No messages yet. Messages from the Contact page land in your inbox.</p>
+          ) : (
+            <ul className="adm-recent">
+              {data.inbox.messages.slice(0, 4).map((m) => (
+                <li key={m._id}>
+                  <Link to={`/admin/inbox?open=${m._id}`} className="adm-recent-row adm-recent-row--message">
+                    <span className="adm-inbox-avatar" aria-hidden="true">{initials(m.name)}</span>
+                    <span className="adm-recent-main">
+                      <strong>
+                        {!m.readAt && <span className="adm-inbox-dot adm-inline-dot" aria-hidden="true" />}
+                        {m.name}
+                        {!m.readAt && <span className="adm-sr"> (unread)</span>}
+                      </strong>
+                      <small>{m.message}</small>
+                    </span>
+                    <span className="adm-recent-total adm-muted">{shortDate(m.createdAt)}</span>
                   </Link>
                 </li>
               ))}
