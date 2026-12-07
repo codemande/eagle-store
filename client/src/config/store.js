@@ -4,8 +4,6 @@ export const STORE_CONTACT = {
   email: "hello@eaglestore.example",
   address: "120 Greenhouse Lane, Springfield, USA",
   hours: "Mon to Fri, 9am to 5pm",
-  noteTitle: "A demo store, grown with care",
-  note: "The phone, email and address here are placeholders. The message form is real, so your note reaches our team.",
 };
 
 // Icons with an empty url show a tooltip instead of linking.

@@ -1,7 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, AlertCircle, Sprout, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
-import ChatButton from "../chat/ChatButton";
+import { CheckCircle2, AlertCircle, Phone, Mail, MapPin } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
 import Spinner from "../loading/Spinner";
 import { sendContactMessage } from "../../services/contactService";
@@ -165,22 +164,6 @@ function ContactDetails(){
 
         <div className='contactDetails-icon-info-container'>
           <div className='contactDetails-icon-container'>
-            <MessageCircle size={30} aria-hidden="true" />
-          </div>
-
-          <div>
-            <p className='contactDetails-icon-title'>Live chat</p>
-            <p className='contactDetails-icon-sub'>
-              {user ? "Chat with our team and see replies right here." : "Log in to chat with our team. Replies show up in the chat."}
-            </p>
-            <ChatButton className='contactDetails-chat-btn'>
-              <MessageCircle size={16} aria-hidden="true" /> Write to us
-            </ChatButton>
-          </div>
-        </div>
-
-        <div className='contactDetails-icon-info-container'>
-          <div className='contactDetails-icon-container'>
             <Phone size={30} aria-hidden="true" />
           </div>
 
@@ -212,16 +195,6 @@ function ContactDetails(){
             <p className='contactDetails-icon-detail'>{STORE_CONTACT.address}</p>
           </div>
         </div>
-
-        <aside className='contactDetails-demo-note' role="note">
-          <span className='contactDetails-demo-icon' aria-hidden="true">
-            <Sprout size={20} strokeWidth={1.9} />
-          </span>
-          <div>
-            <p className='contactDetails-demo-title'>{STORE_CONTACT.noteTitle}</p>
-            <p className='contactDetails-demo-text'>{STORE_CONTACT.note}</p>
-          </div>
-        </aside>
       </div>
 
       <div className='contactDetails-form-container'>
