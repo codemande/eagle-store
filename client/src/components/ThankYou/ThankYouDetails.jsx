@@ -3,7 +3,7 @@ import "./ThankYouDetails.css";
 
 function ThankYouDetails() {
   const location = useLocation();
-  const order = location.state?.orderData; // match what Checkout passes
+  const order = location.state?.orderData;
 
   if (!order) {
     return (
@@ -18,7 +18,6 @@ function ThankYouDetails() {
     );
   }
 
-  // Format date nicely
   const formattedDate = new Date(order.date).toLocaleString();
 
   return(

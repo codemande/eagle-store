@@ -1,17 +1,8 @@
--- Eagle Store schema for Supabase (Postgres).
--- Run this once in the Supabase dashboard: SQL Editor > New query > paste > Run.
--- It is safe to run again: every statement uses IF NOT EXISTS.
---
--- The file uses only plain CREATE TABLE, CREATE INDEX, ALTER TABLE and GRANT
--- statements, with no functions or triggers, so the SQL editor's parser
--- accepts it. The server sets updated_at itself on every update.
---
--- Access model: the Express server talks to Supabase with the secret
--- (service_role) key, which bypasses Row Level Security. RLS is switched on
--- for every table with NO policies, so the public anon/publishable key can
--- read or write nothing. Never put the secret key in the client.
+-- Eagle Store schema (Supabase/Postgres). Idempotent.
+-- No functions or triggers: the server maintains updated_at.
+-- RLS is enabled with no policies; only the server's secret key has access.
 
--- ---------------------------------------------------------------- users
+-- Users
 create table if not exists public.users (
   id                        uuid primary key default gen_random_uuid(),
   email                     text not null,
@@ -39,7 +30,7 @@ create index if not exists users_forgot_password_token_idx
 create index if not exists users_email_verification_token_idx
   on public.users (email_verification_token) where email_verification_token is not null;
 
--- ------------------------------------------------------------- products
+-- Products
 create table if not exists public.products (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
@@ -59,7 +50,7 @@ create table if not exists public.products (
 );
 
 create unique index if not exists products_slug_key on public.products (slug);
--- Tables made before the shop features existed: add the stock switch.
+-- Migration for older databases
 alter table public.products
   add column if not exists track_stock boolean not null default false;
 
@@ -67,10 +58,8 @@ create index if not exists products_category_idx on public.products (category);
 create index if not exists products_featured_idx
   on public.products (created_at desc) where is_featured;
 
--- --------------------------------------------------------------- orders
--- Written by the orders API (server/src/models/order.models.js). Prices are
--- computed on the server from the products table, never taken from the browser.
--- Tables made before checkout existed: run add-order-payment-columns.sql once.
+-- Orders
+
 create table if not exists public.orders (
   id               uuid primary key default gen_random_uuid(),
   user_id          uuid not null references public.users (id) on delete restrict,
@@ -92,7 +81,7 @@ create table if not exists public.orders (
   updated_at       timestamptz not null default now()
 );
 
--- Tables created by an older version of this file: add the payment columns.
+-- Migration for older databases
 alter table public.orders
   add column if not exists currency text not null default 'usd',
   add column if not exists payment_provider text check (payment_provider in ('stripe', 'demo')),
@@ -119,8 +108,8 @@ create table if not exists public.order_items (
 create index if not exists order_items_order_id_idx on public.order_items (order_id);
 create index if not exists order_items_product_id_idx on public.order_items (product_id);
 
--- -------------------------------------------------------------- reviews
--- One review per shopper per product. Also in shop-features.sql.
+-- Reviews
+
 create table if not exists public.reviews (
   id                uuid primary key default gen_random_uuid(),
   product_id        uuid not null references public.products (id) on delete cascade,
@@ -138,7 +127,7 @@ create index if not exists reviews_product_created_idx
   on public.reviews (product_id, created_at desc);
 create index if not exists reviews_user_id_idx on public.reviews (user_id);
 
--- ------------------------------------------------------------- wishlist
+-- Wishlist
 create table if not exists public.wishlist_items (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null references public.users (id) on delete cascade,
@@ -151,8 +140,8 @@ create unique index if not exists wishlist_items_user_product_key
 create index if not exists wishlist_items_product_id_idx
   on public.wishlist_items (product_id);
 
--- ----------------------------------------------------- contact messages
--- Sent through the contact form. Also in contact-messages.sql.
+-- Contact messages
+
 create table if not exists public.contact_messages (
   id         uuid primary key default gen_random_uuid(),
   name       text not null check (char_length(name) between 2 and 100),
@@ -165,7 +154,7 @@ create table if not exists public.contact_messages (
 create index if not exists contact_messages_created_at_idx
   on public.contact_messages (created_at desc);
 
--- ------------------------------------------------------------------ RLS
+-- Row Level Security
 alter table public.users       enable row level security;
 alter table public.products    enable row level security;
 alter table public.orders      enable row level security;
@@ -174,11 +163,9 @@ alter table public.reviews     enable row level security;
 alter table public.wishlist_items enable row level security;
 alter table public.contact_messages enable row level security;
 
--- --------------------------------------------------------------- grants
--- Since 2026, Supabase no longer grants new tables to the API roles
--- automatically, so the server's secret key (service_role) would get
--- "permission denied". Grant it access here. anon and authenticated get
--- nothing, so the public key still cannot touch these tables.
+-- Grants
+-- New Supabase projects no longer auto-grant tables to API roles, so grant
+-- service_role explicitly. anon and authenticated get nothing.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on table public.users       to service_role;
 grant select, insert, update, delete on table public.products    to service_role;

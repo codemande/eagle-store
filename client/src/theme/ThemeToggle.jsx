@@ -2,8 +2,7 @@ import { Moon, Sun } from "lucide-react";
 import useTheme from "./useTheme";
 import { toggleTheme } from "./theme";
 
-// Round header button that switches between light and dark mode.
-// withLabel: shows the words too (used in the mobile menu).
+// withLabel shows text next to the icon (mobile menu).
 function ThemeToggle({ className = "", size = 20, withLabel = false }) {
   const theme = useTheme();
   const next = theme === "dark" ? "light" : "dark";

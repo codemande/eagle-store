@@ -57,7 +57,7 @@
   font-weight: 350;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .homeMotive-container{
     flex-direction: column;

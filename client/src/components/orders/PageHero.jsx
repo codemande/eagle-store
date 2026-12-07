@@ -1,7 +1,6 @@
 import Header from "../Header";
 import "../../pages/styles/pages-section.css";
 
-// The dark photo banner with the site header that every page uses.
 function PageHero({ image, kicker, title }) {
   return (
     <header className="pages-header" style={{ backgroundImage: `url(${image})` }}>

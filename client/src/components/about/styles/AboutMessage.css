@@ -64,7 +64,7 @@
   font-weight: 300;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .aboutMessage-container{
     margin: 4rem auto;

@@ -6,7 +6,7 @@ import { validate } from "../middlewares/validator.middleware.js";
 
 const router = Router();
 
-// Open to everyone (no login needed), so it has its own tight rate limit.
+// Public, with its own strict rate limit.
 router.post("/", contactLimiter, contactMessageValidator(), validate, sendContactMessage);
 
 export default router;

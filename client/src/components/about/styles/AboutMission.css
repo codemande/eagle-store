@@ -54,7 +54,7 @@
   font-weight: 300;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .aboutMission-container{
     width: 84vw;

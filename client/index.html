@@ -4,8 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <!-- Pick light or dark before the page draws, so it never flashes the wrong colours.
-         Saved choice first (localStorage "theme"), otherwise the device setting. -->
+    <!-- Apply the saved or system theme before first paint to avoid a flash. -->
     <script>
       (function () {
         try {
@@ -24,7 +23,7 @@
     <meta name="description" content="Shop healthy indoor plants, outdoor plants and succulents at Eagle Store. Free shipping, secure checkout and plants delivered with care." />
     <meta name="robots" content="index, follow" />
 
-    <!-- Social previews (pages update these as you browse) -->
+    <!-- Social previews (updated per page) -->
     <meta property="og:site_name" content="Eagle Store" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Eagle Store | Plants delivered to your door" />
@@ -43,12 +42,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Fonts: one request for both families; text shows straight away (swap) -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Londrina+Shadow&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet" />
 
-    <!-- The header logo shows on every page -->
     <link rel="preload" as="image" href="/plant-logo.png" />
 
     <script type="application/ld+json">

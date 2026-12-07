@@ -15,16 +15,14 @@ import { productValidator, productIdValidator } from "../validators/index.js";
 
 const router = express.Router();
 
-// Public routes: anyone can browse products.
+// Public
 router.get("/", getAllProducts);
 router.get("/:slug", getSingleProduct);
 
-// Admin-only routes: the user must be logged in (accessToken cookie) AND
-// have role "admin". Not logged in -> 401, not admin -> 403.
-// To make an account admin, see supabase/make-admin.sql.
+// Admin only (401 if not logged in, 403 if not admin). See supabase/make-admin.sql.
 const adminOnly = [verifyJWT, verifyAdmin];
 
-// Photo upload to Supabase Storage (JPG, PNG or WebP, max 5 MB).
+// JPG, PNG or WebP, max 5 MB
 router.post("/upload-image", ...adminOnly, uploadLimiter, uploadSingleImage, uploadImage);
 
 router.post("/", ...adminOnly, productValidator(), validate, createProduct);

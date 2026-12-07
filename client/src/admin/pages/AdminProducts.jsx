@@ -40,7 +40,7 @@ function AdminProducts() {
       .filter((p) => category === "all" || p.category === category)
       .filter((p) => !q || `${p.name} ${p.slug} ${p.description}`.toLowerCase().includes(q))
       .slice()
-      .reverse(); // newest first
+      .reverse();
   }, [products, query, category]);
 
   async function confirmDelete() {

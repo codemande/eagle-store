@@ -1,13 +1,10 @@
 import apiClient from "./apiClient";
 
-// Calls used by the admin dashboard. Every one of them needs an admin login;
-// the server checks the role on each request (not logged in: 401, not admin: 403).
 
 const PRODUCTS = "/api/v1/products";
 const ORDERS = "/api/v1/orders";
 
-// Turns a failed request into an Error with the server's message, plus the
-// per-field problems (for the product form) and the HTTP status.
+// Error with the server message, field errors and HTTP status.
 const fail = (error, fallback) => {
   const data = error.response?.data;
   const err = new Error(data?.message || (error.response ? fallback : "Can't reach the server. Is it running?"));
@@ -51,8 +48,7 @@ export const deleteProduct = async (id) => {
   }
 };
 
-// Sends one photo to the server, which stores it in Supabase Storage.
-// onProgress gets 0-100. Resolves to the photo's public URL.
+// onProgress receives 0-100. Resolves to the public image URL.
 export const uploadProductImage = async (file, onProgress) => {
   const form = new FormData();
   form.append("image", file);

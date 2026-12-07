@@ -1,14 +1,6 @@
-// Sends transactional emails through Brevo's free plan (about 300 emails a day).
-// It calls Brevo's HTTP API with plain fetch, so it needs no extra package.
-//
-// Settings in server/.env:
-//   BREVO_API_KEY    API key from Brevo > SMTP & API > API Keys (starts with xkeysib-)
-//   MAIL_FROM_EMAIL  a sender address you verified in Brevo > Senders, Domains & Dedicated IPs
-//   MAIL_FROM_NAME   the name shoppers see, e.g. "Eagle Store"
-//
-// Without BREVO_API_KEY the store still works: emails are skipped and a line
-// is logged instead. Sending never throws, so an email problem can never
-// block a payment or an admin action.
+// Brevo transactional email over the HTTP API (no SDK).
+// Without BREVO_API_KEY emails are skipped and logged. Sending never throws,
+// so email problems can't block payments or admin actions.
 
 const clean = (value) => String(value ?? "").trim().replace(/^["']|["']$/g, "");
 
@@ -24,7 +16,7 @@ const sender = () => ({
 
 const looksLikeEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || ""));
 
-// Says what is wrong with the email settings, or null when they look usable.
+// Returns a description of the config problem, or null.
 export const emailSetupProblem = () => {
   const key = brevoApiKey();
   if (!key) return "no BREVO_API_KEY in server/.env";
@@ -44,17 +36,14 @@ export const emailSetupProblem = () => {
 
 export const isEmailEnabled = () => emailSetupProblem() === null;
 
-// Logged once at startup so the developer can see whether emails go out.
+// Logged once at startup.
 export const describeEmailMode = () => {
   const problem = emailSetupProblem();
   if (problem) return `Emails: OFF. ${problem}. Order emails are skipped and logged instead.`;
   return `Emails: Brevo, sending as ${sender().name} <${sender().email}>.`;
 };
 
-// Sends one email. Resolves to { sent: true, messageId } or
-// { sent: false, reason }. Never rejects.
-// replyTo (optional, { email, name }) is where the reader's "Reply" goes, e.g.
-// the shopper who wrote through the contact form.
+// Resolves to { sent: true, messageId } or { sent: false, reason }. Never rejects.
 export const sendEmail = async ({ to, subject, html, text, tags = [], replyTo }) => {
   const label = `"${subject}" to ${to?.email || "(no address)"}`;
 

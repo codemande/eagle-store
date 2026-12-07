@@ -15,13 +15,12 @@ export function FieldError({ id, children }) {
   );
 }
 
-// Label + input + hint + error, wired up for screen readers.
-// labelAside: something shown at the end of the label row (e.g. "Forgot password?").
+// labelAside renders at the end of the label row (e.g. "Forgot password?").
 export const TextField = forwardRef(function TextField(
   { id, label, hint, error, labelAside, className = "", ...inputProps },
   ref
 ) {
-  // While an error shows, it replaces the hint (it already says what to do).
+  // An error replaces the hint.
   const hintId = hint && !error ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
@@ -46,7 +45,6 @@ export const TextField = forwardRef(function TextField(
 
 const STRENGTH_LABELS = ["Too short", "Weak", "Fair", "Good", "Strong"];
 
-// Password input with a show/hide button and, optionally, a strength meter.
 export const PasswordField = forwardRef(function PasswordField(
   { id, label, hint, error, labelAside, showStrength = false, value = "", ...inputProps },
   ref
@@ -107,8 +105,7 @@ export const PasswordField = forwardRef(function PasswordField(
   );
 });
 
-// Form-level message. The wrapper is always in the page so screen readers
-// announce the text as soon as it appears.
+// The live region stays mounted so screen readers announce new messages.
 export function FormAlert({ message, tone = "error" }) {
   return (
     <div className="auth-alert-slot" aria-live="assertive" aria-atomic="true">
@@ -122,7 +119,6 @@ export function FormAlert({ message, tone = "error" }) {
   );
 }
 
-// Primary submit button with a spinner while working.
 export function SubmitButton({ busy, busyText, children }) {
   return (
     <button type="submit" className="auth-btn" disabled={busy} aria-busy={busy || undefined}>

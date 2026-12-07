@@ -1,8 +1,4 @@
-// Store details shown on the site (contact page and anywhere else).
-// Eagle Store is a demo shop, so these are intentional placeholders:
-// 555-01xx numbers are reserved for fiction, and ".example" is a reserved
-// domain, so nobody real is ever reached. Change them here in one place
-// if the shop gets a real phone, address or inbox.
+// Demo placeholders: 555-01xx numbers and the .example domain are reserved and reach no one.
 export const STORE_CONTACT = {
   phone: "+1 (555) 014-2273",
   email: "hello@eaglestore.example",
@@ -12,9 +8,7 @@ export const STORE_CONTACT = {
   note: "The phone, email and address here are placeholders. The message form is real, so your note reaches our team.",
 };
 
-// Social profiles. There are no real accounts yet, so each icon explains
-// that on hover or keyboard focus instead of opening a page. Add a url to
-// make an icon a real link.
+// Icons with an empty url show a tooltip instead of linking.
 export const SOCIAL_LINKS = [
   { id: "facebook", name: "Facebook", url: "" },
   { id: "instagram", name: "Instagram", url: "" },

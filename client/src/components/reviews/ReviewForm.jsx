@@ -5,8 +5,7 @@ import Spinner from "../loading/Spinner";
 const RATING_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 const MAX = 1000;
 
-// Five radio buttons drawn as stars. Arrow keys move between them (native
-// radio behaviour) and screen readers hear "4 stars, Very good".
+// Native radio inputs styled as stars, for keyboard and screen-reader support.
 function StarInput({ value, onChange, error }) {
   const name = useId();
   const [hover, setHover] = useState(0);
@@ -40,7 +39,6 @@ function StarInput({ value, onChange, error }) {
   );
 }
 
-// Write or edit a review. `initial` fills the form when editing.
 function ReviewForm({ initial, onSubmit, onCancel, submitLabel = "Post review" }) {
   const textId = useId();
   const [rating, setRating] = useState(initial?.rating || 0);

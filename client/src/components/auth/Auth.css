@@ -1,6 +1,4 @@
-/* Log in, sign up, forgot password and reset password pages.
-   Colours come from the site variables in styles/global.css, so light and
-   dark mode both work. Tap targets are at least 44px. */
+/* Auth pages (login, sign up, forgot/reset password). */
 
 .auth-page{
   min-height: 100vh;
@@ -14,14 +12,13 @@
     var(--es-page-tint);
 }
 
-/* Some older stylesheets style every label and input on the site
-   (e.g. checkout). Reset those here so these pages keep their own look. */
+/* Reset global label/input rules from older stylesheets. */
 .auth-page label,
 .auth-page input{
   margin: 0;
 }
 
-/* ------------------------------------------------------------- top bar */
+/* Top bar */
 .auth-topbar{
   display: flex;
   align-items: center;
@@ -90,7 +87,7 @@
   border-color: var(--es-green);
 }
 
-/* ---------------------------------------------------------------- layout */
+/* Layout */
 .auth-main{
   flex: 1;
   display: flex;
@@ -214,7 +211,7 @@
   to{ opacity: 1; transform: none; }
 }
 
-/* ------------------------------------------------------------- headings */
+/* Headings */
 .auth-heading{
   margin-bottom: 24px;
 }
@@ -235,7 +232,7 @@
   line-height: 1.5;
 }
 
-/* ----------------------------------------------------------------- form */
+/* Form */
 .auth-form{
   display: flex;
   flex-direction: column;
@@ -470,7 +467,7 @@
   border: 1px solid var(--es-danger-border);
 }
 
-/* -------------------------------------------------------------- buttons */
+/* Buttons */
 .auth-btn{
   display: inline-flex;
   align-items: center;
@@ -575,8 +572,7 @@
   text-decoration-thickness: 2px;
 }
 
-/* "Forgot password?" sits in the label row: padded to a 44px tap area
-   without changing the row's look. */
+/* Padded to a 44px tap target without changing the row height. */
 .auth-link--small{
   font-size: 0.875rem;
   display: inline-flex;
@@ -641,7 +637,7 @@
   min-height: 44px;
 }
 
-/* ------------------------------------------- success / link problem views */
+/* Success / link problem views */
 .auth-result{
   display: flex;
   flex-direction: column;
@@ -702,7 +698,7 @@
   padding: 40px 0;
 }
 
-/* --------------------------------------------------------------- footer */
+/* Footer */
 .auth-footer{
   text-align: center;
   padding: 0 16px 24px;
@@ -710,14 +706,14 @@
   color: var(--es-muted);
 }
 
-/* ------------------------------------------------------------ focus ring */
+/* Focus ring */
 .auth-page a:focus-visible,
 .auth-page button:focus-visible{
   outline: 3px solid var(--es-focus);
   outline-offset: 2px;
 }
 
-/* ---------------------------------------------------------- responsive */
+/* Responsive */
 @media (max-width: 1024px){
   .auth-brand{
     padding: 40px 32px 0;

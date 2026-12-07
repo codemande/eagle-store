@@ -1,8 +1,4 @@
-/* Colour tokens for light and dark mode.
-   Every hard-coded colour in the component stylesheets now points at one of
-   these variables. Light values are the original colours, so the light theme
-   looks exactly as before. Dark values are the matching dark-mode colours.
-   To change a colour in one theme only, edit it here. */
+/* Colour tokens for light and dark themes. */
 :root{
   --t-bd-1f2420: #1f2420;
   --t-bd-222222: #222;

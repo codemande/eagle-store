@@ -17,14 +17,14 @@ import {
 
 const router = Router();
 
-// Public: anyone can read reviews.
+// Public
 router.get("/", productIdQueryValidator(), validate, getReviews);
 
-// Logged in (accessToken cookie).
+// Authenticated
 router.get("/mine", verifyJWT, productIdQueryValidator(), validate, getMyReview);
 router.post("/", verifyJWT, reviewLimiter, reviewValidator(), validate, createReview);
 router.patch("/:id", verifyJWT, reviewLimiter, reviewIdValidator(), reviewValidator({ partial: true }), validate, updateReview);
-// The author or an admin (checked in the controller).
+// Author or admin (checked in the controller)
 router.delete("/:id", verifyJWT, reviewLimiter, reviewIdValidator(), validate, deleteReview);
 
 export default router;

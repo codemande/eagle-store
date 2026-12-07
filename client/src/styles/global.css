@@ -1,5 +1,4 @@
-/* Site-wide look and feel: base colours, dark mode, loading states and
-   motion. Loaded once in main.jsx, after index.css. */
+/* Global styles: base colours, dark mode, loading states and motion. */
 
 :root{
   --es-green: #4a891c;
@@ -36,7 +35,7 @@
   --es-plant-shadow: rgba(0, 0, 0, 0.35);
   --es-shadow-lg: 0 1px 2px rgba(20, 30, 15, 0.06), 0 18px 48px -12px rgba(20, 40, 10, 0.22);
   --es-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* "Demo mode: read-only" banner in the admin dashboard */
+  /* Admin read-only demo banner */
   --es-demo-bg: #fff6e5;
   --es-demo-border: #f3d29b;
   --es-demo-ink: #7a4a04;
@@ -86,19 +85,18 @@ html[data-theme="dark"] body{
   color: var(--es-text);
 }
 
-/* No page should ever scroll sideways on a phone. */
+/* Prevent horizontal scrolling on mobile */
 html, body{
   overflow-x: clip;
 }
 
-/* Images keep their shape: width/height attributes reserve the space
-   (no jumping while they load), CSS decides the shown size. */
+/* width/height attributes reserve space; CSS sets the rendered size. */
 img{
   max-width: 100%;
   height: auto;
 }
 
-/* Smooth scrolling for in-page links (not for people who prefer less motion). */
+/* Smooth scrolling unless reduced motion is preferred */
 @media (prefers-reduced-motion: no-preference){
   html{ scroll-behavior: smooth; }
 }
@@ -107,7 +105,7 @@ img{
   outline-color: var(--es-focus);
 }
 
-/* Short colour fade when the theme is switched (class added by theme.js). */
+/* Theme switch transition (class added by theme.js) */
 html.theme-switching,
 html.theme-switching *,
 html.theme-switching *::before,
@@ -115,7 +113,7 @@ html.theme-switching *::after{
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease !important;
 }
 
-/* ------------------------------------------------------------ dark mode extras */
+/* Dark mode extras */
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder{
   color: #8a9387;
@@ -126,12 +124,12 @@ html[data-theme="dark"] hr{
   background-color: var(--es-border);
 }
 
-/* Photos are a little bright on a dark page; tone them down slightly. */
+/* Slightly dim photos in dark mode */
 html[data-theme="dark"] img:not([src$=".png"]):not([src$=".svg"]){
   filter: brightness(0.94);
 }
 
-/* Admin dashboard keeps its own colour variables. */
+/* Admin colour variables */
 html[data-theme="dark"] .adm-shell{
   --adm-green: #5a9e2a;
   --adm-green-dark: #8fd05a;
@@ -146,14 +144,14 @@ html[data-theme="dark"] .adm-shell{
   --adm-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* Admin: the selected order tab uses a solid green pill in dark mode. */
+/* Admin active order tab */
 html[data-theme="dark"] .adm-tabs button.is-active{
   background: var(--adm-green);
   border-color: var(--adm-green);
   color: #fff;
 }
 
-/* Shared colour variables from the shop, header and orders stylesheets. */
+/* Shared shop colour variables */
 html[data-theme="dark"]{
   --shop-green-soft: #1f2a18;
   --shop-ink: #e3e8e1;
@@ -163,7 +161,7 @@ html[data-theme="dark"]{
   --es-green-text: #8fd05a;
 }
 
-/* Dark green text is too dark on a dark page: use a lighter green. */
+/* Lighter green for contrast on dark backgrounds */
 html[data-theme="dark"] .order-btn--outline,
 html[data-theme="dark"] .order-back,
 html[data-theme="dark"] .header-account-item,
@@ -175,8 +173,7 @@ html[data-theme="dark"] .stock-badge--in{
   color: var(--es-green-text);
 }
 
-/* Form fields without their own colours get calm dark fields.
-   (:where keeps this weaker than any field's own styles.) */
+/* :where keeps specificity at zero so component styles win. */
 :where(html[data-theme="dark"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select){
   background-color: #1a1f1a;
   border: 1px solid #3a443a;
@@ -187,7 +184,7 @@ html[data-theme="dark"] .header-account-logout{
   color: #f08a80;
 }
 
-/* ------------------------------------------------------------- skeletons */
+/* Skeletons */
 .skeleton{
   background: linear-gradient(90deg, var(--es-skeleton-a) 25%, var(--es-skeleton-b) 50%, var(--es-skeleton-a) 75%);
   background-size: 200% 100%;
@@ -211,7 +208,7 @@ html[data-theme="dark"] .header-account-logout{
   100%{ background-position: -200% 0; }
 }
 
-/* --------------------------------------------------------------- spinner */
+/* Spinner */
 .es-spinner{
   display: inline-block;
   width: 1em;
@@ -233,7 +230,7 @@ html[data-theme="dark"] .header-account-logout{
 
 @keyframes es-spin{ to{ transform: rotate(360deg); } }
 
-/* Full-area loader used while a page's code is downloading. */
+/* Route loader */
 .es-page-loader{
   min-height: 70vh;
   display: flex;
@@ -250,7 +247,7 @@ html[data-theme="dark"] .header-account-logout{
   color: var(--es-muted);
 }
 
-/* ------------------------------------------------ top loading progress bar */
+/* Top loading progress bar */
 .es-progress{
   position: fixed;
   top: 0;
@@ -287,7 +284,7 @@ html[data-theme="dark"] .header-account-logout{
   transition: transform 0.2s ease;
 }
 
-/* ------------------------------------------------------------ page motion */
+/* Page motion */
 .es-page{
   animation: es-page-in 0.35s var(--es-ease) both;
 }
@@ -297,7 +294,7 @@ html[data-theme="dark"] .header-account-logout{
   to{ opacity: 1; }
 }
 
-/* Gentle reveal for content blocks as they appear. */
+/* Content reveal */
 .es-fade-up{
   animation: es-fade-up 0.45s var(--es-ease) both;
 }
@@ -307,7 +304,7 @@ html[data-theme="dark"] .header-account-logout{
   to{ opacity: 1; transform: none; }
 }
 
-/* ------------------------------------------------------------ theme toggle */
+/* Theme toggle */
 .theme-toggle{
   position: relative;
   overflow: hidden;
@@ -329,7 +326,7 @@ html[data-theme="dark"] .header-account-logout{
 html[data-theme="dark"] .theme-toggle .theme-toggle-sun{ opacity: 1; transform: none; }
 html[data-theme="dark"] .theme-toggle .theme-toggle-moon{ opacity: 0; transform: rotate(90deg) scale(0.6); }
 
-/* ----------------------------------------------------- accessibility helper */
+/* Accessibility helper */
 .visually-hidden{
   position: absolute;
   width: 1px;
@@ -339,7 +336,7 @@ html[data-theme="dark"] .theme-toggle .theme-toggle-moon{ opacity: 0; transform:
   white-space: nowrap;
 }
 
-/* --------------------------------------------- people who prefer less motion */
+/* People who prefer less motion */
 @media (prefers-reduced-motion: reduce){
   *,
   *::before,

@@ -57,7 +57,7 @@
   display: none;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .cartTable-empty-container h2{
     font-size: 2rem;

@@ -1,5 +1,4 @@
-// Load .env before anything else: ES module imports run first, so a later
-// dotenv.config() call would be too late for modules that read env at import.
+// Must be the first import: modules below read process.env at import time.
 import "dotenv/config";
 import app from "./app.js";
 import connectDB from "./db/index.js";
@@ -9,8 +8,7 @@ import { describeDemoMode } from "./utils/demo.js";
 
 const PORT = process.env.PORT || 4100;
 
-// Last-resort logging for errors that escape every route and handler, so they
-// show up clearly in the terminal instead of a bare stack dump.
+// Last-resort logging for errors outside the request cycle.
 process.on("unhandledRejection", (reason) => {
   console.error(" ❌ Unhandled promise rejection:", reason);
 });

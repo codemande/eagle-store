@@ -3,9 +3,8 @@ import { getStripe, stripeWebhookSecret } from "../utils/payments.js";
 import { applyStripeSession } from "./order.controller.js";
 
 // POST /api/v1/payments/webhook
-// Stripe calls this after a payment. The request is only trusted if its
-// Stripe-Signature header checks out against STRIPE_WEBHOOK_SECRET, so nobody
-// can fake a "paid" message. Needs the raw request body (see app.js).
+// Trusted only after verifying Stripe-Signature with STRIPE_WEBHOOK_SECRET.
+// Requires the raw body (see app.js).
 export const stripeWebhook = async (req, res, next) => {
   try {
     const stripe = await getStripe();
@@ -29,11 +28,10 @@ export const stripeWebhook = async (req, res, next) => {
         break;
       }
       default:
-        // Other events are not needed by this store.
         break;
     }
 
-    // Stripe only needs a 2xx to know the event arrived.
+    
     res.status(200).json({ received: true });
   } catch (error) {
     next(error);

@@ -1,28 +1,28 @@
 :root{
-  /* COLORS */
+  /* Colors */
   --text-color: white;
   --text-muted: rgba(255, 255, 255, 0.82);
   --brand-green: rgba(74, 137, 28, 0.99);
 
-  /* HOVER COLORS */
+  /* Hover colors */
   --hover-color: hsla(95, 66%, 27%, 0.99);
 
-  /* SIZES */
+  /* Sizes */
   --header-logo-height: 56px;
   --header-desktop-width: 84%;
   --header-icon-btn: 40px;
 
-  /* GAPS */
+  /* Gaps */
   --header-gap: 2rem;
   --page-link-gap: 2rem;
   --actions-gap: 0.5rem;
   --logo-container-gap: 0.6rem;
 
-  /* FONT SIZES */
+  /* Font sizes */
   --pages-links-font: 16px;
   --container-fomt-size: 1.25rem;
 
-  /* FONT WEIGHT */
+  /* Font weight */
   --logo-h1-font-weight: 400;
   --link-font-weight: 300;
 
@@ -38,7 +38,7 @@
   align-items: center;
 }
 
-/* Three groups on one centre line: logo | page links | actions */
+/* logo | page links | actions */
 .header-desktop-container{
   width: var(--header-desktop-width);
   margin: 0 auto;
@@ -67,7 +67,7 @@ header .logo{
   white-space: nowrap;
 }
 
-/* --- Page links --- */
+/* Page links */
 .header-nav{
   flex: 1;
   display: flex;
@@ -92,7 +92,7 @@ header .logo{
   transition: color 0.2s;
 }
 
-/* Thin green underline that grows on hover and stays on the current page */
+/* Underline on hover and for the active link */
 .header-nav-link::after{
   content: "";
   position: absolute;
@@ -122,7 +122,7 @@ header .logo{
   border-radius: 2px;
 }
 
-/* --- Actions: search, account, cart --- */
+/* Actions: search, account, cart */
 .header-actions{
   flex-shrink: 0;
   display: flex;
@@ -137,7 +137,7 @@ header .logo{
   background-color: rgba(255, 255, 255, 0.3);
 }
 
-/* Every header icon sits in the same 40px round button */
+/* 40px round icon buttons */
 .header-icon-btn{
   position: relative;
   display: inline-flex;
@@ -165,7 +165,7 @@ header .logo{
   outline-offset: 2px;
 }
 
-/* Cart count badge: small green pill on the icon's top-right corner */
+/* Cart count badge */
 .cart-count{
   position: absolute;
   top: 2px;
@@ -197,7 +197,7 @@ header .logo{
   animation: bounce 0.4s ease;
 }
 
-/* --- Account dropdown --- */
+/* Account dropdown */
 .header-account{
   position: relative;
 }
@@ -215,7 +215,7 @@ header .logo{
   animation: slideDown 0.15s ease forwards;
 }
 
-/* little arrow pointing at the account icon */
+/* Dropdown arrow */
 .header-account-menu::before{
   content: "";
   position: absolute;
@@ -253,7 +253,7 @@ header .logo{
   transition: background-color 0.15s;
 }
 
-/* Only admins see this item; green so it stands out from the shopper links. */
+/* Admin link */
 .header-account-admin{
   color: var(--t-fg-61-114-23-099);
   font-weight: 500;
@@ -281,7 +281,7 @@ header .logo{
   background-color: rgba(180, 35, 24, 0.08);
 }
 
-/* === MOBILE STYLES === */
+/* Mobile styles */
 .mobile-only {
   display: none;
 }
@@ -553,7 +553,7 @@ hr{
   transform: scale(0.98);
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 1100px) {
   .header-desktop-container{
     width: 92%;
@@ -565,8 +565,7 @@ hr{
   }
 }
 
-/* Small laptops and tablets: the header search moves out (the shop page
-   and the mobile menu both have search) so the icons always fit. */
+/* Hide header search on small laptops/tablets so the icons fit */
 @media (max-width: 1100px) {
   .header-actions .search-box--header{
     width: 160px;

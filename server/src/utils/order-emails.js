@@ -1,7 +1,5 @@
-// Order emails: the confirmation sent when an order is paid, and the update
-// sent when an admin marks it shipped or delivered. Sent through Brevo
-// (utils/brevo.js). Every function here is safe to call without awaiting:
-// they never throw, so an email problem can't block a payment.
+// Order confirmation and status emails, plus the shared email layout.
+// Exported senders never throw, so they are safe to fire and forget.
 
 import { supabase } from "../db/supabase.js";
 import { isEmailEnabled, sendEmail } from "./brevo.js";
@@ -33,12 +31,7 @@ const recipient = (order) => ({
 });
 const firstName = (order) => String(order.shippingAddress?.name || "").trim().split(/\s+/)[0] || "there";
 
-// ------------------------------------------------------------- brand
-
-// Eagle Store's look, taken from the website (client/src/styles and
-// client/index.html): brand green #4a891c, deep green #084d08 for the
-// "EAGLE STORE" wordmark (Londrina Shadow), soft green #ecf4d3 footer, Roboto
-// text. Mail apps ignore CSS files, so everything below is inline styles.
+// Brand palette. Mail clients ignore stylesheets, so all styling is inline.
 export const C = {
   green: "#4a891c",
   deep: "#084d08",
@@ -53,14 +46,11 @@ export const C = {
 export const FONT = "Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const WORDMARK_FONT = "'Londrina Shadow', 'Arial Black', Impact, sans-serif";
 
-// The shop's public address (logo, links). SITE_URL if set, otherwise the
-// first CLIENT_URL entry.
+// SITE_URL, else the first CLIENT_URL.
 export const siteUrl = () =>
   String(process.env.SITE_URL || "").trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "") || clientBaseUrl();
 
-// Mail apps load the logo from the internet, so it needs a public https
-// address. EMAIL_LOGO_URL wins; otherwise the site's own /plant-logo.png.
-// On localhost no mail app can reach it, so the header shows the wordmark only.
+// Mail clients need a public https logo URL; on localhost the wordmark is used instead.
 const logoUrl = () => {
   const custom = String(process.env.EMAIL_LOGO_URL || "").trim().replace(/^["']|["']$/g, "");
   const url = custom || `${siteUrl()}/plant-logo.png`;
@@ -80,7 +70,6 @@ const badge = (status) => {
   return `<span style="display:inline-block;padding:4px 12px;border-radius:999px;background:${s.bg};color:${s.fg};font-size:12px;font-weight:bold;letter-spacing:.4px;text-transform:uppercase;">${s.label}</span>`;
 };
 
-// Paid > Shipped > Delivered progress line for the delivery emails.
 const tracker = (status) => {
   const steps = ["paid", "shipped", "delivered"];
   const reached = steps.indexOf(status);
@@ -101,12 +90,8 @@ const tracker = (status) => {
   </table>`;
 };
 
-// ------------------------------------------------------------- HTML layout
-
-// One email-safe layout (tables and inline styles, which every mail app
-// understands) shared by all store emails (orders, password reset, contact).
-// buttonText/buttonUrl are optional; footerNote replaces the line saying why
-// the reader got the email.
+// Table-based layout shared by every store email.
+// buttonText/buttonUrl are optional; footerNote overrides the default footer line.
 const ORDER_FOOTER_NOTE = "You are getting this email because you placed an order at";
 export const layout = ({ preheader, heading, intro, body = "", buttonText, buttonUrl, status, footerNote }) => {
   const site = siteUrl();
@@ -231,7 +216,6 @@ const addressText = (order) => {
   return [a.name, a.address, a.phone, a.email].filter(Boolean).join("\n");
 };
 
-// ---------------------------------------------------------------- templates
 
 export const orderConfirmationEmail = (order) => {
   const subject = `Order #${order.orderNumber} confirmed – thank you!`;
@@ -283,9 +267,7 @@ const STATUS_COPY = {
   },
 };
 
-// What happens to the money when an order is cancelled. Kept honest: this is
-// a demo store, so test and demo payments never took real money, and the
-// store does not refund automatically.
+// Refunds are not automated; test and demo payments never move real money.
 const refundNote = (o) => {
   if (!o.paidAt) return "You were not charged for this order.";
   if (o.paymentProvider === "demo") return "This order was paid with a demo payment, so no real money was taken and there is nothing to refund.";
@@ -337,17 +319,13 @@ export const orderStatusEmail = (order) => {
   return { subject: copy.subject(order), html, text };
 };
 
-// ------------------------------------------------------- send-once guard
 
 const isMissingColumn = (error) => error?.code === "42703" || error?.code === "PGRST204";
 let warnedMissingColumn = false;
 
-// Records that the confirmation is being sent, but only if nobody did it
-// before (confirmation_sent_at is still empty). Returns:
-//   "claimed"    this call may send
-//   "already"    it was sent before: don't send again
-//   "unguarded"  the column is missing or the check failed: send anyway
-//                (markOrderPaid already only calls this once per order)
+// Claims the send by setting confirmation_sent_at if it is still empty.
+// Returns "claimed", "already", or "unguarded" (column missing or check failed:
+// send anyway, markOrderPaid already calls this once per order).
 const claimConfirmation = async (orderId) => {
   try {
     const { data, error } = await supabase
@@ -377,20 +355,16 @@ const claimConfirmation = async (orderId) => {
   }
 };
 
-// Clears the mark again when Brevo did not take the email, so the column only
-// ever says "sent" for emails that really went out.
+// Release the claim if Brevo rejected the email.
 const releaseConfirmation = async (orderId) => {
   try {
     await supabase.from("orders").update({ confirmation_sent_at: null }).eq("id", orderId);
   } catch {
-    // Nothing more to do: the failure is already logged.
   }
 };
 
-// ------------------------------------------------------------ public API
 
-// Sends the order confirmation once. Call it when an order has just become
-// paid. Never throws.
+// Sends the confirmation at most once. Never throws.
 export const sendOrderConfirmation = async (order) => {
   try {
     if (!order?._id || order.status !== "paid") {
@@ -402,7 +376,7 @@ export const sendOrderConfirmation = async (order) => {
     const { subject, html, text } = orderConfirmationEmail(order);
     const message = { to: recipient(order), subject, html, text, tags: ["order-confirmation"] };
 
-    // Brevo not set up: just log the skip, and leave the database alone.
+    // Email disabled: log only, leave the guard untouched.
     if (!isEmailEnabled()) return sendEmail(message);
 
     const claim = await claimConfirmation(order._id);
@@ -420,7 +394,7 @@ export const sendOrderConfirmation = async (order) => {
   }
 };
 
-// Sends "shipped" / "delivered" updates. Other statuses send nothing. Never throws.
+// Only shipped, delivered and cancelled send an email. Never throws.
 export const sendOrderStatusEmail = async (order) => {
   try {
     const email = orderStatusEmail(order);

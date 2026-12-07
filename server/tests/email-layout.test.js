@@ -1,5 +1,4 @@
-// The shared branded email layout (utils/order-emails.js) after it was opened
-// up for the account and contact emails: order emails must look the same.
+// Shared email layout: order emails must be unchanged by the shared refactor.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { orderConfirmationEmail, layout } from "../src/utils/order-emails.js";

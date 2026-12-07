@@ -8,7 +8,7 @@ import './styles/SocialTooltip.css';
 const FOOTER_ICONS = { facebook: FaFacebook, instagram: FaInstagram, youtube: FaYoutube, x: FaXTwitter };
 const FOOTER_SOCIALS = SOCIAL_LINKS.filter((social) => FOOTER_ICONS[social.id]);
 
-// No real profiles yet: the icon stays put and explains itself on hover.
+// Icons without a url render as tooltips instead of links.
 function stayOnPage(event, social) {
   if (!social.url) event.preventDefault();
 }

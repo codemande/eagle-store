@@ -1,10 +1,5 @@
--- Optional: realistic stock for the 7 original plants, so the shop shows its
--- stock labels ("Only 3 left", "Out of stock"). Run AFTER shop-features.sql.
--- SQL Editor > New query > paste > Run. It is one statement.
---
--- Only these 7 products get stock tracking switched on. Change the numbers if
--- you like, or switch tracking off per product in Admin dashboard > Products >
--- Edit > "Track stock". Running it again resets these 7 to these numbers.
+-- Optional sample stock levels for the seeded products (run after shop-features.sql).
+-- Re-running resets them to these values.
 update public.products
 set track_stock = true,
     stock = case slug

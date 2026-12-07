@@ -70,7 +70,7 @@
   color: white;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .homeDivider1-container{
     height: 350px;

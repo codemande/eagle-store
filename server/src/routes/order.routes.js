@@ -18,7 +18,7 @@ import { ORDER_STATUSES } from "../models/order.models.js";
 
 const router = Router();
 
-// Every orders route needs a logged-in user (accessToken cookie).
+// All order routes require authentication.
 router.use(verifyJWT);
 
 // Shopper
@@ -26,11 +26,10 @@ router.route("/")
   .get(getMyOrders)
   .post(orderLimiter, orderCreateValidator(), validate, createOrder);
 
-// Admin (must come before "/:id")
+// Admin (must be registered before "/:id")
 router.get("/admin/all", verifyAdmin, getAllOrders);
 router.patch("/:id/status", verifyAdmin, orderIdValidator(), orderStatusValidator(ORDER_STATUSES), validate, updateOrderStatus);
 
-// One order (the buyer's own, or any order for an admin)
 router.get("/:id", orderIdValidator(), validate, getOrder);
 router.post("/:id/pay", orderLimiter, orderIdValidator(), validate, payForOrder);
 router.post("/:id/confirm-payment", orderIdValidator(), validate, confirmPayment);

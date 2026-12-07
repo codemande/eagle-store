@@ -3,7 +3,7 @@ import { ApiError } from "../utils/api-error.js";
 import { CURRENCY, toCents, fromCents } from "../utils/payments.js";
 import { sendOrderConfirmation } from "../utils/order-emails.js";
 
-// Order statuses, in the order an order normally moves through them.
+// In lifecycle order.
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled"];
 
 const fail = (error, message = "Database error") => {
@@ -17,7 +17,7 @@ const fail = (error, message = "Database error") => {
   throw new ApiError(500, `${message}: ${error.message}`);
 };
 
-// numeric columns can come back as strings; the API always sends numbers.
+// Postgres numeric columns may arrive as strings.
 const toItem = (row) => {
   const item = fromRow(row);
   item.unitPrice = Number(item.unitPrice);
@@ -31,7 +31,6 @@ const toOrder = (row, items = []) => {
   order.subtotal = Number(order.subtotal);
   order.shippingFee = Number(order.shippingFee);
   order.total = Number(order.total);
-  // Short, friendly order number for people, e.g. "A1B2C3D4".
   order.orderNumber = String(order.id).slice(0, 8).toUpperCase();
   order.items = items.map(toItem);
   return order;
@@ -53,10 +52,8 @@ const withItems = async (rows) => {
   return rows.map((row) => toOrder(row, items.filter((i) => i.order_id === row.id)));
 };
 
-// Builds the order lines from the products table. The browser only says
-// WHICH products and HOW MANY; names and prices always come from the database.
+// Names and prices always come from the database, never the client.
 export const priceCart = async (cartItems) => {
-  // Merge duplicate lines for the same product.
   const quantities = new Map();
   for (const { productId, quantity } of cartItems) {
     quantities.set(productId, (quantities.get(productId) || 0) + quantity);
@@ -65,8 +62,7 @@ export const priceCart = async (cartItems) => {
 
   const { data: products, error } = await supabase
     .from("products")
-    // "*" rather than a column list, so checkout keeps working on databases
-    // that don't have the track_stock column yet (shop-features.sql).
+    // Select * so databases without track_stock (pre shop-features.sql) still work.
     .select("*")
     .in("id", ids);
   if (error) {
@@ -83,7 +79,6 @@ export const priceCart = async (cartItems) => {
     );
   }
 
-  // Stock is only checked for products with stock tracking switched on.
   const short = [];
   for (const id of ids) {
     const product = products.find((p) => p.id === id);
@@ -115,12 +110,11 @@ export const priceCart = async (cartItems) => {
   });
 
   const subtotalCents = lines.reduce((sum, l) => sum + l.unitCents * l.quantity, 0);
-  const shippingCents = 0; // free shipping
+  const shippingCents = 0;
   return { lines, subtotalCents, shippingCents, totalCents: subtotalCents + shippingCents };
 };
 
-// Saves a new "pending" order with its items. Supabase's JS client has no
-// transactions, so if saving the items fails the order is removed again.
+// supabase-js has no transactions: roll back the order if inserting items fails.
 export const createOrder = async ({ userId, customer, priced }) => {
   const { data: order, error } = await supabase
     .from("orders")
@@ -156,8 +150,7 @@ export const createOrder = async ({ userId, customer, priced }) => {
   return toOrder(order, items);
 };
 
-// Removes an order that never got going (e.g. the payment page could not be
-// opened). Its items go with it (on delete cascade).
+// Items are removed by ON DELETE CASCADE.
 export const deleteOrder = async (id) => {
   await supabase.from("order_items").delete().eq("order_id", id);
   const { error } = await supabase.from("orders").delete().eq("id", id);
@@ -186,7 +179,7 @@ export const listOrdersForUser = async (userId) => {
   return withItems(data);
 };
 
-// Admin list, newest first. Optional status filter. Adds the buyer's name/email.
+
 export const listAllOrders = async ({ status } = {}) => {
   let query = supabase.from("orders").select("*");
   if (status) query = query.eq("status", status);
@@ -209,8 +202,8 @@ export const listAllOrders = async ({ status } = {}) => {
   return orders;
 };
 
-// Changes the status. `onlyIfStatus` makes the change conditional, so two
-// confirmations at once (webhook + return page) can't both "win".
+// `onlyIfStatus` makes the update conditional so concurrent confirmations
+// (webhook and return page) can't both win.
 export const updateOrder = async (id, fields, { onlyIfStatus } = {}) => {
   const row = { updated_at: new Date().toISOString() };
   if (fields.status !== undefined) row.status = fields.status;
@@ -230,11 +223,8 @@ export const updateOrder = async (id, fields, { onlyIfStatus } = {}) => {
   return order;
 };
 
-// Lowers stock for the products in a paid order (tracked products only).
-// Supabase's JS client has no "stock = stock - n", so each product is read
-// and then updated only if its stock hasn't changed meanwhile (retried a few
-// times). Never below 0. A failure here is logged and never blocks payment:
-// the money has already been taken, and an admin can fix stock by hand.
+// supabase-js can't do `stock = stock - n`, so this uses optimistic updates
+// with retries. Never blocks payment: failures are logged for manual fixing.
 export const reduceStockForOrder = async (order) => {
   for (const item of order.items || []) {
     if (!item.productId) continue;
@@ -264,11 +254,8 @@ export const reduceStockForOrder = async (order) => {
   }
 };
 
-// Marks a pending order as paid. Returns the order (already paid is fine).
-// Stock goes down and the confirmation email goes out only once: when this
-// call is the one that moved it to paid (webhook and return page can race).
-// The email is sent in the background, so Brevo can never slow down or fail
-// the payment.
+// Idempotent. Stock and the confirmation email are handled only by the call
+// that actually moved the order to paid; the email is sent in the background.
 export const markOrderPaid = async (id, { provider, reference }) => {
   const updated = await updateOrder(
     id,

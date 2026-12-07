@@ -9,7 +9,6 @@ import ThemeToggle from "../theme/ThemeToggle";
 import './styles/Header.css';
 import { canViewAdmin } from "../context/roles";
 
-// One icon set (lucide) and one size everywhere in the header.
 const ICON_SIZE = 20;
 const ICON_STROKE = 1.75;
 
@@ -40,14 +39,11 @@ function Header() {
   const navigate = useNavigate();
   const accountRef = useRef(null);
 
-  // total quantity, not cart.length
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const cartLabel = `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`;
 
-  // total price
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
-  // Escape closes the cart panel.
   useEffect(() => {
     if (!cartOpen) return;
     const onKeyDown = (e) => { if (e.key === "Escape") setCartOpen(false); };
@@ -55,7 +51,6 @@ function Header() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [cartOpen]);
 
-  // Close the account menu on a click outside it or on Escape.
   useEffect(() => {
     if (!userOpen) return;
     function onPointerDown(e) {
@@ -72,9 +67,7 @@ function Header() {
     };
   }, [userOpen]);
 
-  // Go home first, then log out: logging out on a members-only page (like
-  // My Account) would otherwise bounce to /login. The "logged out" notice is
-  // shown by AuthProvider, so it survives the page change.
+  // Navigate home before logging out so members-only pages don't redirect to /login.
   async function handleLogout() {
     setUserOpen(false);
     setMenuOpen(false);

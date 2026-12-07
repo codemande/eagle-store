@@ -1,5 +1,4 @@
-// Counts work in progress (API requests, page code downloads) so the top
-// progress bar can show while anything is loading.
+// Counts in-flight requests and chunk loads for the top progress bar.
 let active = 0;
 const listeners = new Set();
 

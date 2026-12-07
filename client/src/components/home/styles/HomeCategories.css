@@ -64,7 +64,7 @@
   font-size: 24px;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .homeCategories-container{
     margin: 3.5rem auto 3rem;

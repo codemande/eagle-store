@@ -1,8 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// Pages search engines should know about. Private pages (cart, checkout,
-// account, orders, admin) are left out on purpose.
+// Public pages for the sitemap; private pages are excluded on purpose.
 const STATIC_PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/shop', priority: '0.9', changefreq: 'daily' },
@@ -10,10 +9,8 @@ const STATIC_PAGES = [
   { path: '/contact', priority: '0.5', changefreq: 'monthly' },
 ]
 
-// Writes robots.txt and sitemap.xml into the build (dist/).
-// Set VITE_SITE_URL to the live address so the links are absolute.
-// Product pages are added when the API (VITE_API_URL) answers during the
-// build; if it doesn't, the sitemap still has the main pages.
+// Emits robots.txt and sitemap.xml. Product URLs are included when
+// VITE_API_URL is reachable at build time.
 function seoFiles(env) {
   const site = (env.VITE_SITE_URL || 'https://eagle-store.vercel.app').replace(/\/+$/, '')
   const api = (env.VITE_API_URL || '').replace(/\/+$/, '')
@@ -67,7 +64,6 @@ function seoFiles(env) {
   }
 }
 
-// https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   return {

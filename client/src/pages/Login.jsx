@@ -22,12 +22,11 @@ function Login() {
   const { user, loading: authLoading, login, loginAsDemo, showNotice } = useContext(AuthContext);
   const [searchParams] = useSearchParams();
 
-  // Where to go after logging in: the page that sent the user here (e.g.
-  // checkout or My Orders), or the home page.
+  // Return to the page that redirected here, or home.
   const from = location.state?.from;
   const afterLogin = safeRedirect(from);
 
-  // Sign up and the password pages pass along the email already typed.
+  // Prefill the email passed from the other auth pages.
   const [email, setEmail] = useState(typeof location.state?.email === "string" ? location.state.email : "");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
@@ -35,7 +34,7 @@ function Login() {
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // "Try the admin demo": only shown when the server has it switched on.
+  // Demo admin button is shown only when enabled on the server.
   const [demoEnabled, setDemoEnabled] = useState(false);
   const [demoBusy, setDemoBusy] = useState(false);
   const [demoError, setDemoError] = useState("");
@@ -65,8 +64,7 @@ function Login() {
     setDemoBusy(false);
   }
 
-  // A link to /login?demo=1 (e.g. from the README) starts the demo straight
-  // away, unless someone is already logged in on this browser.
+  // /login?demo=1 starts the demo immediately unless already logged in.
   useEffect(() => {
     if (autoDemoTried.current || authLoading || !demoEnabled) return;
     if (searchParams.get("demo") !== "1" || user) return;
@@ -101,7 +99,6 @@ function Login() {
       navigate(afterLogin, { replace: true });
       return;
     }
-    // Wrong details, too many attempts, or the store can't be reached.
     setFormError(message || "We couldn't log you in. Please try again.");
     setBusy(false);
   }

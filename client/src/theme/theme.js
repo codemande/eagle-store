@@ -1,8 +1,6 @@
-// Light / dark theme. The first choice is made by a tiny script in
-// index.html before the page draws (so there is no flash); this file keeps
-// it in sync afterwards.
-// Saved choice: localStorage "theme" = "light" | "dark". No saved choice =
-// follow the device setting, and keep following it if it changes.
+// The initial theme is applied by an inline script in index.html to avoid a
+// flash. localStorage "theme" holds "light" | "dark"; otherwise the system
+// preference is followed.
 
 const KEY = "theme";
 const listeners = new Set();
@@ -42,7 +40,7 @@ export function setTheme(theme) {
   try {
     localStorage.setItem(KEY, theme);
   } catch {
-    /* private mode: still switch for this visit */
+    /* storage blocked (private mode) */
   }
   apply(theme, true);
 }
@@ -56,12 +54,12 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
-// Follow the device setting while the shopper hasn't picked one.
+// Follow system changes until the user picks a theme.
 media?.addEventListener?.("change", (e) => {
   if (!saved()) apply(e.matches ? "dark" : "light", true);
 });
 
-// Keep several open tabs in step.
+// Sync across tabs.
 window.addEventListener("storage", (e) => {
   if (e.key === KEY && (e.newValue === "light" || e.newValue === "dark")) apply(e.newValue, false);
 });

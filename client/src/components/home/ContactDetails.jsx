@@ -11,8 +11,7 @@ const EMPTY = { name: "", email: "", phone: "", message: "", website: "" };
 const FIELD_ORDER = ["name", "email", "phone", "message"];
 const MESSAGE_MAX = 2000;
 
-// Same rules as the server (server/src/validators/index.js), so most mistakes
-// are caught before anything is sent.
+// Mirrors server/src/validators/index.js.
 function validateField(name, value) {
   const v = String(value ?? "").trim();
   switch (name) {
@@ -25,7 +24,7 @@ function validateField(name, value) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "Please enter a valid email address";
       return "";
     case "phone": {
-      if (!v) return ""; // optional
+      if (!v) return "";
       if (!/^\+?[\d\s()-]+$/.test(v)) return "Phone number can only contain digits, spaces, +, - and brackets";
       const digits = v.replace(/\D/g, "").length;
       if (digits < 7 || digits > 15) return "Phone number must have between 7 and 15 digits";
@@ -60,7 +59,7 @@ function ContactDetails(){
   const statusRef = useRef(null);
   const fieldRefs = useRef({});
 
-  // Logged-in shoppers don't have to type their details again.
+  // Prefill from the logged-in account.
   useEffect(() => {
     if (!user) return;
     setForm((prev) => ({
@@ -71,7 +70,7 @@ function ContactDetails(){
     }));
   }, [user]);
 
-  // Move focus to the result so screen readers announce it.
+  // Focus the result so screen readers announce it.
   useEffect(() => {
     if (status) statusRef.current?.focus();
   }, [status]);
@@ -119,7 +118,7 @@ function ContactDetails(){
       setTouched({});
       setErrors({});
     } catch (err) {
-      // Field problems found by the server go next to their fields.
+      // Show server-side field errors inline.
       if (err.fields && Object.keys(err.fields).length) {
         setErrors((prev) => ({ ...prev, ...err.fields }));
       }
@@ -129,7 +128,6 @@ function ContactDetails(){
     }
   }
 
-  // Same wiring for every field: id, label link, error text, aria.
   function fieldProps(name) {
     const showError = touched[name] && errors[name];
     return {
@@ -254,7 +252,7 @@ function ContactDetails(){
             </span>
           </div>
 
-          {/* Spam trap: hidden from people, but bots fill it in. */}
+          {/* Honeypot field */}
           <div className="contactDetails-trap" aria-hidden="true">
             <label htmlFor="contact-website">Website</label>
             <input type="text" id="contact-website" name="website" tabIndex={-1}

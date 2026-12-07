@@ -1,81 +1,97 @@
 # Eagle Store
 
-A full-stack plant shop: browse and filter plants, read reviews, save a wishlist, check out with Stripe (test mode), track orders, and manage the whole catalogue from an admin dashboard.
+A full-stack plant e-commerce app built with React, Express and Supabase. Shoppers can browse and filter the catalogue, leave reviews, keep a wishlist, pay with Stripe (test mode) and track their orders. Admins manage products and orders from a dedicated dashboard.
 
-**Live demo:** _coming soon_ <!-- replace with the Vercel URL -->
+- **Live demo:** _coming soon_ <!-- TODO after deploy: replace with the Vercel URL -->
+- **Admin demo:** _coming soon_ <!-- TODO after deploy: replace with https://<your-site>/login?demo=1 -->
 
-**Try the admin dashboard:** _coming soon_ <!-- replace with https://<your-site>/login?demo=1 --> (opens a read-only demo admin, no sign-up needed)
+The admin demo signs you in to a shared, read-only admin account. No sign-up is needed.
 
-<!--
-Screenshots: add images to docs/screenshots/ and uncomment.
-![Shop](docs/screenshots/shop.png)
-![Admin dashboard](docs/screenshots/admin.png)
--->
+## Screenshots
+
+| Home | Shop |
+| --- | --- |
+| ![Home page](docs/screenshots/home.png) | ![Shop with filters](docs/screenshots/shop.png) |
+| **Product page** | **Dark mode** |
+| ![Product page with reviews](docs/screenshots/product.png) | ![Shop in dark mode](docs/screenshots/shop-dark.png) |
+
+![Admin dashboard overview](docs/screenshots/admin-overview.png)
 
 ## Features
 
-**Shopping**
-- Shop page with search, category and price filters, and sorting (newest, price, name, top rated). Filters live in the URL, so any view can be bookmarked or shared.
-- Product pages with photo, stock label, quantity picker and a ratings summary.
-- Reviews: 1 to 5 stars, one per shopper per plant, editable, with a "Verified buyer" badge for people who bought it.
-- Wishlist that works logged out and moves to the account after login.
-- Cart and checkout with form validation. Prices are always worked out on the server.
+### Shopping
+- Search, category and price filters, and sorting by newest, price, name or rating. Filters are stored in the URL, so every view can be bookmarked or shared.
+- Product pages with stock status, quantity picker and a ratings summary.
+- Reviews (1 to 5 stars, one per customer per product) with a verified-buyer badge.
+- Wishlist for guests and members. A guest wishlist is merged into the account on login.
+- Cart and validated checkout. Prices are always calculated on the server.
 
-**Orders and payments**
-- Stripe Checkout in test mode, confirmed by webhook. Without Stripe keys, a clearly labelled demo payment step keeps the site working.
-- My Orders and order detail pages with live status (pending, paid, shipped, delivered, cancelled).
-- Order confirmation emails (receipt with items, total, address and a link to the order) sent once per paid order through Brevo, plus "shipped", "delivered" and "cancelled" updates.
+### Orders and payments
+- Stripe Checkout in test mode, confirmed by webhook and on return. Without Stripe keys, a built-in demo payment step keeps checkout working.
+- Order history and order detail pages with status tracking (pending, paid, shipped, delivered, cancelled).
+- Transactional emails through Brevo: order confirmation (sent once per order) and shipped, delivered and cancelled updates.
 
-**Accounts and contact**
-- Forgot password: a branded reset email with a single-use link that expires in 20 minutes (only a hash of the token is stored), plus a "your password was changed" notice.
-- Working contact form: validated, saved to the database, emailed to the store owner (Reply goes straight to the shopper) with a short auto-reply, rate-limited and with a hidden spam trap.
+### Accounts and contact
+- Cookie-based authentication with access and refresh tokens.
+- Password reset with single-use links that expire after 20 minutes. Only a hash of each token is stored.
+- Contact form that saves each message, emails the store owner and sends the customer an auto-reply. It is rate limited and has a honeypot field.
 
-**Admin dashboard** (`/admin`, admins only)
-- "Try the admin demo" on the login page opens the dashboard as a shared read-only demo admin: every page works, but the server refuses every change, masks customer details and sends no emails.
-- Overview of revenue, orders and products.
-- Add, edit and delete products, with drag-and-drop photo upload to Supabase Storage.
-- Order list with status tabs, search and status updates.
+### Admin dashboard
+- Revenue, order and product overview.
+- Create, edit and delete products, with drag-and-drop image upload to Supabase Storage.
+- Order management with status filters, search and status updates.
+- A read-only demo admin: every page works, but writes are rejected, customer details are masked and no emails are sent.
 
-**Quality**
-- Light and dark mode that follows the device setting.
-- SEO: per-page titles and meta tags, plus `sitemap.xml` and `robots.txt` generated at build time.
-- Security: login in httpOnly cookies only, admin checks on the server, Helmet headers, rate limits and server-side input validation.
-- API tests for the contact form, password reset, the read-only demo admin and the health check (`npm test` in `server/`, no database or email account needed).
+### Quality
+- Light and dark themes that follow the system setting.
+- SEO: per-page meta tags, Open Graph, JSON-LD, and `sitemap.xml` and `robots.txt` generated at build time.
+- Security: httpOnly cookies, server-side role checks, Helmet, rate limiting and server-side validation.
+- API test suite that runs without a database or email account.
 
 ## Tech stack
 
-| Part | Tools |
+| Layer | Technologies |
 | --- | --- |
-| Client | React 19, Vite 7, React Router 7, Axios, lucide-react and react-icons |
-| Server | Node.js, Express 5, JWT, express-validator, Helmet, express-rate-limit, Multer |
-| Database and storage | Supabase (Postgres and Storage), free plan |
+| Client | React 19, Vite 7, React Router 7, Axios, lucide-react, react-icons |
+| Server | Node.js, Express 5, JSON Web Tokens, express-validator, Helmet, express-rate-limit, Multer |
+| Database and storage | Supabase (PostgreSQL, Storage) |
 | Payments | Stripe Checkout (test mode) |
-| Email | Brevo transactional API (order, password reset and contact emails), Nodemailer with a Mailtrap sandbox (sign-up verification) |
+| Email | Brevo transactional API, plus Nodemailer with Mailtrap for sign-up verification |
+| Hosting | Vercel (client), Render (API), Supabase, all on free plans |
 
 ## Project structure
 
 ```
 Eagle-Store/
-├── client/      React app (pages, components, admin dashboard)
-├── server/      Express API at /api/v1
-│   ├── src/     routes, controllers, models, middlewares
-│   └── scripts/ db:setup and seed scripts
-└── supabase/    SQL files (schema.sql creates everything)
+├── client/              React app
+│   ├── src/admin/       Admin dashboard
+│   ├── src/components/  Shared UI components
+│   ├── src/pages/       Route pages
+│   ├── src/services/    API client and service modules
+│   └── vercel.json      SPA rewrites and the /api proxy
+├── server/              Express API (/api/v1)
+│   ├── src/             Routes, controllers, models, middlewares, utils
+│   ├── scripts/         Database setup, seeding and email test scripts
+│   └── tests/           API tests (node:test)
+├── supabase/            Schema, migrations and optional demo data
+├── docs/screenshots/    README images
+├── render.yaml          Render Blueprint for the API
+└── DEPLOY.md            Deployment guide
 ```
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 20 or newer
+- Node.js 20.19 or newer
 - A free [Supabase](https://supabase.com) project
-- Optional: a free [Stripe](https://dashboard.stripe.com/register) account (test mode), a free [Brevo](https://www.brevo.com) account for emails and a [Mailtrap](https://mailtrap.io) sandbox for the sign-up verification email
+- Optional: [Stripe](https://dashboard.stripe.com/register) (test mode), [Brevo](https://www.brevo.com) for email, and a [Mailtrap](https://mailtrap.io) sandbox for the verification email
 
-### 1. Set up the database
+### 1. Create the database
 
-In the Supabase dashboard open **SQL Editor > New query**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It creates every table and is safe to run again.
+In Supabase, open **SQL Editor > New query**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. The script is idempotent.
 
-Alternatively, put the **Session pooler** connection string in `server/.env` as `DATABASE_URL` and run `npm run db:setup` from `server/`.
+Alternatively, set `DATABASE_URL` in `server/.env` to the Session pooler connection string and run `npm run db:setup` from `server/`.
 
 ### 2. Configure environment variables
 
@@ -84,81 +100,120 @@ cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-| Variable (`server/.env`) | Where to get it |
-| --- | --- |
-| `SUPABASE_URL` | Project Settings > Data API > Project URL |
-| `SUPABASE_SECRET_KEY` | Project Settings > API Keys > Secret key (`sb_secret_...`) |
-| `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` | Run `openssl rand -hex 32` once for each |
-| `MAILTRAP_SMTP_*` | Optional. Mailtrap > Email Testing > SMTP settings (sign-up verification email only) |
-| `STRIPE_SECRET_KEY` | Optional. Stripe > Developers > API keys (`sk_test_...` only) |
-| `STRIPE_WEBHOOK_SECRET` | Optional. From `stripe listen` or your webhook endpoint (`whsec_...`) |
-| `BREVO_API_KEY` | Optional. Brevo > SMTP & API > **API Keys** tab (`xkeysib-...`, not the SMTP key). Turns on order emails |
-| `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | A sender verified in Brevo > Senders, and the name shoppers see |
-| `CONTACT_TO_EMAIL` | Optional. Where contact form messages go (defaults to `MAIL_FROM_EMAIL`) |
+**Server (`server/.env`)**
 
-The defaults in `client/.env` already point at the local API. Keep the secret keys in `server/.env` only, never in `client/` or git.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PORT` | No | API port (default `4100`) |
+| `NODE_ENV` | No | `development` or `production` |
+| `CLIENT_URL` | Yes | Comma-separated origins allowed to call the API |
+| `SUPABASE_URL` | Yes | Supabase Project URL (not the Postgres connection string) |
+| `SUPABASE_SECRET_KEY` | Yes | Supabase secret key (`sb_secret_...`) |
+| `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` | Yes | Random secrets, e.g. from `openssl rand -hex 32` |
+| `ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_EXPIRY` | Yes | Token lifetimes (default `1d` and `10d`) |
+| `DATABASE_URL` | No | Session pooler connection string, used only by `npm run db:setup` |
+| `STRIPE_SECRET_KEY` | No | Stripe test key (`sk_test_...`). Without it, the demo payment step is used |
+| `STRIPE_WEBHOOK_SECRET` | No | Stripe webhook signing secret (`whsec_...`) |
+| `BREVO_API_KEY` | No | Brevo API key (`xkeysib-...`). Without it, emails are skipped and logged |
+| `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | With Brevo | Verified Brevo sender and display name |
+| `SITE_URL` | No | Public site URL for links in emails (defaults to the first `CLIENT_URL`) |
+| `EMAIL_LOGO_URL` | No | Public https URL of the logo shown in emails |
+| `CONTACT_TO_EMAIL` | No | Contact form recipient (defaults to `MAIL_FROM_EMAIL`) |
+| `FORGOT_PASSWORD_REDIRECT_URL` | No | Password reset page URL (defaults to `SITE_URL` + `/reset-password`) |
+| `MAILTRAP_SMTP_HOST`, `_PORT`, `_USER`, `_PASS` | No | Mailtrap sandbox for the sign-up verification email |
+| `ENABLE_DEMO_ADMIN` | No | `true` enables the read-only admin demo (run `supabase/demo-admin.sql` first) |
+| `DEMO_ADMIN_EMAIL`, `DEMO_SESSION_HOURS` | No | Demo account email and session length (default 2 hours) |
+| `SUPABASE_PRODUCT_BUCKET` | No | Storage bucket for product images (default `product-images`) |
+| `TRUST_PROXY` | No | Proxy hops in front of the API (use `2` on Render behind Vercel) |
 
-### 3. Run it
+**Client (`client/.env`)**
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | Yes | API base URL (default `http://localhost:4100`) |
+| `VITE_SITE_URL` | Yes | Public site URL used for canonical links and the sitemap |
+| `VITE_USE_API_PROXY` | Production | `true` routes API calls through the Vercel `/api` proxy |
+
+Secrets belong in `server/.env` only. Never put them in `client/` or commit them.
+
+### 3. Run locally
 
 ```bash
 # Terminal 1: API on http://localhost:4100
 cd server
 npm install
-npm run seed   # adds the sample plants
+npm run seed
 npm run dev
 
-# Terminal 2: site on http://localhost:5173
+# Terminal 2: client on http://localhost:5173
 cd client
 npm install
 npm run dev
 ```
 
-### 4. Make yourself an admin
+### 4. Create an admin
 
-Sign up on the site, then run the line in [`supabase/make-admin.sql`](supabase/make-admin.sql) in the SQL Editor with your email. The **Admin dashboard** link then appears in the account menu.
+Sign up on the site, then run [`supabase/make-admin.sql`](supabase/make-admin.sql) with your email. The **Admin dashboard** link then appears in the account menu.
 
-## Testing payments
+### Optional SQL scripts
 
-Use Stripe's test card **4242 4242 4242 4242** with any future date, any CVC and any postcode. No real money is charged. Prices are in US dollars and shipping is free.
+| Script | Purpose |
+| --- | --- |
+| `supabase/demo-admin.sql` | Creates the read-only demo admin account |
+| `supabase/demo-reviews.sql` | Adds sample reviews |
+| `supabase/demo-stock.sql` | Adds sample stock levels |
+| `supabase/storage-bucket.sql` | Creates the image bucket manually (the server normally creates it) |
+| `supabase/add-*.sql`, `shop-features.sql`, `contact-messages.sql` | Migrations for databases created before these features existed |
 
-To confirm payments by webhook on your computer, run this alongside the server:
+## Scripts
+
+| Location | Command | Description |
+| --- | --- | --- |
+| `client/` | `npm run dev` | Start the Vite dev server |
+| `client/` | `npm run build` | Production build, including `sitemap.xml` and `robots.txt` |
+| `client/` | `npm run lint` | Run ESLint |
+| `client/` | `npm run preview` | Preview the production build |
+| `server/` | `npm run dev` | Start the API with file watching |
+| `server/` | `npm start` | Start the API |
+| `server/` | `npm run seed` | Seed the product catalogue (idempotent) |
+| `server/` | `npm run db:setup` | Apply `supabase/schema.sql` via `DATABASE_URL` (add `-- --check` to only report) |
+| `server/` | `npm run email:test -- you@example.com` | Send a test email through Brevo |
+| `server/` | `npm test` | Run the API tests |
+
+## Payments
+
+Use the Stripe test card `4242 4242 4242 4242` with any future expiry date and any CVC. No real money is charged. Prices are in USD and shipping is free.
+
+To receive webhooks locally:
 
 ```bash
 stripe listen --forward-to localhost:4100/api/v1/payments/webhook
 ```
 
-## Order emails
+Without `STRIPE_SECRET_KEY`, checkout uses a clearly labelled demo payment page instead.
 
-When an order is paid, the buyer gets a confirmation email with the items, total, shipping address and a link to the order. Admins marking an order shipped, delivered or cancelled sends a short update too (once per change; saving the same status again sends nothing). The cancelled email says plainly whether any money was taken: demo and Stripe test payments never charge real money. Emails go through [Brevo](https://www.brevo.com)'s free plan (about 300 emails a day).
+## Emails
 
-1. Create a free Brevo account and add a sender under **Senders, Domains & Dedicated IPs > Senders** (Brevo emails you a code to verify it).
-2. Create an API key under **SMTP & API**, on the **API Keys** tab. It starts with `xkeysib-`. (A key from the **SMTP** tab starts with `xsmtpsib-` and will not work.)
-3. Put `BREVO_API_KEY`, `MAIL_FROM_EMAIL` and `MAIL_FROM_NAME` in `server/.env` and restart the server (`npm run dev` does not reload `.env` changes by itself). The server log says `Emails: Brevo, sending as ...`.
-   Check the setup without placing an order: `npm run email:test -- you@example.com` (from `server/`) prints exactly what Brevo answered.
-4. For existing databases, run [`supabase/add-order-email-column.sql`](supabase/add-order-email-column.sql) once. It adds `orders.confirmation_sent_at`, which makes sure each confirmation is sent once even when the Stripe webhook and the return page confirm the payment at the same time.
+Order, password reset and contact emails are sent through Brevo's free plan (about 300 emails a day).
 
-The emails use the store's own look: the plant logo, the green brand colours and the "EAGLE STORE" wordmark, with links back to the shop. Mail apps load the logo from the internet, so set `SITE_URL` to your live site (or `EMAIL_LOGO_URL` to any public https copy of the logo). On localhost the logo is left out and the wordmark shows on its own.
+1. Verify a sender in Brevo under **Senders, Domains & Dedicated IPs**.
+2. Create an API key under **SMTP & API > API Keys**. It starts with `xkeysib-`; SMTP keys (`xsmtpsib-`) do not work.
+3. Set `BREVO_API_KEY`, `MAIL_FROM_EMAIL` and `MAIL_FROM_NAME`, then restart the server.
+4. Run `npm run email:test -- you@example.com` from `server/` to check the setup.
 
-Without a Brevo key the store works as before and logs `Email NOT sent` with the reason instead. An email failure never blocks a payment or a status change; it is only logged. Senders on free addresses like Gmail may land in spam: verifying your own domain in Brevo fixes that. If the log says Brevo blocked an IP address (common on Render, whose IPs change), allow it or turn IP blocking off under **Security > Authorised IPs** in Brevo.
+Email failures are logged and never block a payment or a status change. In development without Brevo, password reset links are printed to the server log.
 
-## Password reset and contact form
-
-Both use the same Brevo setup as the order emails.
-
-- **Forgot password:** "Forgot password?" on the login page opens `/forgot-password`. The email links to `/reset-password/<token>` on `SITE_URL` (or the first `CLIENT_URL`). The link works once, expires in 20 minutes, and a newer request replaces it. Resetting logs the account out everywhere and sends a "password changed" notice. The page always answers the same way, so it never reveals which emails have accounts. Without Brevo, the reset link is printed in the server log (development only) so you can still test it.
-- **Contact form:** run [`supabase/contact-messages.sql`](supabase/contact-messages.sql) once (it is also in `schema.sql`). Messages are saved to the `contact_messages` table (Supabase **Table Editor**), emailed to `CONTACT_TO_EMAIL` (or `MAIL_FROM_EMAIL`) with Reply set to the shopper, and the shopper gets a short confirmation. Limited to 5 messages an hour per visitor.
-
-## Running the tests
+## Testing
 
 ```bash
 cd server
 npm test
 ```
 
-The tests start the real API with an in-memory stand-in for Supabase and a fake Brevo, so they need no database, keys or internet.
+The tests start the real Express app against an in-memory Supabase mock and a fake Brevo API, so no database, keys or network access are needed. They cover the contact form, password reset, the read-only demo admin and the health check.
 
 ## Deployment
 
-Free hosting: the site on Vercel, the API on Render (`render.yaml`), the database on Supabase. [DEPLOY.md](DEPLOY.md) has the step-by-step guide with every environment variable, the Stripe webhook, keeping the free server awake and a test checklist.
+The app runs on free plans: the client on Vercel, the API on Render (`render.yaml`) and the database on Supabase. See [DEPLOY.md](DEPLOY.md) for the step-by-step guide.
 
-Free Supabase projects pause after about a week without activity. Restore it from the dashboard if the API stops connecting.
+Free Render services sleep after 15 idle minutes, and free Supabase projects pause after about a week of inactivity. DEPLOY.md explains how to keep both awake.

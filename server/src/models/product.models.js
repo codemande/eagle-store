@@ -3,7 +3,7 @@ import { ApiError } from "../utils/api-error.js";
 
 const TABLE = "products";
 
-// camelCase API fields -> table columns. Anything else in a request body is ignored.
+// camelCase API fields -> columns. Unlisted fields are ignored.
 const COLUMN_MAP = {
   name: "name",
   slug: "slug",
@@ -16,7 +16,6 @@ const COLUMN_MAP = {
   trackStock: "track_stock",
 };
 
-// "Monstera Deliciosa (Large)!" -> "monstera-deliciosa-large"
 export const slugify = (name) =>
   String(name)
     .normalize("NFKD")
@@ -36,9 +35,7 @@ const toColumns = (fields) => {
   return row;
 };
 
-// numeric columns come back as strings or numbers depending on size; keep numbers.
-// Databases set up before the shop features have no track_stock column yet:
-// those products count as "stock not tracked".
+// Without the track_stock column (pre shop-features.sql), stock is untracked.
 const toProduct = (row) => {
   const product = fromRow(row);
   if (product) {
@@ -49,9 +46,7 @@ const toProduct = (row) => {
   return product;
 };
 
-// Turns Supabase/Postgres errors into clear API errors. Client errors get a
-// plain message; database internals (constraint and table names) only go into
-// 500 errors, which errorHandler logs and hides in production.
+// Database internals only appear in 500s, which are hidden in production.
 const handle = (error) => {
   if (error.code === "23505") throw new ApiError(409, "A product with this name (or web address) already exists. Please choose a different name.");
   if (error.code === "23514") {
@@ -70,8 +65,7 @@ const handle = (error) => {
   throw new ApiError(500, `Database error: ${error.message}`);
 };
 
-// Cleans a search term so it is safe inside a PostgREST "or" filter:
-// keeps letters, numbers, spaces, hyphens and apostrophes, and caps the length.
+// Makes a search term safe inside a PostgREST "or" filter.
 export const cleanSearchTerm = (raw) =>
   String(raw ?? "")
     .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
@@ -79,23 +73,20 @@ export const cleanSearchTerm = (raw) =>
     .trim()
     .slice(0, 100);
 
-// Shop filters and sorting. Anything not in these lists is ignored, so a
-// hand-edited address can never reach the database as-is.
+// Allow-lists: anything else is ignored.
 export const PRODUCT_CATEGORIES = ["indoor", "outdoor"];
 export const PRODUCT_SORTS = ["featured", "newest", "price-asc", "price-desc", "name", "rating"];
 
 const SORT_ORDER = {
-  // "featured" is the original order (oldest first). The home page relies on
-  // it: the first 3 products are "Popular", the last 3 "Trending".
+  // "featured" = oldest first; the home page relies on this order.
   featured: ["created_at", { ascending: true }],
   newest: ["created_at", { ascending: false }],
   "price-asc": ["price", { ascending: true }],
   "price-desc": ["price", { ascending: false }],
   name: ["name", { ascending: true }],
-  rating: ["created_at", { ascending: true }], // re-sorted by rating below
+  rating: ["created_at", { ascending: true }],
 };
 
-// Turns raw query-string values into safe filter options.
 export const parseProductQuery = (query = {}) => {
   const first = (v) => (Array.isArray(v) ? v[0] : v);
   const num = (v) => {
@@ -115,11 +106,10 @@ export const parseProductQuery = (query = {}) => {
   };
 };
 
-// Missing table (shop-features.sql not run yet): reviews are just "none yet".
+// Reviews table missing (shop-features.sql not run): treat as no reviews.
 const isMissingTable = (error) => error?.code === "PGRST205" || error?.code === "42P01";
 
-// Average rating and review count for each product id:
-// Map(productId -> { average, count, breakdown: {1..5: n} }).
+// -> Map(productId -> { average, count, breakdown })
 export const loadRatings = async (productIds) => {
   const ratings = new Map();
   if (productIds.length === 0) return ratings;
@@ -156,18 +146,13 @@ const withRatings = async (products) => {
   return products;
 };
 
-// Lists products. Options (all optional):
-//   search    name, description or category contains it (case-insensitive)
-//   category  "indoor" or "outdoor"
-//   minPrice / maxPrice  inclusive price range
-//   sort      one of PRODUCT_SORTS (default "featured")
-// Every product comes with rating: { average, count }.
+// Options: search, category, minPrice, maxPrice, sort (default "featured").
 export const listProducts = async ({ search, category, minPrice, maxPrice, sort = "featured" } = {}) => {
   let query = supabase.from(TABLE).select("*");
 
   const term = cleanSearchTerm(search);
   if (term) {
-    // Quoted so spaces in the term are kept exactly.
+    // Quoted to preserve spaces.
     const pattern = `"%${term}%"`;
     query = query.or(
       `name.ilike.${pattern},description.ilike.${pattern},category.ilike.${pattern}`
@@ -179,7 +164,7 @@ export const listProducts = async ({ search, category, minPrice, maxPrice, sort 
 
   const [column, options] = SORT_ORDER[sort] || SORT_ORDER.featured;
   query = query.order(column, options);
-  // Stable order for equal prices or names.
+  // Tie-breaker for a stable order.
   if (column !== "created_at") query = query.order("created_at", { ascending: true });
 
   const { data, error } = await query;
@@ -187,7 +172,7 @@ export const listProducts = async ({ search, category, minPrice, maxPrice, sort 
   const products = await withRatings(data.map(toProduct));
 
   if (sort === "rating") {
-    // Best average first; more reviews wins a tie; unrated plants last.
+    // Highest average, then most reviews; unrated last.
     products.sort((a, b) =>
       b.rating.average - a.rating.average || b.rating.count - a.rating.count
     );

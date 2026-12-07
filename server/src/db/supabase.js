@@ -1,15 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Server-only client. It uses the secret (service_role) key, which bypasses
-// Row Level Security, so this file must never be imported by the client app.
+// Server-only: the secret key bypasses Row Level Security.
 
 const HELP =
   "Set SUPABASE_URL in server/.env to the Project URL, which looks like " +
   "https://<project-ref>.supabase.co (Supabase dashboard > Project Settings > Data API). " +
   "See server/.env.example.";
 
-// Turns what people commonly paste into the Project URL. Never logs the raw
-// value, because a database connection string contains the DB password.
+// Normalises common SUPABASE_URL mistakes. Never logs the raw value: a
+// connection string contains the database password.
 export const resolveSupabaseUrl = (raw) => {
   const value = String(raw ?? "").trim().replace(/^["']|["']$/g, "").trim();
 
@@ -31,7 +30,7 @@ export const resolveSupabaseUrl = (raw) => {
         parsed.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/i)?.[1] ||
         decodeURIComponent(parsed.username).match(/^postgres\.([a-z0-9]+)$/i)?.[1];
     } catch {
-      // fall through to the error below
+
     }
     if (!ref) {
       throw new Error(
@@ -96,8 +95,7 @@ export const supabase = createClient(url, secretKey, {
   },
 });
 
-// Turns snake_case row keys into the camelCase shape the API has always
-// returned, and adds `_id` (the client and JWT payloads use it).
+// snake_case row -> camelCase API shape, plus `_id` used by the client and JWTs.
 const toCamel = (key) => key.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 export const fromRow = (row) => {

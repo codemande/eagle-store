@@ -1,4 +1,4 @@
-/* Product page (/product/:slug). Prefix: pdp- */
+/* Product page. Prefix: pdp- */
 
 .pdp-page{
   width: min(1200px, 88vw);
@@ -234,7 +234,7 @@
   margin: 24px 0;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 860px){
   .pdp-page{
     width: 92vw;

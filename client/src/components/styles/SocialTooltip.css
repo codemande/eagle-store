@@ -1,5 +1,4 @@
-/* Small tooltip for the social icons (footer and contact page).
-   Shows on mouse hover and on keyboard focus. */
+/* Social icon tooltip (hover and keyboard focus) */
 .es-social-tip{
   position: relative;
   display: inline-flex;
@@ -69,7 +68,7 @@
   .es-social-tip::before{ transition: none; }
 }
 
-/* Variant that opens below the icon (used where a heading sits above). */
+/* Opens below the icon */
 .es-social-tip--below::after{
   bottom: auto;
   top: calc(100% + 10px);

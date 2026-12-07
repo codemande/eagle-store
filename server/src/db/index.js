@@ -1,7 +1,6 @@
 import { supabase } from "./supabase.js";
 
-// Checks that Supabase is reachable, the schema exists and the server's key
-// can read it. Each failure gets a message that says what to fix.
+// Startup check: Supabase reachable, schema present, key has access.
 const connectDB = async () => {
   const { error, status } = await supabase.from("products").select("id").limit(1);
 

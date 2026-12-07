@@ -1,8 +1,8 @@
 :root{
-  /* IMAGES */
+  /* Images */
   --home-background-image: url(/images/home/home-page-hero.jpg);
 
-  /* COLORS */
+  /* Colors */
   --home-overlay-background-color: rgba(0, 0, 0, 0.7);
 }
 
@@ -31,7 +31,7 @@
   margin: 30px auto;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .hero-home-page-container{
    height: 60vh;

@@ -1,12 +1,6 @@
-// Creates the tables from supabase/schema.sql by connecting to the database
-// directly, so you don't need the Supabase SQL Editor.
-//
-//   npm run db:setup            create or update the schema (safe to re-run)
-//   npm run db:setup -- --check only report what exists, change nothing
-//
-// Needs DATABASE_URL in server/.env: the Session pooler connection string from
-// the Supabase dashboard's Connect dialog. Only this script uses it; the API
-// server never does. It contains your database password, so keep it out of git.
+// Applies supabase/schema.sql using DATABASE_URL (Session pooler string).
+//   npm run db:setup              apply (idempotent)
+//   npm run db:setup -- --check   report only
 import dotenv from "dotenv";
 import fs from "fs";
 import path from "path";
@@ -37,8 +31,8 @@ if (!raw) {
   );
 }
 
-// pg treats sslmode in the URL as "verify the certificate", which fails with
-// Supabase's certificate chain. Drop it and ask for TLS explicitly instead.
+// pg treats sslmode as full certificate verification, which fails with
+// Supabase's chain, so request TLS explicitly instead.
 const url = new URL(raw.trim().replace(/^["']|["']$/g, ""));
 url.searchParams.delete("sslmode");
 const host = url.hostname;
@@ -97,7 +91,7 @@ try {
 try {
   if (!checkOnly) {
     const sql = fs.readFileSync(schemaPath, "utf8");
-    await client.query(sql); // the file is many statements; pg runs them in order
+    await client.query(sql);
     console.log("✅ Ran supabase/schema.sql");
   }
   console.log(checkOnly ? "Tables (check only, nothing changed):" : "Tables now:");

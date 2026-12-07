@@ -16,7 +16,6 @@ import { cookieOptions, loginCookieOptions } from "../utils/cookie-options.js";
 import jwt from "jsonwebtoken";
 
 
-// Register User
 const registerUser = asyncHandler(async(req, res) => {
   const { email, fullname, phone, password } = req.body;
 
@@ -28,7 +27,7 @@ const registerUser = asyncHandler(async(req, res) => {
 
   const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
 
-  // A duplicate phone number also comes back as 409 from createUser.
+  // createUser also returns 409 for a duplicate phone number.
   const user = await createUser({
     email,
     fullname,
@@ -61,7 +60,6 @@ const registerUser = asyncHandler(async(req, res) => {
     )
 });
 
-// Login User
 const login = asyncHandler(async(req, res) => {
   const { email, password } = req.body;
 
@@ -71,9 +69,8 @@ const login = asyncHandler(async(req, res) => {
 
   const user = await findUserByEmail(email);
 
-  // Same answer for "no such email" and "wrong password", so the login form
-  // can't be used to find out which emails have accounts.
-  // The shared demo admin only signs in through /auth/demo-login.
+  // Identical response for unknown email and wrong password (no enumeration).
+  // The demo admin can only sign in through /auth/demo-login.
   const isPasswordValid = user && user.role !== "demo_admin"
     ? await isPasswordCorrect(user, password)
     : false;
@@ -84,8 +81,7 @@ const login = asyncHandler(async(req, res) => {
 
   const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user.id);
 
-  // The tokens travel only in httpOnly cookies, which page scripts cannot
-  // read. They are deliberately left out of the JSON body.
+  // Tokens are sent only as httpOnly cookies, never in the body.
   return res
     .status(200)
     .cookie("accessToken", accessToken, loginCookieOptions)
@@ -99,10 +95,8 @@ const login = asyncHandler(async(req, res) => {
     )
 });
 
-// Logout User
-// Needs no valid access token: it always clears the cookies, and if the
-// refresh token is genuine it is also wiped from the database so it can never
-// be used again.
+// Works without a valid access token: always clears cookies and revokes the
+// refresh token when it is valid.
 const logoutUser = asyncHandler(async (req, res) => {
   const refreshToken = req.cookies?.refreshToken;
   if (refreshToken) {
@@ -113,7 +107,7 @@ const logoutUser = asyncHandler(async (req, res) => {
         await updateUser(user.id, { refreshToken: null });
       }
     } catch {
-      // Expired or fake token: nothing stored to wipe. Still clear cookies.
+      // Invalid or expired token: just clear cookies.
     }
   }
 
@@ -130,7 +124,6 @@ const logoutUser = asyncHandler(async (req, res) => {
     );
 });
 
-// Current User
 const getCurrentUser = asyncHandler(async (req, res) => {
   return res
     .status(200)

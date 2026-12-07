@@ -11,7 +11,6 @@ const NAV = [
   { to: "/admin/orders", label: "Orders", icon: ReceiptText },
 ];
 
-// The dashboard frame: sidebar on desktop, top bar with tabs on phones.
 function AdminLayout() {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();

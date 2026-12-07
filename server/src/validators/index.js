@@ -69,8 +69,7 @@ const userForgotPasswordValidator = () => {
   ]
 };
 
-// The token is the 40-character code from the reset link. The new password
-// must be 8 to 72 characters (bcrypt only uses the first 72 bytes).
+// bcrypt only uses the first 72 bytes, hence the max length.
 const resetTokenParamValidator = () => {
   return [
     param("resetToken")
@@ -93,7 +92,7 @@ const userResetForgotPasswordValidator = () => {
   ]
 };
 
-// Contact form. Phone is optional. "website" is a hidden spam trap.
+// Contact form ("website" is a honeypot)
 const contactMessageValidator = () => {
   return [
     body("name")
@@ -132,8 +131,7 @@ const contactMessageValidator = () => {
   ]
 };
 
-// Checkout. The browser sends only product ids and quantities; the server
-// looks up names and prices itself (see models/order.models.js).
+// Checkout: only ids and quantities; prices are looked up server-side.
 const orderCreateValidator = () => {
   return [
     body("items")
@@ -192,8 +190,7 @@ const orderStatusValidator = (statuses) => {
   ]
 };
 
-// Admin product form. On create, name and price are required; on update
-// every field is optional (only the fields sent are changed).
+// Products: name and price required on create; all fields optional on update.
 const productValidator = ({ partial = false } = {}) => {
   const field = (name) => (partial ? body(name).optional() : body(name));
   return [
@@ -230,9 +227,7 @@ const productValidator = ({ partial = false } = {}) => {
       .optional()
       .isBoolean({ strict: true })
       .withMessage("Track stock must be true or false"),
-    // A photo uploaded to Supabase Storage (https://...) or one of the
-    // original photos in client/public (/images/...). Nothing else, so a
-    // javascript: or data: address can never end up in an <img>.
+    // https URLs or bundled /images/ paths only: blocks javascript: and data: URLs.
     body("image")
       .optional()
       .isString().withMessage("Image must be an address")
@@ -250,7 +245,7 @@ const productValidator = ({ partial = false } = {}) => {
   ];
 };
 
-// Reviews: 1 to 5 whole stars and a short text.
+// Reviews
 const reviewValidator = ({ partial = false } = {}) => {
   const field = (name) => (partial ? body(name).optional() : body(name));
   const rules = [
@@ -283,8 +278,7 @@ const productIdQueryValidator = () => {
   ]
 };
 
-// Wishlist: one product id, or a list of them (merging a guest's wishlist
-// into their account after they log in).
+// Wishlist
 const wishlistAddValidator = () => {
   return [
     body("productId").isUUID().withMessage("Product not found"),

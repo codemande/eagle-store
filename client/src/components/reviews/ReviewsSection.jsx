@@ -17,7 +17,7 @@ import { canViewAdmin } from "../../context/roles";
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-// "Delete" asks once more inline, so a review is never removed by a slip.
+// Inline confirm before deleting.
 function DeleteButton({ onConfirm, label = "Delete" }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -117,14 +117,12 @@ function RatingSummary({ summary }) {
 
 const EMPTY_SUMMARY = { average: 0, count: 0, breakdown: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
 
-// Ratings summary, the shopper's own review (write / edit / delete) and the
-// list of reviews with "Show more". Calls onSummary when the numbers change
-// so the top of the product page stays in step.
+// Calls onSummary when the rating summary changes so the page header stays in sync.
 function ReviewsSection({ product, onSummary }) {
   const { user, loading: authLoading, showNotice } = useContext(AuthContext);
   const location = useLocation();
   const productId = product._id;
-  // The demo admin sees the admin delete button too (the server refuses it).
+  // The demo admin sees the delete button; the server rejects the request.
   const isAdmin = canViewAdmin(user);
 
   const [reviews, setReviews] = useState([]);
@@ -159,7 +157,6 @@ function ReviewsSection({ product, onSummary }) {
     load();
   }, [load]);
 
-  // The shopper's own review (only when logged in).
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
@@ -220,7 +217,7 @@ function ReviewsSection({ product, onSummary }) {
     }
   }
 
-  // ---- "write a review" panel ----
+  
   let writePanel;
   if (authLoading) {
     writePanel = null;

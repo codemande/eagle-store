@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { onSlowChange } from "../../services/serverWake";
 import "./ServerWakeNotice.css";
 
-// Small card in the corner while an API request is slow (the free server is
-// waking up). Disappears by itself as soon as the server answers.
+// Shown while a request is slow, e.g. the free-tier API waking from sleep.
 function ServerWakeNotice() {
   const [slow, setSlow] = useState(0);
   useEffect(() => onSlowChange(setSlow), []);

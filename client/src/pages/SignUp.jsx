@@ -26,7 +26,7 @@ function validate(values, agreed) {
   return errors;
 }
 
-// Server field names -> input ids, so its errors show under the right field.
+// Maps server field names to input ids.
 const SERVER_FIELDS = { fullname: "signup-fullname", email: "signup-email", phone: "signup-phone", password: "signup-password" };
 
 function SignUp() {
@@ -72,8 +72,6 @@ function SignUp() {
       showNotice?.("Your account is ready. Log in to get started.");
       navigate("/login", { replace: true, state: { email: values.email.trim(), ...(from ? { from } : {}) } });
     } catch (err) {
-      // The server explains what went wrong, e.g. "User already exists" or
-      // "Too many accounts created from this network".
       const data = err.response?.data;
       const serverErrors = {};
       for (const item of data?.errors || []) {

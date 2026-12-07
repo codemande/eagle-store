@@ -6,15 +6,12 @@ import Notice from "../components/notice/Notice";
 
 const AUTH_PATH = "/api/v1/auth";
 
-// Pulls the server's message out of a failed request.
 const errorMessage = (error, fallback) =>
   error.response?.data?.message || error.response?.data?.error || fallback;
 
-// Keys older versions of the site may have left in browser storage. Login
-// now lives only in httpOnly cookies, so these are wiped on every load.
-// How long the "logged out" notice stays up.
 const NOTICE_MS = 5000;
 
+// Auth now lives in httpOnly cookies; clear tokens left by older versions.
 const LEGACY_KEYS = ["user", "token", "accessToken", "refreshToken", "authToken"];
 
 function clearLegacyStorage() {
@@ -23,19 +20,17 @@ function clearLegacyStorage() {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     } catch {
-      // Storage can be blocked (private mode); nothing to clear then.
+      // Storage may be blocked (private mode).
     }
   }
 }
 
 export const AuthProvider = ({ children }) => {
 
-  // `user` is the plain user object: { _id, email, fullname, phone, role, ... }
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Site-wide notice (e.g. after logout). It lives here, not in the Header,
-  // because every page has its own Header and the page changes on logout.
+  // Lives here rather than in Header so it survives navigation on logout.
   const [notice, setNotice] = useState("");
   const noticeTimer = useRef(null);
 
@@ -55,9 +50,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     clearLegacyStorage();
 
-    // On page load, ask the server who is logged in. The login cookies are
-    // sent automatically; if the access token has expired, apiClient swaps
-    // the refresh token for new cookies and asks again.
+    // Restore the session; apiClient refreshes an expired access token.
     async function restoreSession() {
       try {
         const res = await apiClient.get(`${AUTH_PATH}/current-user`);
@@ -70,13 +63,11 @@ export const AuthProvider = ({ children }) => {
     }
     restoreSession();
 
-    // The session ran out mid-visit (refresh token expired or revoked).
     const onExpired = () => setUser(null);
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, []);
 
-  // The read-only demo admin tried to save something: friendly toast.
   useEffect(() => {
     const onDemoBlocked = (event) =>
       showNotice(event.detail || "Demo mode is read-only: changes aren't saved.");
@@ -84,7 +75,6 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener(DEMO_READ_ONLY_EVENT, onDemoBlocked);
   }, [showNotice]);
 
-  // Returns { ok, message } so the login page knows whether to move on.
   async function login(email, password) {
     try {
       const res = await apiClient.post(`${AUTH_PATH}/login`, { email, password });
@@ -95,14 +85,12 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
-  // "Try the admin demo": logs in as the shared read-only demo admin.
   async function loginAsDemo() {
     const result = await startDemoSession();
     if (result.ok) setUser(result.user);
     return result;
   }
 
-  // Logs out and shows the server's message in the notice bar.
   async function logout() {
     let message;
     try {
@@ -111,7 +99,7 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       message = errorMessage(error, "Logout failed");
     } finally {
-      // Log out locally even if the server call failed.
+      // Clear local state even if the request failed.
       setUser(null);
     }
     showNotice(message);

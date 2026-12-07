@@ -19,7 +19,7 @@ import NotFound from "./NotFound";
 import Seo from "../seo/Seo";
 import { absoluteUrl, SITE_NAME } from "../seo/site";
 
-// Structured data so search engines can show price, stock and stars.
+// JSON-LD for rich search results.
 function productJsonLd(product, rating) {
   const status = stockStatus(product);
   const data = {
@@ -106,7 +106,7 @@ function Product() {
     };
   }, [slug, reloadKey]);
 
-  // Coming back from "Log in to write a review" lands on the reviews.
+  // Scroll to reviews when returning from "Log in to write a review".
   useEffect(() => {
     if (!loading && product && location.hash === "#reviews") {
       document.getElementById("reviews")?.scrollIntoView();

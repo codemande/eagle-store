@@ -11,7 +11,7 @@ import {
 
 const router = Router();
 
-// A logged-in shopper's own wishlist. (Guests keep theirs in the browser.)
+// Guests keep their wishlist in localStorage.
 router.use(verifyJWT);
 
 router.get("/", getWishlist);

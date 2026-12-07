@@ -1,27 +1,22 @@
-// Contact form emails: a copy of each message for the store owner (Reply goes
-// straight to the shopper), and a short "we got your message" reply to the
-// shopper. Sent through Brevo (utils/brevo.js); skipped and logged when Brevo
-// is not set up. The message is always saved in the database first, so
-// nothing is lost when email is off.
+// Owner notification (Reply-To: the sender) and an auto-reply to the sender.
 
 import { sendEmail } from "./brevo.js";
 import { layout, escapeHtml, siteUrl, STORE_NAME, C } from "./order-emails.js";
 
 const clean = (value) => String(value ?? "").trim().replace(/^["']|["']$/g, "");
 
-// Who gets the contact messages: CONTACT_TO_EMAIL, or the sender address.
+
 export const contactInbox = () => clean(process.env.CONTACT_TO_EMAIL) || clean(process.env.MAIL_FROM_EMAIL);
 
 const firstName = (name) => String(name || "").trim().split(/\s+/)[0] || "there";
-// The auto-reply goes to whatever address was typed into the form, so it
-// never repeats the message and only uses a short first name: that way the
-// form can't be used to send someone else's text to a stranger's inbox.
+// The auto-reply goes to an unverified address, so it never echoes the message
+// (prevents using the form to send arbitrary text to third parties).
 const safeFirstName = (name) => {
   const first = firstName(name).replace(/[^\p{L}\p{M}'-]/gu, "").slice(0, 30);
   return first || "there";
 };
 
-// Keeps the shopper's line breaks, with everything escaped.
+
 const paragraph = (value) => escapeHtml(value).replace(/\r?\n/g, "<br>");
 
 const quoteBox = (message) => `
@@ -95,7 +90,7 @@ export const contactAutoReplyEmail = (msg) => {
   return { subject, html, text };
 };
 
-// Sends both emails. Never throws. Resolves to { owner, autoReply } results.
+// Never throws. Resolves to { owner, autoReply }.
 export const sendContactEmails = async (msg) => {
   try {
     const inbox = contactInbox();

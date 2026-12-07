@@ -86,7 +86,7 @@
   background-color: hsla(95, 66%, 27%, 0.99);
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .contactDetails-container{
     width: 90vw;
@@ -122,7 +122,7 @@
     width: 100%;
   }
 }
-/* === FORM: SUBMIT, VALIDATION AND RESULT === */
+/* Form: submit, validation and result */
 .contactDetails-form .contactDetails-form-input,
 .contactDetails-form .contactDetails-form-textArea{
   background-color: var(--es-surface);
@@ -177,7 +177,7 @@
   cursor: progress;
 }
 
-/* Hidden spam-trap field (off screen, not display:none, so bots still see it) */
+/* Honeypot: off-screen rather than display:none so bots still fill it */
 .contactDetails-trap{
   position: absolute;
   left: -10000px;
@@ -240,7 +240,7 @@
   line-height: 1.5;
 }
 
-/* Opening hours under the phone number, and the demo-store note. */
+/* Opening hours and demo note */
 .contactDetails-icon-sub{
   font-size: 0.85rem;
   opacity: 0.75;

@@ -1,7 +1,6 @@
 import { Heart } from "lucide-react";
 import useWishlist from "../../context/useWishlist";
 
-// Heart toggle. aria-pressed tells screen readers whether it's saved.
 function WishlistButton({ product, className = "", size = 20, withLabel = false }) {
   const { has, toggle } = useWishlist();
   const saved = has(product._id);

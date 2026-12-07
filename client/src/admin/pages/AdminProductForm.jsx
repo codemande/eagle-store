@@ -8,8 +8,7 @@ import { ErrorState } from "../components/States";
 
 const EMPTY = { name: "", price: "", category: "indoor", stock: "0", trackStock: false, description: "", isFeatured: false, image: "" };
 
-// Same rules as the server (server/src/validators/index.js), so most mistakes
-// are caught before anything is sent.
+// Mirrors server/src/validators/index.js.
 function validate(f) {
   const errors = {};
   const name = f.name.trim();
@@ -44,7 +43,6 @@ function AdminProductForm() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // Edit: load the product into the form.
   useEffect(() => {
     if (!isEdit) return;
     listProducts()
@@ -99,9 +97,8 @@ function AdminProductForm() {
       isFeatured: form.isFeatured,
       image: form.image,
     };
-    // Stock only counts when tracking is on. trackStock is only sent when it
-    // is on or was changed, so the form keeps working on databases that don't
-    // have the column yet (supabase/shop-features.sql).
+    // trackStock is only sent when on or changed, so databases without the
+    // column (before supabase/shop-features.sql) still accept the form.
     if (form.trackStock) payload.stock = Number(form.stock);
     if (form.trackStock || (original && Boolean(original.trackStock) !== form.trackStock)) {
       payload.trackStock = form.trackStock;

@@ -13,9 +13,7 @@ import "../components/orders/Orders.css";
 import Seo from "../seo/Seo";
 import Spinner from "../components/loading/Spinner";
 
-// Used only when the server has no Stripe keys. It looks like a card form so
-// the checkout flow can be shown end to end, but nothing is sent anywhere:
-// the card fields are never submitted, and no money moves.
+// Used only when Stripe is not configured. Card fields are never submitted.
 function DemoPayment() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -28,7 +26,7 @@ function DemoPayment() {
   useEffect(() => {
     getOrder(id)
       .then((o) => {
-        // Already paid (e.g. Back button): show the confirmation instead.
+        // Already paid (e.g. via Back): show the confirmation.
         if (o.status !== "pending") navigate(`/order/success/${o._id}`, { replace: true });
         else setOrder(o);
       })
@@ -74,7 +72,7 @@ function DemoPayment() {
 
             <form className="demo-pay-form" onSubmit={handlePay}>
               <TestCardHint mode="demo" />
-              {/* Display only: these values are never sent to the server. */}
+              {/* Display only: never sent to the server */}
               <label htmlFor="demo-card">Card number</label>
               <input id="demo-card" defaultValue="4242 4242 4242 4242" inputMode="numeric" autoComplete="off" />
               <div className="demo-pay-row">

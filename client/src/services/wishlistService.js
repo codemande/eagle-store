@@ -8,7 +8,7 @@ const fail = (error, fallback) => {
   return err;
 };
 
-// Every call answers with the whole wishlist: an array of product ids.
+// Every call resolves to the full list of product ids.
 const ids = (res) => res.data.data.productIds;
 
 export async function fetchWishlist() {
@@ -35,7 +35,7 @@ export async function removeWishlistItem(productId) {
   }
 }
 
-// After login: move plants saved on this device into the account.
+// Merge the guest wishlist into the account after login.
 export async function mergeWishlist(productIds) {
   try {
     return ids(await apiClient.post(`${BASE}/merge`, { productIds }));

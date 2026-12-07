@@ -3,7 +3,7 @@
   margin: 72px auto 96px;
 }
 
-/* -------------------------------------------------------------- toolbar */
+/* Toolbar */
 .shop-toolbar{
   display: flex;
   flex-direction: column;
@@ -145,7 +145,7 @@
   text-underline-offset: 3px;
 }
 
-/* --------------------------------------------------- empty and error */
+/* Empty and error */
 .shop-state{
   text-align: center;
   padding: 64px 20px;
@@ -186,18 +186,6 @@
   background: hsla(95, 66%, 27%, 0.99);
 }
 
-/* Older green "Added Successfully" bar (no longer used by the shop pages). */
-.addtocart-notification{
-  position: fixed;
-  background-color: rgba(74, 137, 28, 0.99);
-  color: white;
-  left: 0;
-  right: 0;
-  top: 0;
-  padding: 10px 0;
-  z-index: 101;
-  text-align: center;
-}
 
 .addtocart-notification-close{
   border: 1px solid white;
@@ -207,7 +195,7 @@
   cursor: pointer;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px){
   .shopProduct-container{
     width: 92vw;
@@ -248,7 +236,7 @@
     gap: 8px;
   }
 
-  /* Chips scroll sideways instead of wrapping onto many lines. */
+  /* Chips scroll horizontally instead of wrapping */
   .shop-chips{
     flex-wrap: nowrap;
     overflow-x: auto;

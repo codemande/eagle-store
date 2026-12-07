@@ -6,11 +6,10 @@ import { ApiError } from "../utils/api-error.js";
 
 const TABLE = "users";
 
-// Columns that are safe to send to the browser (no password or tokens).
+// Safe to send to the client (no password or tokens).
 const PUBLIC_COLUMNS =
   "id, email, fullname, phone, role, is_email_verified, created_at, updated_at";
 
-// camelCase field names used by the controllers -> table columns.
 const COLUMN_MAP = {
   email: "email",
   fullname: "fullname",
@@ -37,7 +36,7 @@ const toColumns = async (fields) => {
     } else if (value instanceof Date || (key.endsWith("Expiry") && typeof value === "number")) {
       row[column] = new Date(value).toISOString();
     } else {
-      // undefined clears a field, as it did with Mongoose.
+      // undefined clears a field.
       row[column] = value === undefined ? null : value;
     }
   }
@@ -66,8 +65,7 @@ export const findUserById = (id, options) => findOne("id", id, options);
 export const findUserByEmail = (email) =>
   findOne("email", String(email).trim().toLowerCase());
 
-// Finds the user holding an unexpired hashed token.
-// kind is "forgotPassword" or "emailVerification".
+// kind: "forgotPassword" | "emailVerification"
 export const findUserByValidToken = async (kind, hashedToken) => {
   const tokenColumn = COLUMN_MAP[`${kind}Token`];
   const expiryColumn = COLUMN_MAP[`${kind}Expiry`];
@@ -105,7 +103,6 @@ export const updateUser = async (id, fields) => {
   return fromRow(data);
 };
 
-// Strips the password hash and tokens before a user goes to the browser.
 export const toPublicUser = (user) => {
   if (!user) return null;
   const {
@@ -132,11 +129,9 @@ export const generateRefreshToken = (user) =>
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRY }
   );
 
-// How long email links (password reset, email verification) stay valid.
 export const TEMPORARY_TOKEN_MINUTES = 20;
 
-// The link gets the plain token; the database only ever stores its SHA-256
-// hash, so a leaked database can't be used to reset anyone's password.
+// Only the SHA-256 hash is stored, so a leaked database can't be used to reset passwords.
 export const generateTemporaryToken = () => {
   const unHashedToken = crypto.randomBytes(20).toString("hex");
   const hashedToken = crypto.createHash("sha256").update(unHashedToken).digest("hex");
@@ -144,11 +139,9 @@ export const generateTemporaryToken = () => {
   return { unHashedToken, hashedToken, tokenExpiry };
 };
 
-// Sets a new password with a reset token, in ONE database update that only
-// matches while the token is still stored and unexpired. The same update
-// clears the token and logs out every device, so a link works exactly once,
-// even if it is clicked twice at the same moment. Returns the user, or null
-// when the token is wrong, expired or already used.
+// Single conditional update: sets the password, clears the token and revokes
+// sessions, so a link works exactly once even under concurrent clicks.
+// Returns null when the token is invalid, expired or used.
 export const resetPasswordWithToken = async (hashedToken, newPassword) => {
   const { data, error } = await supabase
     .from(TABLE)

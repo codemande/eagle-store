@@ -20,10 +20,10 @@ import {
 
 const router = Router();
 
-//unsecured routes
+// Public
 router.route("/register").post(registerLimiter, userRegisterValidator(), validate, registerUser);
 router.route("/login").post(loginLimiter, userLoginValidator(), validate, login);
-// "Try the admin demo" (read-only shared admin; off unless ENABLE_DEMO_ADMIN=true).
+// Read-only demo admin (requires ENABLE_DEMO_ADMIN=true)
 router.route("/demo-login").get(getDemoStatus).post(demoLoginLimiter, demoLogin);
 router.route("/verify-email/:verificationToken").get(verifyEmailLimiter, verifyEmail);
 router.route("/refresh-token").post(refreshLimiter, refreshAccessToken);
@@ -32,15 +32,10 @@ router.route("/reset-password/:resetToken")
   .get(resetPasswordLimiter, resetTokenParamValidator(), validate, checkResetToken)
   .post(resetPasswordLimiter, userResetForgotPasswordValidator(), validate, resetForgotPassword);
 
-// Logout works even when the short-lived access token has already expired:
-// it always clears the login cookies, and forgets the refresh token if one
-// was sent. (With verifyJWT here, an expired token meant the cookies stayed
-// and the user was logged straight back in on the next page load.)
+// No verifyJWT: logout must work with an expired access token.
 router.route("/logout").post(logoutUser);
 
-//secured routes
-// GET is what the client uses to restore the session on page load.
-// POST is kept so older callers still work.
+// Authenticated (POST /current-user kept for backward compatibility)
 router.route("/current-user").get(verifyJWT, getCurrentUser).post(verifyJWT, getCurrentUser);
 router.route("/change-password").post(changePasswordLimiter, verifyJWT, userChangeCurrentPasswordValidator(), validate, changeCurrentPassword);
 router.route("/resend-email-verification").post(emailLimiter, verifyJWT, resendEmailVerification);

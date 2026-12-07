@@ -2,16 +2,13 @@ import crypto from "node:crypto";
 import { supabase } from "../db/supabase.js";
 import { ApiError } from "./api-error.js";
 
-// Product photos live in Supabase Storage (free plan: 1 GB in total).
-// The bucket is PUBLIC for reading, so the shop can show the photos with a
-// plain <img src>. Only this server can upload or delete, because that needs
-// the secret key, which never leaves server/.env.
+// Product images in Supabase Storage. The bucket is public-read; only the
+// server (secret key) can upload or delete.
 
 export const PRODUCT_IMAGE_BUCKET = process.env.SUPABASE_PRODUCT_BUCKET || "product-images";
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-// Only real photos. The file's first bytes are checked too (see sniffImage),
-// so renaming "virus.exe" to "photo.jpg" does not get through.
+// The file signature is checked too (sniffImage), not just the extension.
 const IMAGE_TYPES = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -19,7 +16,7 @@ const IMAGE_TYPES = {
 };
 export const ALLOWED_IMAGE_TYPES = Object.keys(IMAGE_TYPES);
 
-// Works out the real type from the file's first bytes.
+
 export const sniffImage = (buffer) => {
   if (!buffer || buffer.length < 12) return null;
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "image/jpeg";
@@ -32,8 +29,7 @@ export const sniffImage = (buffer) => {
   return null;
 };
 
-// Creates the bucket the first time it is needed, so there is nothing to set
-// up by hand. (supabase/storage-bucket.sql does the same from the SQL Editor.)
+// Created on first use (supabase/storage-bucket.sql is the manual alternative).
 let bucketReady = null;
 const ensureBucket = () => {
   if (!bucketReady) {
@@ -45,7 +41,7 @@ const ensureBucket = () => {
         fileSizeLimit: MAX_IMAGE_BYTES,
         allowedMimeTypes: ALLOWED_IMAGE_TYPES,
       });
-      // "already exists" is fine: another request made it a moment ago.
+      // "already exists" is fine (concurrent request).
       if (createError && !/exist/i.test(createError.message)) {
         throw new ApiError(
           500,
@@ -54,14 +50,13 @@ const ensureBucket = () => {
         );
       }
     })().catch((err) => {
-      bucketReady = null; // try again next time
+      bucketReady = null;
       throw err;
     });
   }
   return bucketReady;
 };
 
-// Saves one uploaded photo and returns { url, path }.
 export const uploadProductImage = async (file) => {
   if (!file?.buffer?.length) throw new ApiError(400, "Please choose a photo to upload");
 
@@ -70,7 +65,7 @@ export const uploadProductImage = async (file) => {
 
   await ensureBucket();
 
-  // Random name: never trust (or reveal) the name from the admin's computer.
+  // Random name: never use the client-supplied file name.
   const path = `products/${new Date().getFullYear()}/${crypto.randomUUID()}.${IMAGE_TYPES[type]}`;
   const { error } = await supabase.storage
     .from(PRODUCT_IMAGE_BUCKET)
@@ -81,9 +76,8 @@ export const uploadProductImage = async (file) => {
   return { url: data.publicUrl, path };
 };
 
-// "https://<ref>.supabase.co/storage/v1/object/public/product-images/products/x.jpg"
-// -> "products/x.jpg". Returns null for any other address (for example the
-// original photos in client/public/images), which are never deleted.
+// Public URL -> object path. Returns null for anything else (e.g. bundled
+// images in client/public), which are never deleted.
 export const storagePathFromUrl = (url) => {
   if (typeof url !== "string") return null;
   const marker = `/storage/v1/object/public/${PRODUCT_IMAGE_BUCKET}/`;
@@ -93,8 +87,7 @@ export const storagePathFromUrl = (url) => {
   return /^products\/[\w/-]+\.(jpg|png|webp)$/.test(path) ? path : null;
 };
 
-// Removes a photo this store uploaded. Never fails the request: a leftover
-// file only uses a little storage.
+// Best effort: never fails the request.
 export const deleteProductImage = async (url) => {
   const path = storagePathFromUrl(url);
   if (!path) return;

@@ -3,10 +3,8 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FiSearch, FiX } from "react-icons/fi";
 import "./SearchBox.css";
 
-// Search form used in the header and on the shop page.
-// Submitting sends the shopper to /shop?search=<term>. On the shop page the
-// other filters in the address bar (category, price, sort) are kept.
-// variant: "header" (white text on the dark header), "mobile" or "page".
+// Submits to /shop?search=<term>, keeping existing shop filters.
+// variant: "header" | "mobile" | "page".
 function SearchBox({ variant = "header", onSearch }) {
   const [params] = useSearchParams();
   const current = params.get("search") || "";
@@ -15,7 +13,6 @@ function SearchBox({ variant = "header", onSearch }) {
   const { pathname } = useLocation();
   const inputRef = useRef(null);
 
-  // /shop?...&search=term, keeping the shop's other filters when on /shop.
   function shopUrl(value) {
     const next = new URLSearchParams(pathname === "/shop" ? params : undefined);
     if (value) next.set("search", value);
@@ -24,7 +21,7 @@ function SearchBox({ variant = "header", onSearch }) {
     return query ? `/shop?${query}` : "/shop";
   }
 
-  // Keep the box in step with the address bar (e.g. after "Clear search").
+  // Keep in sync with the URL (e.g. after "Clear search").
   useEffect(() => {
     setTerm(current);
   }, [current]);
@@ -36,7 +33,7 @@ function SearchBox({ variant = "header", onSearch }) {
     if (onSearch) onSearch(value);
   }
 
-  // An empty box means "no search": drop ?search= so all plants show again.
+  // Empty input removes the search param.
   function showAllIfSearching() {
     if (current) navigate(shopUrl(""));
   }

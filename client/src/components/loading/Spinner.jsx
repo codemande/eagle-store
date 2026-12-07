@@ -1,4 +1,3 @@
-// Small spinning circle; takes the text colour and size of its button.
 function Spinner({ label }) {
   return (
     <>

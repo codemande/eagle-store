@@ -1,9 +1,7 @@
 import { X } from "lucide-react";
 import "./Notice.css";
 
-// Green bar across the top of the page, e.g. "User logged out successfully".
-// Rendered once by AuthProvider, above every page, so it survives the page
-// change that happens straight after logging out.
+// Rendered by AuthProvider so it survives navigation (e.g. after logout).
 function Notice({ message, onClose }) {
   if (!message) return null;
   return (

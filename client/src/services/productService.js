@@ -1,8 +1,6 @@
 import apiClient from "./apiClient";
 
-// Get products. Accepts a search term (old style) or an options object:
-//   { search, category, sort, minPrice, maxPrice }
-// Empty options are left out. Each product includes rating: { average, count }.
+// Accepts a search string or { search, category, sort, minPrice, maxPrice }.
 const getProducts = async (options = "") => {
   try {
     const opts = typeof options === "string" ? { search: options } : options || {};
@@ -20,7 +18,6 @@ const getProducts = async (options = "") => {
   }
 };
 
-// Get single product by slug
 const getProductBySlug = async (slug) => {
   try {
     const res = await apiClient.get(`/api/v1/products/${slug}`);

@@ -2,14 +2,13 @@ import apiClient from "./apiClient";
 
 const BASE = "/api/v1/reviews";
 
-// Errors carry the server's message (ready to show) and the HTTP status.
 const fail = (error, fallback) => {
   const err = new Error(error.response?.data?.message || fallback);
   err.status = error.response?.status;
   return err;
 };
 
-// { reviews, summary: { average, count, breakdown }, page, total, hasMore }
+// -> { reviews, summary, page, total, hasMore }
 export async function getReviews(productId, page = 1) {
   try {
     const res = await apiClient.get(BASE, { params: { productId, page } });
@@ -19,7 +18,6 @@ export async function getReviews(productId, page = 1) {
   }
 }
 
-// The logged-in shopper's own review of this product, or null.
 export async function getMyReview(productId) {
   try {
     const res = await apiClient.get(`${BASE}/mine`, { params: { productId } });

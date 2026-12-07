@@ -1,8 +1,4 @@
-// Small helpers shared by product cards, the product page and the wishlist.
-
-// Stock labels only make sense when the shop tracks stock for that plant
-// (admins switch "Track stock" on per product). Untracked plants never show
-// a label and can always be added to the cart.
+// Untracked products never show a stock label and can always be added to the cart.
 export const LOW_STOCK_AT = 5;
 
 export function stockStatus(product) {

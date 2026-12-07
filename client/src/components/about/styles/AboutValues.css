@@ -52,7 +52,7 @@
   line-height: 1.5;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
 
   .aboutValues-content{

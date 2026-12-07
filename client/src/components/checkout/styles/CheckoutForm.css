@@ -72,7 +72,7 @@ input:focus,
   font-size: 18px;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .checkoutForm-container{
     flex-direction: column;
@@ -87,7 +87,7 @@ input:focus,
     width: 100%;
   }
 }
-/* === VALIDATION === */
+/* Validation */
 .checkoutForm-form input.checkoutForm-input-error,
 .checkoutForm-form textarea.checkoutForm-input-error{
   border: 1px solid #c62828;

@@ -5,7 +5,7 @@ import { loadRatings, ratingSummary } from "./product.models.js";
 const TABLE = "reviews";
 export const REVIEWS_PAGE_SIZE = 10;
 
-// Order statuses that mean the shopper really bought the plant.
+// Statuses that count as a verified purchase.
 const BOUGHT_STATUSES = ["paid", "shipped", "delivered"];
 
 const fail = (error, message = "Database error") => {
@@ -23,7 +23,7 @@ const fail = (error, message = "Database error") => {
   throw new ApiError(500, `${message}: ${error.message}`);
 };
 
-// "Jay Soma" -> "Jay S.": enough to feel personal, without showing full names.
+// "First Last" -> "First L."
 export const displayName = (fullname) => {
   const parts = String(fullname || "").trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "Eagle Store shopper";
@@ -31,7 +31,7 @@ export const displayName = (fullname) => {
   return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
 };
 
-// What the browser gets. user_id stays on the server.
+// user_id is never sent to the client.
 const toReview = (row, author) => {
   const r = fromRow(row);
   return {
@@ -64,7 +64,6 @@ export const productExists = async (productId) => {
   return Boolean(data);
 };
 
-// One page of reviews (newest first) plus the rating summary for the product.
 export const listReviews = async (productId, { page = 1 } = {}) => {
   const from = (page - 1) * REVIEWS_PAGE_SIZE;
   const { data, error, count } = await supabase
@@ -108,7 +107,6 @@ export const findUserReview = async (productId, user) => {
   return row ? toReview(row, user.fullname) : null;
 };
 
-// True when the user has a paid (or later) order that contains the product.
 export const hasBought = async (userId, productId) => {
   const { data: orders, error } = await supabase
     .from("orders")
@@ -140,7 +138,7 @@ export const updateReview = async (row, { rating, body }, user) => {
   const fields = { updated_at: new Date().toISOString() };
   if (rating !== undefined) fields.rating = rating;
   if (body !== undefined) fields.body = body;
-  // They may have bought it since writing the first version.
+  // Re-check: they may have bought it since the first version.
   if (!row.verified_purchase) fields.verified_purchase = await hasBought(row.user_id, row.product_id);
 
   const { data, error } = await supabase

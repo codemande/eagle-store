@@ -1,7 +1,6 @@
 import { Star } from "lucide-react";
 
-// Read-only star rating, e.g. ★★★★☆ (12). Partial stars are filled to the
-// exact average. Screen readers hear "Rated 4.5 out of 5 (12 reviews)".
+// Partial stars are filled to the exact average.
 function StarRating({ value = 0, count, size = 16, showCount = true, className = "" }) {
   const rounded = Math.round(Number(value || 0) * 10) / 10;
   const label =

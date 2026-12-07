@@ -85,7 +85,7 @@
   font-weight: 300;
 }
 
-/* figure/blockquote come with browser margins; the cards set their own. */
+/* Reset default figure/blockquote margins */
 figure.homeTestimonies-card{
   margin: 0;
 }
@@ -126,7 +126,7 @@ blockquote.homeTestimonies-p{
   margin-bottom: 24px;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .homeTestimonies-container{
     height: auto;

@@ -17,19 +17,18 @@ import { CURRENCY, clientBaseUrl, getStripe, paymentMode, toCents } from "../uti
 import { STATUS_EMAIL_STATUSES, sendOrderStatusEmail } from "../utils/order-emails.js";
 import { isDemoUser, maskOrder, maskOrdersFor } from "../utils/demo.js";
 
-// Loads an order the logged-in user may see: their own, or any order for an
-// admin. Anything else is "not found", so order ids can't be probed.
+// Other users' orders return 404 so ids can't be probed.
 const loadOwnOrder = async (req) => {
   const order = await findOrderById(req.params.id);
   if (!order) throw new ApiError(404, "Order not found");
-  // The read-only demo admin can open any order too (masked in getOrder).
+  // The demo admin may read any order (masked in getOrder).
   if (order.userId !== req.user._id && req.user.role !== "admin" && !isDemoUser(req.user)) {
     throw new ApiError(404, "Order not found");
   }
   return order;
 };
 
-// Turns a Stripe error into a safe API error. The details go to the server log.
+// Logs Stripe details server-side and returns a generic error.
 const stripeFailure = (error) => {
   console.error(" ❌ Stripe error:", error?.type || "", error?.message || error);
   if (error?.type === "StripeAuthenticationError") {
@@ -38,9 +37,7 @@ const stripeFailure = (error) => {
   return new ApiError(502, "The payment service could not be reached. Please try again in a moment.");
 };
 
-// Starts payment for a pending order and says where to send the shopper:
-//   Stripe mode: a Stripe Checkout page (hosted by Stripe, test mode)
-//   Demo mode:   the site's own demo payment page
+// Returns the payment URL: Stripe Checkout, or the demo payment page.
 const startPayment = async (order) => {
   const stripe = await getStripe();
 
@@ -48,13 +45,12 @@ const startPayment = async (order) => {
     return { mode: "demo", url: `/checkout/pay/${order._id}` };
   }
 
-  // A retried payment replaces any earlier Stripe page for this order, so the
-  // shopper can't end up paying twice.
+  // Expire any earlier Checkout Session so the order can't be paid twice.
   if (order.paymentReference) {
     try {
       await stripe.checkout.sessions.expire(order.paymentReference);
     } catch {
-      // Already completed, expired or unknown: nothing to do.
+      // Already completed, expired or unknown.
     }
   }
 
@@ -86,8 +82,8 @@ const startPayment = async (order) => {
   return { mode: "stripe", url: session.url };
 };
 
-// Checks a Stripe Checkout Session and marks the order paid if Stripe says
-// it is paid AND the amount matches. Used by the return page and the webhook.
+// Marks the order paid only if Stripe reports it paid and the amount matches.
+// Shared by the return page and the webhook.
 export const applyStripeSession = async (session) => {
   const orderId = session?.metadata?.orderId || session?.client_reference_id;
   if (!orderId) return null;
@@ -109,9 +105,9 @@ export const applyStripeSession = async (session) => {
   return markOrderPaid(order._id, { provider: "stripe", reference: session.id });
 };
 
-// ------------------------------------------------------------------ shopper
+// Shopper
 
-// POST /api/v1/orders  { items: [{ productId, quantity }], customer: {...} }
+// POST /api/v1/orders
 const createOrder = asyncHandler(async (req, res) => {
   const { items, customer } = req.body;
 
@@ -131,7 +127,7 @@ const createOrder = asyncHandler(async (req, res) => {
   try {
     payment = await startPayment(order);
   } catch (error) {
-    // No payment page means no order: don't leave an orphan "pending" order.
+    // Don't leave an orphaned pending order behind.
     await deleteOrder(order._id);
     throw error;
   }
@@ -142,7 +138,7 @@ const createOrder = asyncHandler(async (req, res) => {
     .json(new ApiResponse(201, { order: saved, payment }, "Order created. Waiting for payment."));
 });
 
-// POST /api/v1/orders/:id/pay  (pay for a pending order again, e.g. after cancelling on Stripe)
+// POST /api/v1/orders/:id/pay
 const payForOrder = asyncHandler(async (req, res) => {
   const order = await loadOwnOrder(req);
   if (order.userId !== req.user._id) throw new ApiError(403, "Only the buyer can pay for this order");
@@ -152,9 +148,8 @@ const payForOrder = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, { order, payment }, "Payment started"));
 });
 
-// POST /api/v1/orders/:id/confirm-payment  { sessionId }
-// Called by the order success page after Stripe sends the shopper back.
-// The webhook does the same job; whichever comes first marks the order paid.
+// POST /api/v1/orders/:id/confirm-payment
+// Races the webhook; whichever arrives first marks the order paid.
 const confirmPayment = asyncHandler(async (req, res) => {
   let order = await loadOwnOrder(req);
 
@@ -181,7 +176,7 @@ const confirmPayment = asyncHandler(async (req, res) => {
 });
 
 // POST /api/v1/orders/:id/demo-pay
-// Only works when Stripe is NOT set up, so a real Stripe store can't be skipped.
+// Disabled when Stripe is configured so payment can't be bypassed.
 const demoPay = asyncHandler(async (req, res) => {
   if (paymentMode() !== "demo") {
     throw new ApiError(400, "Demo payments are off because Stripe is set up. Please pay with Stripe.");
@@ -198,9 +193,7 @@ const demoPay = asyncHandler(async (req, res) => {
 });
 
 // POST /api/v1/orders/:id/cancel
-// The buyer left the Stripe page without paying (Stripe sends them back to
-// /checkout?cancelled=<id>), so the unpaid order is cancelled and they get a
-// "cancelled" email. Paid orders can't be cancelled here: only an admin can.
+// Cancels an abandoned unpaid order. Paid orders can only be cancelled by an admin.
 const cancelMyOrder = asyncHandler(async (req, res) => {
   const order = await loadOwnOrder(req);
   if (order.userId !== req.user._id) throw new ApiError(403, "Only the buyer can cancel this order");
@@ -213,8 +206,7 @@ const cancelMyOrder = asyncHandler(async (req, res) => {
     throw new ApiError(409, `This order is already ${order.status}, so it can't be cancelled here`);
   }
 
-  // Close the Stripe page so it can't be paid after we cancel. If Stripe
-  // says it was paid after all, record the payment instead of cancelling.
+  // Expire the session first; if it was paid meanwhile, record the payment instead.
   if (order.paymentProvider === "stripe" && order.paymentReference) {
     const stripe = await getStripe();
     if (stripe) {
@@ -242,7 +234,7 @@ const cancelMyOrder = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, cancelled, "Order cancelled"));
 });
 
-// GET /api/v1/orders  (my orders, newest first)
+// GET /api/v1/orders
 const getMyOrders = asyncHandler(async (req, res) => {
   const orders = await listOrdersForUser(req.user._id);
   return res.status(200).json(new ApiResponse(200, orders, "Orders fetched successfully"));
@@ -255,24 +247,22 @@ const getOrder = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, safe, "Order fetched successfully"));
 });
 
-// -------------------------------------------------------------------- admin
+// Admin
 
-// GET /api/v1/orders/admin/all?status=paid
+// GET /api/v1/orders/admin/all?status=
 const getAllOrders = asyncHandler(async (req, res) => {
   const raw = Array.isArray(req.query.status) ? req.query.status[0] : req.query.status;
   if (raw && !ORDER_STATUSES.includes(raw)) {
     throw new ApiError(400, `Status must be one of: ${ORDER_STATUSES.join(", ")}`);
   }
   const orders = await listAllOrders({ status: raw || undefined });
-  // The shared demo admin sees masked names, emails and addresses.
+  // Customer details are masked for the demo admin.
   return res.status(200).json(new ApiResponse(200, maskOrdersFor(req.user, orders), "Orders fetched successfully"));
 });
 
-// PATCH /api/v1/orders/:id/status  { status }
-// Marking an order shipped, delivered or cancelled also emails the buyer (in
-// the background; an email problem never fails the update). The email only
-// goes out when this save really changed the status: saving the same status
-// again, or two admins saving at the same moment, sends nothing extra.
+// PATCH /api/v1/orders/:id/status
+// Emails the buyer only when this update actually changed the status, so
+// repeated or concurrent saves don't send duplicates.
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const before = await findOrderById(req.params.id);
   if (!before) throw new ApiError(404, "Order not found");
@@ -281,7 +271,7 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   let order = null;
   let changed = false;
   if (before.status !== next) {
-    // Only applies if nobody changed the status since we read it.
+    // Conditional on the status not having changed since it was read.
     order = await updateOrder(req.params.id, { status: next }, { onlyIfStatus: before.status });
     changed = Boolean(order);
   }
@@ -299,7 +289,7 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, order, `Order marked ${order.status}`));
 });
 
-// GET /api/v1/payments/config  (public: tells the checkout page which payment step to expect)
+// GET /api/v1/payments/config
 const getPaymentConfig = (req, res) => {
   const mode = paymentMode();
   return res.status(200).json(

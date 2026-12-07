@@ -9,8 +9,7 @@ import Home from './pages/Home'
 import { PrivateRoute } from "./context/PrivateRoute";
 import NotFound from "./pages/NotFound";
 
-// Pages load on demand, so the first visit downloads less code.
-// The home page and 404 page stay in the main bundle.
+// Route-level code splitting; Home and NotFound stay in the main bundle.
 const Shop = lazy(() => import("./pages/Shop"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
@@ -33,8 +32,7 @@ const AdminProducts = lazy(() => import("./admin/pages/AdminProducts"));
 const AdminProductForm = lazy(() => import("./admin/pages/AdminProductForm"));
 const AdminOrders = lazy(() => import("./admin/pages/AdminOrders"));
 
-// After the first page is shown, quietly fetch the code for the other
-// pages so moving around later is instant.
+// Prefetch the other route chunks once the first page has rendered.
 const PRELOAD = [
   () => import("./pages/Shop"), () => import("./pages/Product"), () => import("./pages/Cart"),
   () => import("./pages/Checkout"), () => import("./pages/About"), () => import("./pages/Contact"),
@@ -54,8 +52,7 @@ function App() {
   const location = useLocation();
   usePreloadPages();
 
-  // Each page fades in. Admin pages share one key so the admin sidebar
-  // doesn't fade on every click inside the dashboard.
+  // Admin pages share one key so the sidebar doesn't re-animate on navigation.
   const pageKey = location.pathname.startsWith("/admin") ? "admin" : location.pathname;
 
   return (
@@ -72,16 +69,16 @@ function App() {
       <Route path="/about" element={<About/>} />
       <Route path="/contact" element={<Contact/>} />
       <Route path="/cart" element={<Cart/>} />
-      {/* Wishlist: guests (saved in the browser) and members (saved to the account) */}
+      {/* Wishlist (guests and members) */}
       <Route path="/wishlist" element={<Wishlist/>} />
       <Route path="/checkout" element={<Checkout/>} />
       <Route path="/login" element={<Login/>} />
       <Route path="/signup" element={<SignUp/>} />
-      {/* Password reset: the email links to /reset-password/<token> */}
+      {/* Password reset */}
       <Route path="/forgot-password" element={<ForgotPassword/>} />
       <Route path="/reset-password/:token" element={<ResetPassword/>} />
       <Route path="/reset-password" element={<ResetPassword/>} />
-      {/* Admin dashboard: admins only (Admin checks the role) */}
+      {/* Admin dashboard */}
       <Route path="/admin" element={<Admin/>}>
         <Route index element={<AdminOverview/>} />
         <Route path="products" element={<AdminProducts/>} />
@@ -97,7 +94,7 @@ function App() {
           </PrivateRoute>
         }
       />
-      {/* Checkout payment and orders: members only */}
+      {/* Payment and orders (members only) */}
       <Route path="/checkout/pay/:id"
         element={
           <PrivateRoute>
@@ -126,7 +123,7 @@ function App() {
           </PrivateRoute>
         }
       />
-      {/* Any other address shows the 404 page. Keep this last. */}
+      {/* Catch-all 404: keep last */}
       <Route path="*" element={<NotFound/>} />
     </Routes>
     </div>

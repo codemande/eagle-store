@@ -2,8 +2,7 @@ import { useContext } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import AuthContext from "./AuthContext";
 
-// Members-only pages. Not logged in: go to /login, and remember the page so
-// the login form can send the user straight back to it afterwards.
+// Redirects guests to /login and returns them here afterwards.
 export const PrivateRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
   const location = useLocation();

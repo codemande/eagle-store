@@ -2,8 +2,7 @@ import Mailgen from "mailgen";
 import nodemailer from "nodemailer";
 
 const sendEmail = async (options) => {
-  // Mailtrap not set up (e.g. on the live server): skip instead of trying to
-  // connect to nothing. Sign-up still works; only this test email is skipped.
+  // Skip when Mailtrap isn't configured (e.g. in production).
   if (!process.env.MAILTRAP_SMTP_HOST) {
     console.log(` ✉️  Mailtrap is not set up: skipped "${options.subject}".`);
     return;
@@ -23,8 +22,7 @@ const sendEmail = async (options) => {
   const transporter = nodemailer.createTransport({
     host: process.env.MAILTRAP_SMTP_HOST,
     port: process.env.MAILTRAP_SMTP_PORT,
-    // Give up quickly if the SMTP port is blocked (Render's free plan blocks
-    // 25, 465 and 587; Mailtrap's port 2525 works), so sign-up never hangs.
+    // Fail fast if SMTP is blocked (Render free blocks 25/465/587) so sign-up never hangs.
     connectionTimeout: 8000,
     greetingTimeout: 8000,
     socketTimeout: 10000,

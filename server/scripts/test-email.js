@@ -1,10 +1,5 @@
-// Sends one test email through Brevo with the settings in server/.env, and
-// prints exactly what Brevo answered. Use it to check the email setup
-// without placing an order:
-//
-//   npm run email:test -- you@example.com
-//
-// With no address it sends to MAIL_FROM_EMAIL.
+// Sends a test email via Brevo and prints the response.
+//   npm run email:test -- you@example.com   (defaults to MAIL_FROM_EMAIL)
 import "dotenv/config";
 import { describeEmailMode, emailSetupProblem, sendEmail } from "../src/utils/brevo.js";
 

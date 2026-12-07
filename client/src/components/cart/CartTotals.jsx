@@ -5,7 +5,6 @@ import "./styles/CartTotals.css"
 function CartTotals() {
   const { cart } = useCart();
 
-  // calculate total price
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   return(

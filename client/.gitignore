@@ -23,8 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local secrets stay out of git, but the template is committed so a fresh
-# clone can run `cp .env.example .env`.
+# Environment files (keep the template)
 .env
 .env.*
 !.env.example

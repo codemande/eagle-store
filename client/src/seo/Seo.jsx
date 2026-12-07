@@ -2,13 +2,6 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, absoluteUrl } from "./site";
 
-// Sets the page title, description, social preview tags (Open Graph and
-// Twitter), canonical link and optional structured data (JSON-LD) for the
-// current page. Put one <Seo /> in each page. It renders nothing.
-//
-//   <Seo title="Shop" description="..." />
-//   <Seo title={product.name} image={product.image} type="product" jsonLd={{...}} />
-//   <Seo title="My Orders" noindex />   // private pages stay out of Google
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
   if (!el) {

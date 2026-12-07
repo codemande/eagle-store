@@ -11,7 +11,6 @@ const Dashboard = () => {
   }
 
   if (!user) {
-    // if not logged in, redirect or show message
     return (
       <div>
         <p>Not logged in. <a href="/login">Login here</a></p>

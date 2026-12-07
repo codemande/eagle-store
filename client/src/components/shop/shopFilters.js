@@ -1,6 +1,5 @@
-// The shop's filter and sort options. They live in the address bar
-// (/shop?category=indoor&price=80-100&sort=price-asc&search=fern), so any
-// filtered view can be bookmarked or shared.
+// Filters live in the URL so any view can be bookmarked or shared,
+// e.g. /shop?category=indoor&price=80-100&sort=price-asc&search=fern
 
 export const CATEGORY_OPTIONS = [
   { value: "", label: "All plants" },
@@ -26,7 +25,7 @@ export const SORT_OPTIONS = [
 
 const valid = (options, value) => (options.some((o) => o.value === value) ? value : "");
 
-// Reads the address bar into clean filter values (unknown values are ignored).
+// Unknown values are ignored.
 export function readFilters(params) {
   return {
     search: (params.get("search") || "").trim(),
@@ -36,7 +35,6 @@ export function readFilters(params) {
   };
 }
 
-// What the API needs for those filters.
 export function toApiQuery({ search, category, price, sort }) {
   const range = PRICE_OPTIONS.find((o) => o.value === price) || {};
   return {

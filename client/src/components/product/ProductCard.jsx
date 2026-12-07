@@ -9,8 +9,7 @@ import WishlistButton from "./WishlistButton";
 import { stockStatus, formatPrice, categoryLabel } from "./productUtils";
 import "./Product.css";
 
-// One plant in a grid: photo, stock label, wishlist heart, quick add to cart,
-// name, rating and price. Used on the shop, home and wishlist pages.
+
 function ProductCard({ product }) {
   const { cart, addToCart } = useCart();
   const { showNotice } = useContext(AuthContext);
@@ -78,7 +77,6 @@ export function ProductCardSkeleton() {
   );
 }
 
-// Grid wrapper so every page lays cards out the same way.
 export function ProductGrid({ children, className = "", ...rest }) {
   return (
     <div className={`pgrid ${className}`} {...rest}>

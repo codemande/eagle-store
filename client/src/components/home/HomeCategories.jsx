@@ -1,10 +1,7 @@
 import { Link } from "react-router-dom";
 import "./styles/HomeCategories.css";
 
-// Each tile opens the shop already filtered, using the same address-bar
-// filters as the shop page (see components/shop/shopFilters.js). Products
-// only have an indoor/outdoor category, so Succulents and Desert Bloom use
-// the shop search instead.
+// Products only have indoor/outdoor categories, so some tiles link to a search.
 const CATEGORIES = [
   { name: "House Plants", to: "/shop?category=indoor", image: "/images/products/house-plant.jpg", alt: "house plants" },
   { name: "Outdoor Plants", to: "/shop?category=outdoor", image: "/images/products/outdoor-plant.jpg", alt: "outdoor plants" },

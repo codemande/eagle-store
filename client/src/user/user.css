@@ -53,7 +53,7 @@
   font-weight: 500;
 }
 
-/* --- Phones and tablets: stack the menu above the content --- */
+/* Small screens: stack the menu above the content */
 .user-detail-card{
   border-color: var(--t-bd-dddddd);
   border-radius: 12px;

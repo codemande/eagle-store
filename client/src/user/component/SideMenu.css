@@ -10,7 +10,6 @@
 .sideMenu-container-item{
   padding: 30px 0 30px 25px;
   text-decoration: none;
-  /* color: hsla(95, 66%, 27%, 0.99); */
   color: var(--t-fg-000000);
 }
 
@@ -73,8 +72,7 @@
   transition: background-color 0.2s ease;
 }
 
-/* Phones and small tablets: the menu becomes one row of tabs you can swipe,
-   instead of a tall list above the page content. */
+/* Small screens: horizontally scrollable tab row */
 @media (max-width: 900px){
   .sideMenu-container,
   .orders-layout .sideMenu-container{

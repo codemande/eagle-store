@@ -5,9 +5,7 @@ import { uploadProductImage } from "../../services/adminService";
 const MAX_MB = 5;
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-// Photo picker for the product form: click or drag a photo in, it uploads
-// straight away (to Supabase Storage, through the server) and shows a preview.
-// `value` is the photo's address; `onChange` gets the new address.
+// Uploads immediately (via the API to Supabase Storage). `value` is the image URL.
 function ImageUpload({ value, onChange, onBusyChange, error }) {
   const inputRef = useRef(null);
   const [progress, setProgress] = useState(null); // null = not uploading
@@ -17,7 +15,7 @@ function ImageUpload({ value, onChange, onBusyChange, error }) {
   async function handleFile(file) {
     if (!file) return;
     setUploadError("");
-    // Quick checks here for a fast answer; the server checks again.
+    // Fast client-side check; the server validates again.
     if (!TYPES.includes(file.type)) {
       setUploadError("Please choose a JPG, PNG or WebP photo.");
       return;

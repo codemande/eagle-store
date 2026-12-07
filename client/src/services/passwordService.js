@@ -11,7 +11,7 @@ const fail = (error, fallback) => {
   return err;
 };
 
-// Always answers the same message, whether or not the email has an account.
+// Same response whether or not the account exists.
 export async function requestPasswordReset(email) {
   try {
     const res = await apiClient.post(`${AUTH}/forgot-password`, { email });
@@ -21,8 +21,7 @@ export async function requestPasswordReset(email) {
   }
 }
 
-// Resolves when the link is still good; throws (status 400/422) when it is
-// wrong, used or expired.
+// Throws (400/422) when the token is invalid, used or expired.
 export async function checkResetToken(token) {
   try {
     await apiClient.get(`${AUTH}/reset-password/${encodeURIComponent(token)}`);

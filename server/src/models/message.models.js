@@ -1,9 +1,7 @@
 import { supabase, fromRow } from "../db/supabase.js";
 import { ApiError } from "../utils/api-error.js";
 
-// Messages sent through the contact form (table contact_messages, see
-// supabase/contact-messages.sql). Only the server's secret key can read or
-// write them: Row Level Security is on with no policies.
+// contact_messages: RLS on with no policies, so only the server key has access.
 const TABLE = "contact_messages";
 
 const fail = (error) => {

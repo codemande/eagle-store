@@ -1,17 +1,13 @@
 import { useState, useEffect } from "react";
 import CartContext from "./CartContext";
 
-// Products from the API carry their id as `_id` (and also `id`).
-// Carts saved by older versions of the site may only have one of them,
-// so always read the id through this helper.
+// Older saved carts may only have `id` or `_id`.
 function getItemId(item) {
   const id = item?._id ?? item?.id;
   return id === undefined || id === null ? null : String(id);
 }
 
-// Turn whatever is in localStorage into a clean cart:
-// every item has `_id`, a number price and a whole-number qty of at least 1.
-// Broken entries are dropped and duplicates are merged.
+// Sanitise the stored cart: drop broken entries, merge duplicates, coerce price/qty.
 function normalizeCart(raw) {
   if (!Array.isArray(raw)) return [];
 
@@ -37,28 +33,24 @@ function loadCart() {
     const saved = localStorage.getItem("cart");
     return saved ? normalizeCart(JSON.parse(saved)) : [];
   } catch {
-    // Saved cart is not valid JSON: start fresh instead of crashing the page
+    // Corrupt JSON: start with an empty cart.
     return [];
   }
 }
 
 function CartProvider({ children }) {
-  // Load cart from localStorage (or start empty)
   const [cart, setCart] = useState(loadCart);
 
-  // Save cart to localStorage whenever it changes
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  //Add or increase product in Cart
   function addToCart(product, qty = 1) {
     const _id = getItemId(product);
     if (!_id) return;
     const amount = Math.max(1, Math.floor(Number(qty) || 1));
 
     setCart((prev) => {
-      //if product already exist in cart
       const existing = prev.find((item) => item._id === _id);
       if (existing) {
         return prev.map((item) =>
@@ -66,18 +58,16 @@ function CartProvider({ children }) {
         );
       }
 
-      //if product do not exist
       return [...prev, { ...product, _id, price: Number(product.price), qty: amount }];
     });
   }
 
-  //Remove from cart
   function removeFromCart(id) {
     const _id = String(id);
     setCart((prev) => prev.filter((item) => item._id !== _id));
   }
 
-  //Update quantity directly (0 or less removes the item)
+  // A quantity of 0 or less removes the item.
   function updateQty(id, qty) {
     const _id = String(id);
     const amount = Math.floor(Number(qty));
@@ -91,7 +81,6 @@ function CartProvider({ children }) {
     );
   }
 
-  //Clear cart
   function clearCart() {
     setCart([]);
     localStorage.removeItem("cart");

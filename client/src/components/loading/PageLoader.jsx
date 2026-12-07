@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { startLoading, stopLoading } from "../../services/loadingBus";
 
-// Shown while a page's code is downloading (first visit to that page).
 function PageLoader() {
   useEffect(() => {
     startLoading();

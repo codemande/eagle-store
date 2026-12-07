@@ -1,9 +1,4 @@
-// Payment settings, read from server/.env.
-//
-// With STRIPE_SECRET_KEY set (a TEST key, sk_test_...), checkout sends the
-// shopper to Stripe's hosted payment page. Without it the store still works:
-// orders go through a clearly labelled "demo payment" step instead, so the
-// site never breaks just because Stripe isn't set up.
+// Stripe Checkout when STRIPE_SECRET_KEY is set; otherwise the built-in demo payment step.
 
 let stripeClient = null;
 let stripeLoadFailed = false;
@@ -13,7 +8,6 @@ const clean = (value) => String(value ?? "").trim().replace(/^["']|["']$/g, "");
 export const stripeSecretKey = () => clean(process.env.STRIPE_SECRET_KEY);
 export const stripeWebhookSecret = () => clean(process.env.STRIPE_WEBHOOK_SECRET);
 
-// "stripe" when a usable secret key is set, otherwise "demo".
 export const paymentMode = () => {
   const key = stripeSecretKey();
   if (!key || stripeLoadFailed) return "demo";
@@ -22,8 +16,7 @@ export const paymentMode = () => {
 
 export const isLiveKey = () => /^(sk|rk)_live_/.test(stripeSecretKey());
 
-// Loads the Stripe library only when it is needed, so a missing
-// `npm install` or a missing key never stops the server from starting.
+// Lazy import so a missing package or key never prevents startup.
 export const getStripe = async () => {
   if (paymentMode() !== "stripe") return null;
   if (stripeClient) return stripeClient;
@@ -42,7 +35,7 @@ export const getStripe = async () => {
   }
 };
 
-// Logged once at startup so the developer can see which mode is on.
+// Logged once at startup.
 export const describePaymentMode = () => {
   const key = stripeSecretKey();
   if (!key) {
@@ -59,8 +52,7 @@ export const describePaymentMode = () => {
   return parts.join(" ");
 };
 
-// The website address Stripe sends shoppers back to after paying.
-// CLIENT_URL may list several sites; the first one is used.
+// Stripe return URL: the first CLIENT_URL.
 export const clientBaseUrl = () => {
   const first = (process.env.CLIENT_URL || "")
     .split(",")
@@ -71,6 +63,6 @@ export const clientBaseUrl = () => {
 
 export const CURRENCY = "usd";
 
-// Money is handled in cents (whole numbers) to avoid rounding errors.
+// Integer cents to avoid floating-point rounding.
 export const toCents = (amount) => Math.round(Number(amount) * 100);
 export const fromCents = (cents) => Number((cents / 100).toFixed(2));

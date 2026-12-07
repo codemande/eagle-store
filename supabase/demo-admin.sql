@@ -1,18 +1,6 @@
--- "Try the admin demo": creates the shared READ-ONLY demo admin account.
--- Supabase dashboard > SQL Editor > New query > paste > Run. Safe to run again.
---
--- What it does:
---   1. Lets users.role be 'demo_admin' as well as 'user' and 'admin'.
---   2. Creates demo-admin@eaglestore.example with role 'demo_admin'.
---      Its password hash belongs to a random secret that was thrown away, so
---      nobody can log in to it with a password. Visitors get in only through
---      the "Try the admin demo" button, and only while the server has
---      ENABLE_DEMO_ADMIN=true.
---   3. The server refuses every change this account tries (products, photos,
---      orders, reviews, emails) and masks customer details it can see.
---
--- If you set DEMO_ADMIN_EMAIL on the server to another address, change the
--- email below to match (lowercase). Leaving both as they are is simplest.
+-- Creates the read-only demo admin used by "Try the admin demo". Idempotent.
+-- The password hash is for a discarded random secret, so password login is impossible.
+-- Keep the email in sync with DEMO_ADMIN_EMAIL if you change it.
 
 alter table public.users drop constraint if exists users_role_check;
 alter table public.users
@@ -34,8 +22,8 @@ on conflict (email) do update
       forgot_password_token = null,
       forgot_password_expiry = null;
 
--- Check: should show one row with role demo_admin.
+-- Verify
 select email, fullname, role from public.users where role = 'demo_admin';
 
--- To remove the demo account later (also set ENABLE_DEMO_ADMIN=false):
+-- To remove (and set ENABLE_DEMO_ADMIN=false):
 --   delete from public.users where email = 'demo-admin@eaglestore.example';

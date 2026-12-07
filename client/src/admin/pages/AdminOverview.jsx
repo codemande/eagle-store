@@ -6,7 +6,7 @@ import { formatDate, formatMoney } from "../../components/orders/orderFormat";
 import { listAllOrders, listProducts } from "../../services/adminService";
 import { ErrorState, LoadingRows } from "../components/States";
 
-// Orders that brought in money (paid, and anything after paid except cancelled).
+// Revenue counts paid, shipped and delivered orders.
 const EARNING = ["paid", "shipped", "delivered"];
 
 function AdminOverview() {

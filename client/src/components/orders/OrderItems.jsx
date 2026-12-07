@@ -1,7 +1,6 @@
 import { formatMoney } from "./orderFormat";
 import "./Orders.css";
 
-// Line items + totals of one order, as saved on the server.
 function OrderItems({ order }) {
   return (
     <div className="order-items">

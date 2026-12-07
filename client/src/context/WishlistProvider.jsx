@@ -8,7 +8,6 @@ import {
   mergeWishlist,
 } from "../services/wishlistService";
 
-// Where a guest's wishlist lives (a list of product ids).
 const STORAGE_KEY = "wishlist";
 
 function readLocal() {
@@ -26,13 +25,12 @@ function writeLocal(ids) {
     if (ids.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
-    // Storage blocked (private mode): the wishlist just lasts for this visit.
+    // Storage may be blocked (private mode).
   }
 }
 
-// Logged out: hearts are saved in this browser.
-// Logged in:  hearts are saved to the account (Supabase). Plants saved as a
-//             guest are moved into the account right after logging in.
+// Guests: stored in localStorage. Members: stored on the account;
+// guest items are merged in after login.
 function WishlistProvider({ children }) {
   const { user, loading: authLoading, showNotice } = useContext(AuthContext);
   const userId = user?._id || null;
@@ -41,7 +39,6 @@ function WishlistProvider({ children }) {
   const [ready, setReady] = useState(false);
   const guestHintShown = useRef(false);
 
-  // Load the right list whenever the logged-in user changes.
   useEffect(() => {
     if (authLoading) return;
     let cancelled = false;
@@ -62,7 +59,7 @@ function WishlistProvider({ children }) {
         setIds(serverIds);
       } catch (err) {
         if (cancelled) return;
-        // Keep showing what we had; the account list couldn't be reached.
+        // Keep the current list if the request fails.
         setIds(local);
         console.error(err);
       } finally {

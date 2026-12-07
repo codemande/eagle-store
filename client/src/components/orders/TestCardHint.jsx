@@ -1,8 +1,7 @@
 import { CreditCard } from "lucide-react";
 import "./Orders.css";
 
-// Shown on the checkout and demo payment pages. This store is a demo:
-// payments run in Stripe TEST mode (or the built-in demo step), never real money.
+// Payments run in Stripe test mode or the built-in demo step; no real money.
 function TestCardHint({ mode }) {
   return (
     <div className="test-card-hint" role="note">

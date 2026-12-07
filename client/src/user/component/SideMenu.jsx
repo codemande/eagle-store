@@ -13,7 +13,7 @@ function SideMenu() {
 
   async function handleLogout(event) {
     event.preventDefault();
-    // Home first, so the members-only Account page doesn't bounce to /login.
+    // Navigate home first so the members-only page doesn't redirect to /login.
     navigate("/");
     await logout();
   }

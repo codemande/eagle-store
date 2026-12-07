@@ -64,7 +64,6 @@ function ShopProduct() {
     };
   }, [search, category, price, sort, reloadKey]);
 
-  // Changes one filter in the address bar and keeps the others.
   const setFilter = useCallback(
     (name, value) => {
       const next = new URLSearchParams(params);

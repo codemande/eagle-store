@@ -12,9 +12,8 @@ import useCart from "../context/useCart";
 import "../components/orders/Orders.css";
 import Seo from "../seo/Seo";
 
-// Stripe (or the demo payment page) sends the shopper here after paying.
-// The server double-checks the payment with Stripe before showing "paid".
-// Stripe can take a moment, so a still-pending order is checked a few times.
+// The server verifies the payment with Stripe; pending orders are re-checked
+// a few times because confirmation can lag.
 const RETRIES = 4;
 const RETRY_MS = 2000;
 
@@ -52,7 +51,7 @@ function OrderSuccess() {
     };
   }, [id, sessionId]);
 
-  // Empty the cart only once the payment is confirmed.
+  // Clear the cart only after payment is confirmed.
   useEffect(() => {
     if (order && order.status !== "pending" && order.status !== "cancelled" && !cleared.current) {
       cleared.current = true;

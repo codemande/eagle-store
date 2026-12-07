@@ -2,7 +2,7 @@ import { supabase } from "../db/supabase.js";
 import { ApiError } from "../utils/api-error.js";
 
 const TABLE = "wishlist_items";
-// A wishlist bigger than this is almost certainly a script, not a shopper.
+// Guard against scripted abuse.
 export const WISHLIST_MAX = 200;
 
 const fail = (error, message = "Database error") => {
@@ -16,7 +16,6 @@ const fail = (error, message = "Database error") => {
   throw new ApiError(500, `${message}: ${error.message}`);
 };
 
-// The user's saved product ids, newest first.
 export const listWishlist = async (userId) => {
   const { data, error } = await supabase
     .from(TABLE)
@@ -28,12 +27,12 @@ export const listWishlist = async (userId) => {
   return data.map((row) => row.product_id);
 };
 
-// Adds products (ignores ones already saved and ids that are not products).
+// Ignores duplicates and unknown ids.
 export const addToWishlist = async (userId, productIds) => {
   const unique = [...new Set(productIds)];
   if (unique.length === 0) return listWishlist(userId);
 
-  // Only real products: an old guest wishlist may hold deleted ones.
+  // A guest wishlist may reference deleted products.
   const { data: products, error: productError } = await supabase
     .from("products")
     .select("id")

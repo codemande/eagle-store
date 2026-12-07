@@ -9,7 +9,7 @@ import { requestPasswordReset } from "../services/passwordService";
 
 function ForgotPassword() {
   const location = useLocation();
-  // The login page passes along the email that was already typed.
+  // Prefill the email typed on the login page.
   const [email, setEmail] = useState(typeof location.state?.email === "string" ? location.state.email : "");
   const [fieldError, setFieldError] = useState("");
   const [error, setError] = useState("");

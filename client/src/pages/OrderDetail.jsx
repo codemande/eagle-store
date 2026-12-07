@@ -32,7 +32,7 @@ function OrderDetail() {
       .catch((err) => setError(err.message));
   }, [id]);
 
-  // A pending order can be paid again (e.g. the Stripe page was closed).
+  // Pending orders can be paid again.
   async function handlePay() {
     setPaying(true);
     setError("");

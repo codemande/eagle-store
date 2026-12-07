@@ -9,10 +9,8 @@ const PERKS = [
   { icon: Sprout, text: "Healthy plants, packed with care" },
 ];
 
-// Shared frame for the log in, sign up and password pages: a slim top bar,
-// a brand panel (desktop) and the form card. The form goes first in the
-// page so screen readers and keyboards reach it straight away; CSS puts the
-// brand panel on the left.
+// The form comes first in the DOM for keyboard and screen-reader users;
+// CSS places the brand panel on the left.
 function AuthLayout({ brandTitle, brandText, children }) {
   return (
     <div className="auth-page">

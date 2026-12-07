@@ -2,8 +2,7 @@ import multer from "multer";
 import { ApiError } from "../utils/api-error.js";
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "../utils/storage.js";
 
-// Reads ONE photo (form field "image") into memory. Nothing touches the
-// server's disk; utils/storage.js sends it straight to Supabase Storage.
+// Single "image" file kept in memory; utils/storage.js uploads it to Supabase.
 const imageUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 5, parts: 6 },
@@ -15,7 +14,7 @@ const imageUpload = multer({
   },
 }).single("image");
 
-// Wraps multer so its errors get the API's usual JSON shape and a clear message.
+// Converts multer errors to ApiErrors.
 export const uploadSingleImage = (req, res, next) => {
   imageUpload(req, res, (err) => {
     if (!err) return next();

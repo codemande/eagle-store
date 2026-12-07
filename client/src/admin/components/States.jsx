@@ -1,6 +1,5 @@
 import { AlertCircle, RotateCw } from "lucide-react";
 
-// Shared loading / error blocks for the admin pages.
 export function LoadingRows({ rows = 5, label = "Loading..." }) {
   return (
     <div className="adm-skeleton" role="status" aria-label={label}>

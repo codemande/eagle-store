@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { onLoadingChange } from "../../services/loadingBus";
 
-// Thin green bar across the top of the page while data or a page is loading.
-// It only appears if loading takes longer than 150 ms, so fast requests
-// don't make it flicker.
+// Only appears after 150 ms so fast requests don't flicker.
 function TopProgress() {
   const [state, setState] = useState("idle"); // idle | active | done
   const showTimer = useRef(null);
@@ -13,7 +11,7 @@ function TopProgress() {
     return onLoadingChange((count) => {
       if (count > 0) {
         clearTimeout(hideTimer.current);
-        // Already showing (or finishing): keep going without a restart.
+        // Already visible: continue without restarting.
         setState((s) => (s === "idle" ? s : "active"));
         if (!showTimer.current) {
           showTimer.current = setTimeout(() => setState("active"), 150);

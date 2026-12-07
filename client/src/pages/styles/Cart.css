@@ -1,4 +1,4 @@
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .cart-mobile-footer{
     display: none;

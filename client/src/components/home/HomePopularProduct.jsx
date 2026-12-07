@@ -3,7 +3,7 @@ import "./styles/DisplayProduct.css";
 import { getProducts } from "../../services/productService";
 import ProductCard, { ProductCardSkeleton, ProductGrid } from "../product/ProductCard";
 
-// Home page row of 3 plants: the first 3 in the shop's featured order.
+// First 3 products in featured order.
 function HomePopularProduct() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);

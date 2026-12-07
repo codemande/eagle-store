@@ -1,4 +1,4 @@
-/* Admin dashboard. Every class starts with "adm-" so nothing leaks into the shop. */
+/* Admin dashboard. All classes are prefixed "adm-". */
 :root{
   --adm-green: #4a891c;
   --adm-green-dark: #3a6e14;
@@ -15,7 +15,7 @@
   --adm-sidebar: 248px;
 }
 
-/* ------------------------------------------------------------ shell */
+/* Shell */
 .adm-shell{
   display: flex;
   min-height: 100vh;
@@ -97,7 +97,7 @@
 
 .adm-main{ flex: 1; min-width: 0; }
 
-/* "Demo mode: read-only" banner (shared demo admin account) */
+/* Read-only demo banner */
 .adm-demo-banner{
   position: sticky;
   top: 0;
@@ -142,7 +142,7 @@
 .adm-link{ display: inline-flex; align-items: center; gap: 4px; color: var(--adm-green-dark); text-decoration: none; font-size: 14px; font-weight: 500; }
 .adm-link:hover{ text-decoration: underline; }
 
-/* ------------------------------------------------------------ buttons */
+/* Buttons */
 .adm-btn{
   display: inline-flex;
   align-items: center;
@@ -186,7 +186,7 @@
 .adm-icon-btn:hover{ background: var(--adm-green-soft); color: var(--adm-green-dark); }
 .adm-icon-btn--danger:hover{ background: var(--adm-danger-soft); color: var(--adm-danger); }
 
-/* ------------------------------------------------------------ cards and stats */
+/* Cards and stats */
 .adm-card{
   background: var(--adm-surface);
   border: 1px solid var(--adm-border);
@@ -250,7 +250,7 @@
 .adm-recent-main small{ color: var(--adm-muted); font-size: 13px; }
 .adm-recent-total{ text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
 
-/* ------------------------------------------------------------ toolbar */
+/* Toolbar */
 .adm-toolbar{ display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .adm-search{
   flex: 1;
@@ -303,7 +303,7 @@
 }
 .adm-tabs button.is-active .adm-tab-count{ background: rgba(255,255,255,0.18); color: white; }
 
-/* ------------------------------------------------------------ tables */
+/* Tables */
 .adm-table-wrap{ overflow-x: auto; margin: 0 -20px -20px; }
 .adm-table{ width: 100%; border-collapse: collapse; font-size: 15px; }
 .adm-table th{
@@ -390,7 +390,7 @@
 .adm-order-detail .order-items-row{ font-size: 15px; margin: 8px 0; }
 .adm-order-detail .order-items-total{ font-size: 16px; }
 
-/* ------------------------------------------------------------ states */
+/* States */
 .adm-state{
   display: flex; flex-direction: column; align-items: center; gap: 12px;
   padding: 48px 20px;
@@ -442,7 +442,7 @@
 .adm-fullpage h1{ color: var(--adm-text); font-size: 26px; font-weight: 600; }
 .adm-fullpage-icon{ color: var(--adm-danger); }
 
-/* ------------------------------------------------------------ dialog */
+/* Dialog */
 .adm-dialog-backdrop{
   position: fixed; inset: 0; z-index: 900;
   display: grid; place-items: center;
@@ -470,7 +470,7 @@
 @keyframes adm-fade{ from{ opacity: 0; } }
 @keyframes adm-pop{ from{ opacity: 0; transform: translateY(8px) scale(0.98); } }
 
-/* ------------------------------------------------------------ form */
+/* Form */
 .adm-form-grid{ display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 24px; }
 .adm-form-grid .adm-card{ margin-bottom: 0; }
 .adm-form.is-loading .adm-card{ opacity: 0.55; pointer-events: none; }
@@ -479,8 +479,7 @@
 .adm-field label{ font-size: 14px; font-weight: 500; }
 .adm-required{ color: var(--adm-danger); }
 .adm-hint{ font-size: 12px; color: var(--adm-muted); }
-/* The shop's checkout styles set a height and margin on every <input>
-   (CheckoutForm.css); undo that inside the dashboard. */
+/* Undo the global input height/margin from CheckoutForm.css. */
 .adm-shell input, .adm-shell textarea, .adm-shell select{ margin: 0; height: auto; }
 .adm-shell label{ margin: 0; }
 .adm-field input, .adm-field input:focus, .adm-field textarea, .adm-field textarea:focus{ padding: 10px 12px; }
@@ -578,7 +577,7 @@
 }
 .adm-form-bar{ display: flex; justify-content: flex-end; gap: 10px; }
 
-/* ------------------------------------------------------------ responsive */
+/* Responsive */
 @media (max-width: 1024px){
   .adm-stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-order-detail{ grid-template-columns: 1fr; gap: 16px; }

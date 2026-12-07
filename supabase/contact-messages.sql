@@ -1,13 +1,5 @@
--- Eagle Store: contact form messages.
--- Run this once in the Supabase dashboard: SQL Editor > New query > paste > Run.
--- It is safe to run again: every statement uses IF NOT EXISTS.
--- (schema.sql and npm run db:setup include this table too.)
---
--- Same access model as the other tables: Row Level Security is on with NO
--- policies, so the public key can read or write nothing. Only the server's
--- secret key (service_role) can, through POST /api/v1/contact.
--- Read the messages in Table Editor > contact_messages (they are also emailed
--- to CONTACT_TO_EMAIL when Brevo is set up).
+-- Migration: contact_messages table (also included in schema.sql). Idempotent.
+-- RLS is enabled with no policies, so only the server key has access.
 
 create table if not exists public.contact_messages (
   id         uuid primary key default gen_random_uuid(),

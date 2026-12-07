@@ -71,7 +71,7 @@
   margin: 27px auto;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .footer-content{
     width: 90vw;

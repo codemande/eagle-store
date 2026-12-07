@@ -77,7 +77,7 @@ table th, tr, td {
   display: none;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .cartTable-container{
     padding-bottom: 17rem;

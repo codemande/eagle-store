@@ -12,8 +12,6 @@ import "../components/home/styles/ShopProduct.css";
 import "./styles/Wishlist.css";
 import Seo from "../seo/Seo";
 
-// Saved plants. Works for guests too (saved in this browser); logged-in
-// shoppers' hearts are kept on their account.
 function Wishlist() {
   const { ids, ready, isGuest } = useWishlist();
   const [products, setProducts] = useState([]);
@@ -21,7 +19,7 @@ function Wishlist() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
-  // The shop is small, so load every product once and pick the saved ones.
+  // The catalogue is small, so fetch all products and filter locally.
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -41,7 +39,7 @@ function Wishlist() {
     };
   }, [reloadKey]);
 
-  // Newest saved first; ids of deleted products are simply skipped.
+  // Newest first; deleted products are skipped.
   const saved = ids.map((id) => products.find((p) => p._id === id)).filter(Boolean);
   const busy = loading || !ready;
 

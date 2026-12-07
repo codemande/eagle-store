@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 
-// "Are you sure?" pop-up. Escape or a click outside cancels (unless busy).
 function ConfirmDialog({ open, title, message, confirmLabel = "Delete", cancelLabel = "Cancel", busy = false, tone = "danger", onConfirm, onCancel }) {
   const cancelRef = useRef(null);
 

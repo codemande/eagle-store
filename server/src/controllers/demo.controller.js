@@ -6,27 +6,23 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { cookieOptions } from "../utils/cookie-options.js";
 import { demoAdminEmail, demoSessionHours, isDemoEnabled, isDemoUser } from "../utils/demo.js";
 
-// GET /api/v1/auth/demo-login  (public)
-// Tells the login page whether to show the "Try the admin demo" button.
+// GET /api/v1/auth/demo-login: whether the demo is enabled.
 export const getDemoStatus = (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, { enabled: isDemoEnabled() }, "Admin demo status"));
 };
 
-// POST /api/v1/auth/demo-login  (public, rate limited)
-// Logs the visitor in as the shared read-only demo admin. No password is
-// involved: the account has none that works. The session is a single
-// access-token cookie (no refresh token), so nothing is written to the
-// database and many visitors can use the demo at the same time.
+// POST /api/v1/auth/demo-login
+// Issues an access-token cookie only (no refresh token, no DB write), so many
+// visitors can share the demo account.
 export const demoLogin = asyncHandler(async (req, res) => {
   if (!isDemoEnabled()) {
     throw new ApiError(404, "The admin demo is not available on this site");
   }
 
   const user = await findUserByEmail(demoAdminEmail());
-  // Only an account whose role is exactly "demo_admin" can be used. A real
-  // admin (or shopper) account behind DEMO_ADMIN_EMAIL is refused.
+  // Refuse anything but a demo_admin account, even if DEMO_ADMIN_EMAIL is misconfigured.
   if (!user || !isDemoUser(user)) {
     console.error(
       " ❌ Admin demo: no account with role 'demo_admin' for DEMO_ADMIN_EMAIL. " +
@@ -44,7 +40,6 @@ export const demoLogin = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    // Replaces any earlier login in this browser.
     .clearCookie("refreshToken", cookieOptions)
     .cookie("accessToken", accessToken, { ...cookieOptions, maxAge: hours * 60 * 60 * 1000 })
     .json(

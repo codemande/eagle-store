@@ -5,7 +5,6 @@ import "./styles/pages-section.css";
 import "./styles/NotFound.css";
 import Seo from "../seo/Seo";
 
-// Shown for any address the site does not know, and for products that do not exist.
 function NotFound() {
   return (
     <div className="pages-header-container">

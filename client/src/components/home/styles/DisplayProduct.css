@@ -109,7 +109,7 @@
   font-size: 15px;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .displayProduct-container{
     margin-top: 3.5rem;
@@ -130,7 +130,7 @@
     display: none;
   }
 } 
-/* Home rows use the shared product cards (components/product). */
+/* Shared product cards */
 .displayProduct-container .pgrid--three{
   width: min(1100px, 88vw);
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -150,7 +150,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Two per row on phones: the third card would sit alone. */
+  /* Two per row on phones */
   .displayProduct-container .pgrid--three > :nth-child(3){
     display: none;
   }

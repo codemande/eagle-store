@@ -38,7 +38,7 @@ html[data-theme="dark"] .home-fixture-content-icon{
   font-weight: 300;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
 
   .home-fixture-container{

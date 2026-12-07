@@ -2,8 +2,7 @@ import { FaQuoteLeft } from "react-icons/fa";
 import { Sprout } from "lucide-react";
 import "./styles/HomeTestimonies.css";
 
-// Sample testimonials for this demo store (the people and quotes are
-// illustrative). Swap in real ones as customers send them.
+// Sample testimonials for the demo store.
 const TESTIMONIALS = [
   {
     className: "homeTestimonies-first",

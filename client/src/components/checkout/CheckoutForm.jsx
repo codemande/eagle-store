@@ -24,7 +24,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NAME_PATTERN = /^[\p{L}][\p{L}\s.'-]*$/u;
 const PHONE_CHARS_PATTERN = /^\+?[\d\s()-]+$/;
 
-// Returns an error message for one field, or "" when the value is fine
 function validateField(name, rawValue) {
   const value = rawValue.trim();
 
@@ -67,7 +66,6 @@ function validateForm(form) {
   return errors;
 }
 
-// Fills the form from the logged-in account (the shopper can still edit it).
 function formFromUser(user) {
   if (!user) return EMPTY_FORM;
   return {
@@ -84,19 +82,17 @@ function CheckoutForm() {
 
   const navigate = useNavigate();
   const location = useLocation();
-  // Stripe sends the shopper back here with ?cancelled=<order id> if they
-  // close the payment page. Their cart is untouched.
+  // Stripe returns here with ?cancelled=<order id> when payment is abandoned.
   const cancelledOrderId = new URLSearchParams(location.search).get("cancelled");
 
   const [form, setForm] = useState(() => formFromUser(user));
   const [paymentMode, setPaymentMode] = useState(null);
   const [errors, setErrors] = useState({});
-  // A field only shows its error after the user has left it (or pressed Place Order)
   const [touched, setTouched] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  // The session is restored after the first render: fill the form once it is.
+  // The session restores after first render; prefill once it does.
   const prefilled = useRef(Boolean(user));
   useEffect(() => {
     if (user && !prefilled.current) {
@@ -114,8 +110,7 @@ function CheckoutForm() {
     getPaymentConfig().then((config) => setPaymentMode(config.mode));
   }, []);
 
-  // Back from Stripe without paying: cancel that unpaid order once, so it
-  // doesn't sit in "pending" and the shopper gets a "cancelled" email.
+  // Cancel the abandoned order once so it doesn't stay pending.
   const cancelSent = useRef(null);
   useEffect(() => {
     if (!cancelledOrderId || !user || cancelSent.current === cancelledOrderId) return;
@@ -133,7 +128,6 @@ function CheckoutForm() {
   function handleChange(e) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    // Re-check as they type once the field has been visited, so errors clear right away
     if (touched[name]) {
       setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
     }
@@ -145,15 +139,13 @@ function CheckoutForm() {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   }
 
-  // calculate total price
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (isSubmitting) return; // to prevent double submissions
+    if (isSubmitting) return;
     setSubmitError("");
 
-    // Never place an order for an empty cart
     if (!cart || cart.length === 0) {
       setSubmitError("Your cart is empty. Add something before placing an order.");
       return;
@@ -179,12 +171,11 @@ function CheckoutForm() {
     };
 
     try {
-      // The server saves the order as "pending" (with its own prices) and
-      // says where to pay: Stripe's checkout page, or the demo payment page.
-      // The cart is only emptied once the payment has gone through.
+      // The server prices the order and picks the payment step.
+      // The cart is only cleared after payment succeeds.
       const { payment } = await createOrder(cart, customer);
       goToPayment(payment, navigate);
-      // Stripe: the browser is now leaving the site, so keep the button disabled.
+      // Leaving for Stripe: keep the button disabled.
       if (payment?.mode !== "stripe") setIsSubmitting(false);
     } catch (err) {
       if (err.status === 401) {
@@ -220,7 +211,6 @@ function CheckoutForm() {
     );
   }
 
-  // Helper so every field gets the same error wiring
   function fieldProps(name) {
     const showError = touched[name] && errors[name];
     return {

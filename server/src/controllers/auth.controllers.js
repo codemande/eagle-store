@@ -35,7 +35,7 @@ const generateAccessAndRefreshTokens = async (userId) => {
 };
 
 const refreshAccessToken = asyncHandler(async (req, res) => {
-  // Cookie only: the refresh token is never readable by page scripts.
+  // httpOnly cookie only.
   const incomingRefreshToken = req.cookies?.refreshToken;
 
   if(!incomingRefreshToken){
@@ -70,17 +70,15 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   }
 })
 
-// Creates a reset link and emails it (through Brevo). The work happens after
-// the reply is sent, so the answer is the same, and takes the same time,
-// whether or not the email has an account: the form can't be used to find
-// out who is registered.
+// Responds before doing any work so the response and its timing are the same
+// whether or not the account exists (prevents account enumeration).
 const createAndSendResetLink = async (email) => {
   try {
     const user = await findUserByEmail(email);
-    // No reset emails for the shared read-only demo admin.
+    // The demo admin never receives reset emails.
     if (!user || user.role === "demo_admin") return;
 
-    // A new request replaces any older link: only the latest one works.
+    // A new request invalidates any earlier link.
     const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
     await updateUser(user.id, {
       forgotPasswordToken: hashedToken,
@@ -106,12 +104,11 @@ const forgotPasswordRequest = asyncHandler(async (req, res) => {
       )
     );
 
-  // Never rejects: errors are logged inside.
+  
   createAndSendResetLink(email);
 })
 
-// GET: lets the reset page say straight away when a link is old or used,
-// before the shopper types a new password. Reveals nothing else.
+// Lets the reset page reject a stale link before the user types a password.
 const checkResetToken = asyncHandler(async (req, res) => {
   const user = await findUserByValidToken("forgotPassword", hashToken(req.params.resetToken));
   if (!user) {
@@ -124,9 +121,8 @@ const resetForgotPassword = asyncHandler(async (req, res) => {
   const { resetToken } = req.params;
   const { newPassword } = req.body;
 
-  // One update that checks the token, sets the password, clears the token
-  // (single use) and logs out every device (a reset usually means the old
-  // password may have leaked).
+  // Atomically verifies and clears the token, sets the password and revokes
+  // all sessions.
   const user = await resetPasswordWithToken(hashToken(resetToken), newPassword);
 
   if(!user){

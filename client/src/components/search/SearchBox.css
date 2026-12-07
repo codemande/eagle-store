@@ -1,6 +1,4 @@
-/* Search box: header (on the dark hero), mobile menu and shop page.
-   Rules are scoped as ".search-box .x" so global input styles elsewhere
-   (e.g. the checkout form's `input { height; margin-bottom }`) can't leak in. */
+/* Scoped under .search-box so global input rules (CheckoutForm.css) don't leak in. */
 
 .search-box{
   --search-green: rgba(74, 137, 28, 0.99);
@@ -46,7 +44,7 @@
   padding: 0 4px;
 }
 
-/* Hide the browser's own clear (x) button; we draw our own. */
+/* Hide the native clear button */
 .search-box .search-box-input::-webkit-search-cancel-button,
 .search-box .search-box-input::-webkit-search-decoration{
   -webkit-appearance: none;
@@ -97,7 +95,7 @@
   outline-offset: 2px;
 }
 
-/* --- Header (desktop): glassy pill on the dark hero image --- */
+/* Header variant */
 .search-box--header{
   width: 230px;
   background-color: rgba(255, 255, 255, 0.12);
@@ -128,7 +126,7 @@
   box-shadow: 0 0 0 3px rgba(74, 137, 28, 0.45);
 }
 
-/* The header has no room for a text button: round icon button instead. */
+/* Icon-only submit button in the header */
 .search-box .search-box-submit--icon{
   display: flex;
   align-items: center;
@@ -142,7 +140,7 @@
   padding-left: 16px;
 }
 
-/* --- Mobile menu and shop page: white pill --- */
+/* Mobile menu and shop page variants */
 .search-box--mobile,
 .search-box--page{
   background-color: var(--t-bg-ffffff);

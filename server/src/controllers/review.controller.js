@@ -11,8 +11,7 @@ import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 
-// GET /api/v1/reviews?productId=...&page=1  (public)
-// Newest reviews first, 10 per page, plus the rating summary.
+// GET /api/v1/reviews?productId=&page=
 const getReviews = asyncHandler(async (req, res) => {
   const { productId } = req.query;
   const page = Number(req.query.page) || 1;
@@ -20,14 +19,13 @@ const getReviews = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, result, "Reviews fetched successfully"));
 });
 
-// GET /api/v1/reviews/mine?productId=...  (logged in)
-// The shopper's own review of a product, or null.
+// GET /api/v1/reviews/mine?productId=
 const getMyReview = asyncHandler(async (req, res) => {
   const review = await findUserReview(req.query.productId, req.user);
   return res.status(200).json(new ApiResponse(200, review, review ? "Your review" : "No review yet"));
 });
 
-// POST /api/v1/reviews  { productId, rating, body }  (logged in, one per product)
+// POST /api/v1/reviews (one per user per product)
 const createReview = asyncHandler(async (req, res) => {
   const { productId, rating, body } = req.body;
   if (!(await productExists(productId))) throw new ApiError(404, "Product not found");
@@ -36,10 +34,10 @@ const createReview = asyncHandler(async (req, res) => {
   return res.status(201).json(new ApiResponse(201, review, "Thanks! Your review is live."));
 });
 
-// PATCH /api/v1/reviews/:id  { rating?, body? }  (the review's author only)
+// PATCH /api/v1/reviews/:id (author only)
 const updateReview = asyncHandler(async (req, res) => {
   const row = await findReviewRow(req.params.id);
-  // Someone else's review looks the same as a missing one.
+  // Other users' reviews return 404.
   if (!row || row.user_id !== req.user._id) throw new ApiError(404, "Review not found");
 
   const { rating, body } = req.body;
@@ -50,7 +48,7 @@ const updateReview = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, review, "Your review was updated"));
 });
 
-// DELETE /api/v1/reviews/:id  (the author, or any admin)
+// DELETE /api/v1/reviews/:id (author or admin)
 const deleteReview = asyncHandler(async (req, res) => {
   const row = await findReviewRow(req.params.id);
   const isAdmin = req.user.role === "admin";

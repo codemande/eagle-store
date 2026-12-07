@@ -2,22 +2,13 @@ import helmet from "helmet";
 import cors from "cors";
 import { rateLimit } from "express-rate-limit";
 
-// ---------------------------------------------------------------------------
-// Security headers (helmet)
-// ---------------------------------------------------------------------------
-// This server only returns JSON, so helmet's defaults fit. The one change:
-// allow other sites (the Vercel client) to load files from this API, such as
-// product images, which helmet blocks by default.
+// Allow the client on another origin to load resources (e.g. images) from the API.
 export const securityHeaders = helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 });
 
-// ---------------------------------------------------------------------------
-// CORS: which websites may call this API with the login cookies
-// ---------------------------------------------------------------------------
-// CLIENT_URL can hold one URL or several separated by commas, for example:
-//   CLIENT_URL=http://localhost:5173,https://eagle-store.vercel.app
-// Outside production the Vite dev client (localhost:5173) is always allowed.
+// CORS: CLIENT_URL is a comma-separated list. The Vite dev server is always
+// allowed outside production.
 const normalize = (url) => url.trim().replace(/\/+$/, "");
 
 export const allowedOrigins = () => {
@@ -34,9 +25,7 @@ export const allowedOrigins = () => {
 export const corsMiddleware = () => {
   const origins = allowedOrigins();
   return cors({
-    // Requests with no Origin header (curl, Postman, server-to-server) are
-    // allowed; browsers always send one, and only the listed sites get the
-    // CORS headers that let a page read the response.
+    // No Origin (curl, server-to-server) is allowed; browsers always send one.
     origin: (origin, callback) => {
       if (!origin || origins.includes(normalize(origin))) return callback(null, true);
       return callback(null, false);
@@ -47,11 +36,7 @@ export const corsMiddleware = () => {
   });
 };
 
-// ---------------------------------------------------------------------------
-// Rate limits
-// ---------------------------------------------------------------------------
-// Counted per visitor IP address. Each limit answers with HTTP 429 and the
-// same JSON shape as other errors: { success: false, message, errors }.
+// Rate limits (per IP). 429 responses use the standard error JSON shape.
 const limiter = ({ windowMinutes, max, message, ...rest }) =>
   rateLimit({
     windowMs: windowMinutes * 60 * 1000,
@@ -64,15 +49,14 @@ const limiter = ({ windowMinutes, max, message, ...rest }) =>
     ...rest,
   });
 
-// Every /api/v1 request: generous, just stops floods and scrapers.
+// Global limit: stops floods and scrapers.
 export const apiLimiter = limiter({
   windowMinutes: 15,
   max: 300,
   message: "Too many requests. Please slow down and try again in a few minutes.",
 });
 
-// Login: only failed attempts count, so a real user is never locked out by
-// logging in normally, but password guessing is stopped after 10 misses.
+// Only failed logins count, so normal use never locks anyone out.
 export const loginLimiter = limiter({
   windowMinutes: 15,
   max: 10,
@@ -86,7 +70,7 @@ export const registerLimiter = limiter({
   message: "Too many accounts created from this network. Please try again in an hour.",
 });
 
-// Forgot password sends an email, so keep it tight to stop email spam.
+// Sends email: keep tight.
 export const forgotPasswordLimiter = limiter({
   windowMinutes: 60,
   max: 5,
@@ -99,89 +83,79 @@ export const resetPasswordLimiter = limiter({
   message: "Too many password reset attempts. Please wait 15 minutes and try again.",
 });
 
-// Changing the password checks the old one, so it is another way to guess it.
+// Checks the current password, so it is a guessing vector too.
 export const changePasswordLimiter = limiter({
   windowMinutes: 15,
   max: 10,
   message: "Too many password change attempts. Please wait 15 minutes and try again.",
 });
 
-// Links in verification emails: stops guessing of verification tokens.
+// Prevents verification token guessing.
 export const verifyEmailLimiter = limiter({
   windowMinutes: 15,
   max: 20,
   message: "Too many verification attempts. Please wait 15 minutes and try again.",
 });
 
-// Resending the verification email also sends mail.
+// Sends email.
 export const emailLimiter = limiter({
   windowMinutes: 60,
   max: 5,
   message: "Too many emails requested. Please try again in an hour.",
 });
 
-// Refresh is called by the site on its own (page load, expired access token),
-// so this is looser than login but still stops token guessing.
+// Called automatically by the client, so looser than login.
 export const refreshLimiter = limiter({
   windowMinutes: 15,
   max: 60,
   message: "Too many session refresh requests. Please try again later.",
 });
 
-// Placing an order or starting a payment: plenty for a real shopper, but
-// stops scripts from filling the orders table or hammering Stripe.
+// Orders and payments: stops scripted order spam and Stripe abuse.
 export const orderLimiter = limiter({
   windowMinutes: 15,
   max: 20,
   message: "Too many checkout attempts. Please wait a few minutes and try again.",
 });
 
-// Admin photo uploads: each one is up to 5 MB of storage, so cap them.
+// Uploads are up to 5 MB each.
 export const uploadLimiter = limiter({
   windowMinutes: 15,
   max: 30,
   message: "Too many photo uploads. Please wait a few minutes and try again.",
 });
 
-// Writing, editing or deleting reviews: enough for a real shopper, but stops
-// review spam from scripts.
+// Review writes: stops scripted spam.
 export const reviewLimiter = limiter({
   windowMinutes: 15,
   max: 20,
   message: "Too many review changes. Please wait a few minutes and try again.",
 });
 
-// Contact form: anyone can send it and each message sends two emails, so
-// keep it tight to stop spam (a real visitor rarely writes more than once).
+// Public and sends two emails per message: keep tight.
 export const contactLimiter = limiter({
   windowMinutes: 60,
   max: 5,
   message: "You've sent several messages already. Please wait an hour, or email us directly.",
 });
 
-// "Try the admin demo" button: plenty for real visitors, stops scripts from
-// minting demo sessions in a loop.
+// Stops scripts from minting demo sessions in a loop.
 export const demoLoginLimiter = limiter({
   windowMinutes: 15,
   max: 20,
   message: "Too many demo logins from this network. Please wait a few minutes and try again.",
 });
 
-// Adding and removing wishlist items (hearts are clicked often, so it's loose).
+// Wishlist toggles are frequent, so this is loose.
 export const wishlistLimiter = limiter({
   windowMinutes: 15,
   max: 120,
   message: "Too many wishlist changes. Please wait a few minutes and try again.",
 });
 
-// ---------------------------------------------------------------------------
-// Proxy setting
-// ---------------------------------------------------------------------------
-// When the API runs behind a host's proxy (Render, Railway, Fly, etc.), the
-// visitor's real IP is in the X-Forwarded-For header. Without trusting the
-// proxy every visitor would share one IP and one rate limit. In development
-// nothing sits in front of the server, so the header is not trusted (it could
-// be faked to dodge the limits). Override with TRUST_PROXY (a number of hops).
+// Behind a proxy, X-Forwarded-For must be trusted or every visitor shares one
+// rate limit. Not trusted in development, where it could be spoofed.
+// TRUST_PROXY overrides the number of hops.
 export const trustProxySetting = () => {
   const raw = process.env.TRUST_PROXY;
   if (raw !== undefined && raw !== "") {

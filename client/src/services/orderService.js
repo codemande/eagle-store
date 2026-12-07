@@ -2,7 +2,6 @@ import apiClient from "./apiClient";
 
 const ORDERS = "/api/v1/orders";
 
-// Pulls the server's message out of a failed request, so pages can show it.
 const fail = (error, fallback) => {
   const message = error.response?.data?.message || fallback;
   const err = new Error(message);
@@ -10,7 +9,7 @@ const fail = (error, fallback) => {
   throw err;
 };
 
-// Which payment step to expect: { mode: "stripe" | "demo", testCard }
+// { mode: "stripe" | "demo", testCard }
 export const getPaymentConfig = async () => {
   try {
     const res = await apiClient.get("/api/v1/payments/config");
@@ -20,8 +19,7 @@ export const getPaymentConfig = async () => {
   }
 };
 
-// Sends only product ids and quantities; the server works out the prices.
-// Returns { order, payment: { mode, url } }.
+// Only ids and quantities are sent; the server prices the order.
 export const createOrder = async (cart, customer) => {
   try {
     const items = cart.map((item) => ({ productId: item._id, quantity: item.qty }));
@@ -50,7 +48,7 @@ export const getOrder = async (id) => {
   }
 };
 
-// Starts payment again for a pending order. Returns { order, payment }.
+// Restart payment for a pending order.
 export const payForOrder = async (id) => {
   try {
     const res = await apiClient.post(`${ORDERS}/${id}/pay`, {});
@@ -60,7 +58,7 @@ export const payForOrder = async (id) => {
   }
 };
 
-// After Stripe sends the shopper back: asks the server to check the payment.
+// Ask the server to verify the Stripe session after redirect.
 export const confirmPayment = async (id, sessionId) => {
   try {
     const res = await apiClient.post(`${ORDERS}/${id}/confirm-payment`, { sessionId });
@@ -70,9 +68,7 @@ export const confirmPayment = async (id, sessionId) => {
   }
 };
 
-// The shopper left the payment page without paying: cancels that unpaid
-// order (the server emails a "cancelled" note). Never throws: the checkout
-// page works the same either way.
+// Cancels an abandoned unpaid order. Never throws.
 export const cancelUnpaidOrder = async (id) => {
   try {
     const res = await apiClient.post(`${ORDERS}/${id}/cancel`, {});
@@ -82,7 +78,7 @@ export const cancelUnpaidOrder = async (id) => {
   }
 };
 
-// Demo mode only (no Stripe keys on the server).
+// Demo mode only (Stripe not configured).
 export const demoPay = async (id) => {
   try {
     const res = await apiClient.post(`${ORDERS}/${id}/demo-pay`, {});
@@ -92,10 +88,9 @@ export const demoPay = async (id) => {
   }
 };
 
-// Sends the browser to the payment step the server chose.
 export const goToPayment = (payment, navigate) => {
   if (payment?.mode === "stripe" && payment.url) {
-    window.location.assign(payment.url); // Stripe's hosted checkout page
+    window.location.assign(payment.url);
   } else if (payment?.url) {
     navigate(payment.url);
   }

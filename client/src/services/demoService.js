@@ -2,7 +2,7 @@ import apiClient from "./apiClient";
 
 const DEMO_PATH = "/api/v1/auth/demo-login";
 
-// Is the "Try the admin demo" button switched on (ENABLE_DEMO_ADMIN on the server)?
+// Whether ENABLE_DEMO_ADMIN is on.
 export const getDemoStatus = async () => {
   try {
     const res = await apiClient.get(DEMO_PATH);
@@ -12,7 +12,6 @@ export const getDemoStatus = async () => {
   }
 };
 
-// Logs in as the shared read-only demo admin. Resolves to the user object.
 export const startDemoSession = async () => {
   try {
     const res = await apiClient.post(DEMO_PATH, {});

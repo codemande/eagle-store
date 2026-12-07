@@ -1,23 +1,7 @@
--- Optional: sample reviews for the 7 original plants, so product pages and
--- the "Top rated" sort have something to show. Run AFTER shop-features.sql.
--- Supabase dashboard: SQL Editor > New query > paste > Run.
---
--- What it does
---   1. Adds 8 demo reviewer accounts (emails end in @reviews.eaglestore.example,
---      a reserved domain, so no email ever reaches a real person). Their
---      password is a hash of a random secret nobody knows, so nobody can log
---      in as them.
---   2. Adds 22 reviews (2 to 4 per plant, mostly 4 and 5 stars, a few 3s).
---      They show as "First L." like any other review. verified_purchase stays
---      false because these reviewers never placed an order.
---
--- Safe to run again: existing demo accounts are left alone and each review is
--- updated in place (one review per reviewer per plant), so nothing doubles.
--- A plant that was renamed or deleted (different slug) is simply skipped.
---
--- To remove everything this file added, run the two lines at the bottom.
+-- Optional sample reviews (run after shop-features.sql). Idempotent.
+-- Reviewer accounts use the reserved .example domain and cannot log in.
 
--- ------------------------------------------------------ demo reviewers
+-- Reviewers
 insert into public.users (email, fullname, phone, password_hash, role, is_email_verified)
 values
   ('amara.okafor@reviews.eaglestore.example',  'Amara Okafor',   '+1 555 0101 001', '$2b$10$SFDcBrdsu47bq9.AWAkXHOj8ku398BKeqTR1bHK5o0GQHPOunibb.', 'user', true),
@@ -30,8 +14,7 @@ values
   ('hannah.lee@reviews.eaglestore.example',    'Hannah Lee',     '+1 555 0101 008', '$2b$10$SFDcBrdsu47bq9.AWAkXHOj8ku398BKeqTR1bHK5o0GQHPOunibb.', 'user', true)
 on conflict do nothing;
 
--- ------------------------------------------------------------ reviews
--- (product slug, reviewer email, stars, text, days ago)
+-- Reviews: (product slug, reviewer email, stars, text, days ago)
 insert into public.reviews (product_id, user_id, rating, body, verified_purchase, created_at, updated_at)
 select p.id, u.id, r.rating, r.body, false,
        now() - make_interval(days => r.days_ago),
@@ -95,9 +78,6 @@ on conflict (product_id, user_id) do update
       body       = excluded.body,
       updated_at = excluded.updated_at;
 
--- ------------------------------------------------------------ remove
--- To take the demo reviews and reviewers out again, run these two lines
--- (reviews go with their reviewer, because of "on delete cascade"):
---
+-- To remove (reviews cascade with their reviewer):
 -- delete from public.users where email like '%@reviews.eaglestore.example';
 -- select count(*) as demo_users_left from public.users where email like '%@reviews.eaglestore.example';

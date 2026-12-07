@@ -1,8 +1,5 @@
-// Account emails: the password reset link, and the notice sent after a
-// password was changed. Same branded layout as the order emails, sent through
-// Brevo (utils/brevo.js). Without Brevo set up they are skipped and logged,
-// and in development the reset link is printed in the terminal so the flow
-// can still be tested.
+// Password reset and password-changed emails. Without Brevo, the reset link is
+// logged in development so the flow can still be tested.
 
 import { sendEmail, isEmailEnabled } from "./brevo.js";
 import { layout, escapeHtml, siteUrl, STORE_NAME, C } from "./order-emails.js";
@@ -11,9 +8,7 @@ const firstName = (user) => String(user?.fullname || "").trim().split(/\s+/)[0] 
 const ACCOUNT_FOOTER = () =>
   `You are getting this email because someone asked to reset the password of your ${STORE_NAME()} account.`;
 
-// Where the link in the email goes: the client's /reset-password/:token page.
-// FORGOT_PASSWORD_REDIRECT_URL wins when set (older .env files have it),
-// otherwise SITE_URL / the first CLIENT_URL.
+// FORGOT_PASSWORD_REDIRECT_URL, else SITE_URL (or the first CLIENT_URL) + /reset-password.
 export const resetPasswordUrl = (token) => {
   const custom = String(process.env.FORGOT_PASSWORD_REDIRECT_URL || "")
     .trim()
@@ -93,7 +88,6 @@ export const sendPasswordResetEmail = async (user, token, minutes) => {
   try {
     const url = resetPasswordUrl(token);
     if (!isEmailEnabled() && process.env.NODE_ENV !== "production") {
-      // Lets you test the reset flow on your computer before Brevo is set up.
       console.log(` 🔑 Password reset link for ${user.email} (dev only, email is off): ${url}`);
     }
     return await sendEmail({

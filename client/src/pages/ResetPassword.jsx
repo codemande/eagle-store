@@ -7,7 +7,7 @@ import { newPasswordError, focusFirstError, PASSWORD_MIN } from "../components/a
 import Seo from "../seo/Seo";
 import { checkResetToken, resetPassword } from "../services/passwordService";
 
-// Same rules as the server.
+// Mirrors the server rules.
 function validate(password, confirm) {
   const errors = {};
   const problem = newPasswordError(password);
@@ -19,7 +19,7 @@ function validate(password, confirm) {
 function ResetPassword() {
   const { token = "" } = useParams();
   const navigate = useNavigate();
-  // checking -> ready -> done, or invalid when the link is wrong/used/expired
+  // checking -> ready -> done | invalid
   const [stage, setStage] = useState("checking");
   const [linkError, setLinkError] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +31,7 @@ function ResetPassword() {
   const [doneMessage, setDoneMessage] = useState("");
   const passwordRef = useRef(null);
 
-  // Check the link first, so nobody types a new password into a dead link.
+  // Validate the token before showing the form.
   useEffect(() => {
     let cancelled = false;
     if (!/^[a-f0-9]{40}$/i.test(token)) {
@@ -43,7 +43,7 @@ function ResetPassword() {
       .then(() => { if (!cancelled) setStage("ready"); })
       .catch((err) => {
         if (cancelled) return;
-        // No answer from the server: let them try anyway rather than block them.
+        // Network error: show the form anyway rather than block the user.
         if (!err.status) { setStage("ready"); return; }
         setLinkError(err.message);
         setStage("invalid");

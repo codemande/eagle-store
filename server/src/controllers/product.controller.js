@@ -12,7 +12,6 @@ import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 
-// Create Product
 const createProduct = asyncHandler(async (req, res) => {
   const { name, description, price, image, category, stock, isFeatured, trackStock } = req.body;
 
@@ -42,12 +41,8 @@ const createProduct = asyncHandler(async (req, res) => {
     );
 });
 
-// Get all Products. Every option is optional:
-//   ?search=term (or ?query=term)  name, description or category contains it
-//   ?category=indoor|outdoor
-//   ?minPrice=80&maxPrice=100       inclusive price range
-//   ?sort=featured|newest|price-asc|price-desc|name|rating
-// Unknown values are ignored. Each product includes rating: { average, count }.
+// Query: search (or query), category, minPrice, maxPrice, sort.
+// Unknown values are ignored.
 const getAllProducts = asyncHandler(async(req, res) => {
   const products = await listProducts(parseProductQuery(req.query));
 
@@ -62,7 +57,6 @@ const getAllProducts = asyncHandler(async(req, res) => {
     );
 });
 
-// Get single product by slug
 const getSingleProduct = asyncHandler(async(req, res) => {
   const { slug } = req.params;
 
@@ -83,7 +77,6 @@ const getSingleProduct = asyncHandler(async(req, res) => {
     )
 })
 
-// Update Product
 const updateProduct = asyncHandler(async(req, res) => {
   const { id } = req.params;
 
@@ -98,7 +91,7 @@ const updateProduct = asyncHandler(async(req, res) => {
     throw new ApiError(404, "Product not found");
   }
 
-  // The photo was replaced: remove the old file from Supabase Storage.
+  // Remove the replaced image from storage.
   if (before.image && before.image !== product.image) {
     await deleteProductImage(before.image);
   }
@@ -114,7 +107,6 @@ const updateProduct = asyncHandler(async(req, res) => {
     );
 });
 
-// Delete product
 const deleteProduct = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
@@ -124,8 +116,7 @@ const deleteProduct = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Product not found");
   }
 
-  // Past orders keep their own copy of the name and price, so only the photo
-  // file is left to clean up.
+  // Orders keep a snapshot of name and price, so only the image needs cleanup.
   await deleteProductImage(product.image);
 
   return res
@@ -139,8 +130,7 @@ const deleteProduct = asyncHandler(async (req, res) => {
     );
 });
 
-// Upload a product photo (admin). multipart/form-data with one file in the
-// "image" field. Returns { url } to put in the product's image field.
+// Expects multipart/form-data with an "image" file. Returns { url }.
 const uploadImage = asyncHandler(async (req, res) => {
   const { url } = await uploadProductImage(req.file);
   return res

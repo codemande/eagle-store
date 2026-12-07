@@ -1,14 +1,14 @@
 :root{
-  /* SIZES*/
+  /* Sizes */
   --homeHeroText-container-height: 90%;
 
-  /* MARGINS */
+  /* Margins */
   --homeHeroText-wrap-margin-top: -50px;
 
-  /* FONT-SIZES */
+  /* Font-sizes */
   --homeHeroIntro-fontSize: 18px;
 
-  /* FONT-WEIGHTS */
+  /* Font-weights */
   --homeHeroIntro-fontWeight: 200;
 }
 
@@ -60,7 +60,7 @@
   background-color: hsla(95, 66%, 27%, 0.99);
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
 
   .homeHeroText-intro{

@@ -51,7 +51,7 @@
   text-align: center;
 }
 
-/* === MEDIA QUERIES === */
+/* Media queries */
 @media (max-width: 768px) {
   .pages-title-container{
     font-size: 2rem;

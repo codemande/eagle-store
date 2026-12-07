@@ -1,4 +1,4 @@
-// Brand icons come from react-icons, like the footer (lucide-react has no brand logos).
+// lucide-react has no brand logos, so these use react-icons.
 import { FaFacebook, FaYoutube, FaPinterest, FaInstagram } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { SOCIAL_LINKS, socialLabel } from "../../config/store";
@@ -27,7 +27,7 @@ function ContactSocials() {
                   {icon}
                 </a>
               ) : (
-                // Not a link yet: focusable so keyboard users get the tooltip too.
+                // Focusable so keyboard users get the tooltip.
                 <span className="es-social-tip es-social-tip--below" role="img" tabIndex={0} aria-label={label} data-tip={label}>
                   {icon}
                 </span>

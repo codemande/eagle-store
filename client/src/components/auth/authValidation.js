@@ -1,5 +1,4 @@
-// Form rules for the sign-in pages. They match the server's checks, so
-// people see the problem before the form is sent.
+// Mirrors the server's auth validators.
 
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX_BYTES = 72; // bcrypt only uses the first 72 bytes
@@ -20,8 +19,7 @@ export function newPasswordError(value) {
   return "";
 }
 
-// Same cleaning and pattern as the server: digits with an optional +,
-// 8 to 15 digits, not starting with 0 after the +.
+// Optional +, 8-15 digits, no leading 0 (same as the server).
 export function phoneError(value) {
   const cleaned = value.trim().replace(/[^\d+]/g, "");
   if (!cleaned) return "Please enter your phone number";
@@ -52,7 +50,6 @@ export function safeRedirect(from, fallback = "/") {
   return typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : fallback;
 }
 
-// Focus the first field with an error, in the order given.
 export function focusFirstError(errors, order) {
   const first = order.find((name) => errors[name]);
   if (first) document.getElementById(first)?.focus();
