@@ -128,6 +128,8 @@ When an order is paid, the buyer gets a confirmation email with the items, total
    Check the setup without placing an order: `npm run email:test -- you@example.com` (from `server/`) prints exactly what Brevo answered.
 4. For existing databases, run [`supabase/add-order-email-column.sql`](supabase/add-order-email-column.sql) once. It adds `orders.confirmation_sent_at`, which makes sure each confirmation is sent once even when the Stripe webhook and the return page confirm the payment at the same time.
 
+The emails use the store's own look: the plant logo, the green brand colours and the "EAGLE STORE" wordmark, with links back to the shop. Mail apps load the logo from the internet, so set `SITE_URL` to your live site (or `EMAIL_LOGO_URL` to any public https copy of the logo). On localhost the logo is left out and the wordmark shows on its own.
+
 Without a Brevo key the store works as before and logs `Email NOT sent` with the reason instead. An email failure never blocks a payment or a status change; it is only logged. Senders on free addresses like Gmail may land in spam: verifying your own domain in Brevo fixes that. If the log says Brevo blocked an IP address (common on Render, whose IPs change), allow it or turn IP blocking off under **Security > Authorised IPs** in Brevo.
 
 ## Deployment
