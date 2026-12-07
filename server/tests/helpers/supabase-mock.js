@@ -1,6 +1,6 @@
 // In-memory stand-in for server/src/db/supabase.js, used only by the tests.
 // It understands the small part of the supabase-js query builder this server
-// uses (select / insert / update / delete with eq, neq, gt, lt, is, in,
+// uses (select / insert / update / delete with eq, neq, gt, lt, gte, lte, is, in,
 // order, limit, single, maybeSingle), so the real controllers and models run
 // against it unchanged.
 import crypto from "node:crypto";
@@ -59,6 +59,8 @@ class Query {
   neq(col, val) { this.filters.push((r) => r[col] !== val); return this; }
   gt(col, val) { this.filters.push((r) => r[col] != null && r[col] > val); return this; }
   lt(col, val) { this.filters.push((r) => r[col] != null && r[col] < val); return this; }
+  gte(col, val) { this.filters.push((r) => r[col] != null && r[col] >= val); return this; }
+  lte(col, val) { this.filters.push((r) => r[col] != null && r[col] <= val); return this; }
   is(col, val) { this.filters.push((r) => (r[col] ?? null) === val); return this; }
   in(col, vals) { this.filters.push((r) => vals.includes(r[col])); return this; }
   order() { return this; }

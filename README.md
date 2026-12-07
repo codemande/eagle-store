@@ -1,5 +1,7 @@
 # Eagle Store
 
+[![CI](https://github.com/codemande/eagle-store/actions/workflows/ci.yml/badge.svg)](https://github.com/codemande/eagle-store/actions/workflows/ci.yml)
+
 A full-stack plant e-commerce app built with React, Express and Supabase. Shoppers can browse and filter the catalogue, leave reviews, keep a wishlist, pay with Stripe (test mode) and track their orders. Admins manage products and orders from a dedicated dashboard.
 
 - **Live demo:** _coming soon_ <!-- TODO after deploy: replace with the Vercel URL -->
@@ -46,7 +48,7 @@ The admin demo signs you in to a shared, read-only admin account. No sign-up is 
 - Light and dark themes that follow the system setting.
 - SEO: per-page meta tags, Open Graph, JSON-LD, and `sitemap.xml` and `robots.txt` generated at build time.
 - Security: httpOnly cookies, server-side role checks, Helmet, rate limiting and server-side validation.
-- API test suite that runs without a database or email account.
+- Automated tests (API, React components and a browser checkout run) on every push via GitHub Actions. None of them need a database or email account.
 
 ## Tech stack
 
@@ -68,11 +70,13 @@ Eagle-Store/
 │   ├── src/components/  Shared UI components
 │   ├── src/pages/       Route pages
 │   ├── src/services/    API client and service modules
+│   ├── e2e/             Playwright browser test
 │   └── vercel.json      SPA rewrites and the /api proxy
 ├── server/              Express API (/api/v1)
 │   ├── src/             Routes, controllers, models, middlewares, utils
 │   ├── scripts/         Database setup, seeding and email test scripts
 │   └── tests/           API tests (node:test)
+├── .github/workflows/   CI (GitHub Actions)
 ├── supabase/            Schema, migrations and optional demo data
 ├── docs/screenshots/    README images
 ├── render.yaml          Render Blueprint for the API
@@ -83,7 +87,7 @@ Eagle-Store/
 
 ### Prerequisites
 
-- Node.js 20.19 or newer
+- Node.js 22.12 or newer
 - A free [Supabase](https://supabase.com) project
 - Optional: [Stripe](https://dashboard.stripe.com/register) (test mode), [Brevo](https://www.brevo.com) for email, and a [Mailtrap](https://mailtrap.io) sandbox for the verification email
 
@@ -172,6 +176,8 @@ Sign up on the site, then run [`supabase/make-admin.sql`](supabase/make-admin.sq
 | `client/` | `npm run dev` | Start the Vite dev server |
 | `client/` | `npm run build` | Production build, including `sitemap.xml` and `robots.txt` |
 | `client/` | `npm run lint` | Run ESLint |
+| `client/` | `npm test` | Run the component and unit tests (Vitest) |
+| `client/` | `npm run e2e` | Run the browser checkout test (Playwright) |
 | `client/` | `npm run preview` | Preview the production build |
 | `server/` | `npm run dev` | Start the API with file watching |
 | `server/` | `npm start` | Start the API |
@@ -205,12 +211,15 @@ Email failures are logged and never block a payment or a status change. In devel
 
 ## Testing
 
-```bash
-cd server
-npm test
-```
+Every push and pull request to `main` runs the [CI workflow](.github/workflows/ci.yml): client lint, tests and build, the API tests, then the browser test. No secrets are needed.
 
-The tests start the real Express app against an in-memory Supabase mock and a fake Brevo API, so no database, keys or network access are needed. They cover the contact form, password reset, the read-only demo admin and the health check.
+| Suite | Command | What it covers |
+| --- | --- | --- |
+| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; password reset; read-only demo admin |
+| Client (Vitest + Testing Library) | `cd client && npm test` | Cart (add, update, remove, repairing old saved carts), shop filters in the URL, login and sign-up validation with accessible error messages, toast notifications |
+| Browser (Playwright) | `cd client && npm run e2e` | Shop, add to cart, log in, check out and pay with the demo payment |
+
+The API tests and the browser test run the real Express app against an in-memory Supabase mock and a fake Brevo API, so no database, keys or network access are needed. The browser test starts its own API on port 4101 and Vite on port 5174, so your dev servers can keep running. Before the first browser run, install Chromium once with `cd client && npx playwright install chromium`.
 
 ## Deployment
 
