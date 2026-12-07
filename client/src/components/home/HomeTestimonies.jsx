@@ -1,5 +1,4 @@
 import { FaQuoteLeft } from "react-icons/fa";
-import { Sprout } from "lucide-react";
 import "./styles/HomeTestimonies.css";
 
 // Sample testimonials for the demo store.
@@ -47,7 +46,6 @@ function HomeTestimonies() {
           <p className="homeTestimonies-title-p">
             Discover why plant lovers keep coming back to Eagle Store.
           </p>
-          <p className="homeTestimonies-note"><Sprout size={15} strokeWidth={2} aria-hidden="true" /> Sample stories from our demo store</p>
         </div>
 
         {TESTIMONIALS.map((t) => (
