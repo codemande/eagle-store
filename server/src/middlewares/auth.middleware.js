@@ -71,6 +71,11 @@ export const verifyAdmin = (req, res, next) => {
   return next(new ApiError(403, "Only admins can do this"));
 };
 
+// Use after verifyJWT, for pages the demo admin must not see at all (user
+// accounts). Unlike verifyAdmin, the demo admin is refused even for reads.
+export const verifyFullAdmin = (req, res, next) =>
+  req.user?.role === "admin" ? next() : next(new ApiError(403, "Only admins can do this"));
+
 // For public routes that do more for a logged-in visitor (the contact form
 // links the message to the account). Never rejects: a missing or bad token
 // just means "not logged in". The demo admin counts as not logged in.

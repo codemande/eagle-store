@@ -388,7 +388,14 @@ const productIdValidator = () => {
   ]
 };
 
+const userIdValidator = () => {
+  return [
+    param("id").isUUID().withMessage("User not found"),
+  ]
+};
+
 export {
+  userIdValidator,
   contactMessageValidator,
   inboxListValidator,
   inboxIdValidator,

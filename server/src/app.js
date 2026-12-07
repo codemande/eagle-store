@@ -47,6 +47,7 @@ import paymentRoutes from "./routes/payment.routes.js";
 import reviewRoutes from "./routes/review.routes.js";
 import wishlistRoutes from "./routes/wishlist.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
@@ -55,6 +56,7 @@ app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
 app.use("/api/v1/wishlist", wishlistRoutes);
 app.use("/api/v1/contact", contactRoutes);
+app.use("/api/v1/admin", adminRoutes);
 
 
 app.use(notFoundHandler);

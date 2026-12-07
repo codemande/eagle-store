@@ -3,6 +3,7 @@ import apiClient from "./apiClient";
 
 const PRODUCTS = "/api/v1/products";
 const ORDERS = "/api/v1/orders";
+const USERS = "/api/v1/admin/users";
 
 // Error with the server message, field errors and HTTP status.
 const fail = (error, fallback) => {
@@ -79,5 +80,23 @@ export const updateOrderStatus = async (id, status) => {
     return res.data.data;
   } catch (error) {
     return fail(error, "Could not change the order status.");
+  }
+};
+
+// Real admins only (the server refuses the demo admin).
+export const listUsers = async () => {
+  try {
+    const res = await apiClient.get(USERS);
+    return res.data.data.users;
+  } catch (error) {
+    return fail(error, "Could not load users.");
+  }
+};
+
+export const deleteUser = async (id) => {
+  try {
+    await apiClient.delete(`${USERS}/${id}`);
+  } catch (error) {
+    return fail(error, "Could not delete the user.");
   }
 };

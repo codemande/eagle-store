@@ -68,7 +68,8 @@ create index if not exists products_featured_idx
 
 create table if not exists public.orders (
   id               uuid primary key default gen_random_uuid(),
-  user_id          uuid not null references public.users (id) on delete restrict,
+  -- null once the customer's account is deleted (the order is kept)
+  user_id          uuid references public.users (id) on delete set null,
   status           text not null default 'pending'
                      check (status in ('pending', 'paid', 'shipped', 'delivered', 'cancelled')),
   subtotal         numeric(10, 2) not null default 0 check (subtotal >= 0),
@@ -101,6 +102,13 @@ alter table public.orders
   add column if not exists shipped_at timestamptz,
   add column if not exists delivered_at timestamptz,
   add column if not exists cancelled_at timestamptz;
+
+-- Older databases: keep orders when an account is deleted (delete-users.sql)
+alter table public.orders alter column user_id drop not null;
+alter table public.orders drop constraint if exists orders_user_id_fkey;
+alter table public.orders
+  add constraint orders_user_id_fkey
+  foreign key (user_id) references public.users (id) on delete set null;
 
 create index if not exists orders_user_id_created_at_idx
   on public.orders (user_id, created_at desc);

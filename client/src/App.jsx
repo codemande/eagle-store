@@ -8,6 +8,7 @@ import SupportChat from "./components/chat/SupportChat";
 import './App.css'
 import Home from './pages/Home'
 import { PrivateRoute } from "./context/PrivateRoute";
+import { FullAdminRoute } from "./context/FullAdminRoute";
 import NotFound from "./pages/NotFound";
 
 // Route-level code splitting; Home and NotFound stay in the main bundle.
@@ -35,6 +36,7 @@ const AdminProducts = lazy(() => import("./admin/pages/AdminProducts"));
 const AdminProductForm = lazy(() => import("./admin/pages/AdminProductForm"));
 const AdminOrders = lazy(() => import("./admin/pages/AdminOrders"));
 const AdminInbox = lazy(() => import("./admin/pages/AdminInbox"));
+const AdminUsers = lazy(() => import("./admin/pages/AdminUsers"));
 
 // Prefetch the other route chunks once the first page has rendered.
 const PRELOAD = [
@@ -92,6 +94,7 @@ function App() {
         <Route path="products/:id/edit" element={<AdminProductForm/>} />
         <Route path="orders" element={<AdminOrders/>} />
         <Route path="inbox" element={<AdminInbox/>} />
+        <Route path="users" element={<FullAdminRoute><AdminUsers/></FullAdminRoute>} />
         <Route path="*" element={<NotFound/>} />
       </Route>
       <Route path="/account" 

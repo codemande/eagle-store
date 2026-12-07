@@ -849,3 +849,29 @@
 }
 
 html[data-theme="dark"] .adm-nav-link.active .adm-nav-badge{ background: #18220f; color: #e3e8e1; }
+
+/* Users */
+.adm-person-avatar{
+  width: 40px; height: 40px;
+  flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--t-bg-e6f4dc);
+  color: var(--t-fg-2f5d10);
+  font-size: 14px;
+  font-weight: 600;
+}
+.adm-person-text{ min-width: 0; }
+.adm-person-name{ display: inline-flex; align-items: center; gap: 8px; color: var(--adm-text); font-weight: 500; }
+.adm-pill--role{ text-transform: none; background: var(--t-bg-e3eefc); color: var(--t-fg-1f4f8f); padding: 2px 8px; font-size: 12px; }
+.adm-pill--ok{ text-transform: none; background: var(--t-bg-e6f4dc); color: var(--t-fg-2f5d10); }
+.adm-pill--warn{ text-transform: none; background: var(--t-bg-fff4e0); color: var(--t-fg-8a5300); }
+.adm-icon-btn--placeholder{ visibility: hidden; }
+.adm-table--users td{ white-space: nowrap; }
+.adm-table--users td:first-child{ white-space: normal; }
+
+@media (max-width: 860px){
+  .adm-table--users td{ white-space: normal; }
+  .adm-table--users td:first-child{ margin-bottom: 6px; }
+  .adm-table--users .adm-icon-btn--placeholder{ display: none; }
+}

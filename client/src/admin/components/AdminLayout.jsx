@@ -1,8 +1,8 @@
 import { useContext } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Package, ReceiptText, Inbox, Store, LogOut, Eye } from "lucide-react";
+import { LayoutDashboard, Package, ReceiptText, Inbox, Users, Store, LogOut, Eye } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
-import { isDemoAdmin } from "../../context/roles";
+import { isDemoAdmin, isFullAdmin } from "../../context/roles";
 import useUnreadCount from "../inbox/useUnreadCount";
 import "../Admin.css";
 
@@ -11,6 +11,8 @@ const NAV = [
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/orders", label: "Orders", icon: ReceiptText },
   { to: "/admin/inbox", label: "Inbox", icon: Inbox, badge: "unread" },
+  // Not shown to the demo admin.
+  { to: "/admin/users", label: "Users", icon: Users, fullAdminOnly: true },
 ];
 
 function AdminLayout() {
@@ -42,7 +44,7 @@ function AdminLayout() {
         </Link>
 
         <nav className="adm-nav" aria-label="Admin">
-          {NAV.map((item) => {
+          {NAV.filter((item) => !item.fullAdminOnly || isFullAdmin(user)).map((item) => {
             const Icon = item.icon;
             return (
               <NavLink key={item.to} to={item.to} end={item.end} className="adm-nav-link">

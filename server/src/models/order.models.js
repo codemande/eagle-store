@@ -221,7 +221,8 @@ export const listAllOrders = async ({ status } = {}) => {
   if (error) fail(error, "Could not load orders");
 
   const orders = await withItems(data);
-  const userIds = [...new Set(data.map((o) => o.user_id))];
+  // user_id is null for orders whose account was deleted.
+  const userIds = [...new Set(data.map((o) => o.user_id).filter(Boolean))];
   if (userIds.length > 0) {
     const { data: users, error: usersError } = await supabase
       .from("users")
