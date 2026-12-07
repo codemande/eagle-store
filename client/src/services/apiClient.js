@@ -36,13 +36,17 @@ function refreshSession() {
 }
 
 // On 401, refresh the session once and retry the request.
+// silent: true (background polling) skips the top progress bar and the
+// "waking the server" notice.
 apiClient.interceptors.request.use((config) => {
+  if (config.silent) return config;
   startLoading();
   config._stopWatch = watchRequest();
   return config;
 });
 
 const finish = (config) => {
+  if (config?.silent) return;
   stopLoading();
   config?._stopWatch?.();
 };

@@ -17,6 +17,7 @@ import "../user/user.css";
 import "../components/orders/Orders.css";
 import "../components/messages/Messages.css";
 import Seo from "../seo/Seo";
+import ChatButton from "../components/chat/ChatButton";
 
 const REPLY_MAX = 2000;
 
@@ -98,7 +99,7 @@ function Messages() {
         <div className="user-second-container">
           <div className="user-second-header msg-header">
             <p>Inbox</p>
-            <Link to="/contact" className="order-btn order-btn--outline msg-new">Write to us</Link>
+            <ChatButton className="order-btn order-btn--outline msg-new">Write to us</ChatButton>
           </div>
           <hr />
 
@@ -126,9 +127,9 @@ function Messages() {
                   <MailOpen size={36} aria-hidden="true" />
                   <p>No messages yet.</p>
                   <p className="order-muted">
-                    Questions about a plant or an order? Write to us while you're logged in and our replies will show up here.
+                    Questions about a plant or an order? Write to us in the chat and our replies will show up here.
                   </p>
-                  <Link to="/contact" className="order-btn">Write to us</Link>
+                  <ChatButton className="order-btn">Write to us</ChatButton>
                 </div>
               )}
 

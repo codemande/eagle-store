@@ -35,6 +35,7 @@ To explore the admin side, use **Try the admin demo** on the login page. It sign
 - Password reset with single-use links that expire after 20 minutes. Only a hash of each token is stored.
 - Contact form that saves each message, emails the store owner and sends the customer an auto-reply. It is rate limited and has a honeypot field.
 - Inbox for logged-in shoppers (`/messages`): their messages to the store, the store's replies and a reply box, with an unread count in the account menu.
+- Floating support chat on every shop page: a chat button at the bottom right (with an unread badge) opens a compact chat with Eagle Store Support. It shows the shopper's latest conversation from the same inbox, refreshes itself (every 12 s while open, every minute while closed, paused in background tabs) and works as a full-screen sheet on phones. Visitors who aren't logged in are asked to log in and come back to the same page. "Write to us" buttons open it.
 
 ### Admin dashboard
 - Revenue, order and product overview.
@@ -166,7 +167,7 @@ Sign up on the site, then run [`supabase/make-admin.sql`](supabase/make-admin.sq
 | `supabase/demo-reviews.sql` | Adds sample reviews |
 | `supabase/demo-stock.sql` | Adds sample stock levels |
 | `supabase/storage-bucket.sql` | Creates the image bucket manually (the server normally creates it) |
-| `supabase/add-*.sql`, `shop-features.sql`, `contact-messages.sql`, `contact-inbox.sql` | Migrations for databases created before these features existed |
+| `supabase/add-*.sql`, `shop-features.sql`, `contact-messages.sql`, `contact-inbox.sql`, `support-chat.sql` | Migrations for databases created before these features existed |
 
 ## Scripts
 
@@ -214,9 +215,9 @@ Every push and pull request to `main` runs the [CI workflow](.github/workflows/c
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; admin and shopper inbox; password reset; read-only demo admin |
-| Client (Vitest + Testing Library) | `cd client && npm test` | Cart (add, update, remove, repairing old saved carts), shop filters in the URL, login and sign-up validation with accessible error messages, toast notifications |
-| Browser (Playwright) | `cd client && npm run e2e` | Shop, add to cart, log in, check out and pay with the demo payment |
+| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; admin and shopper inbox; support chat; password reset; read-only demo admin |
+| Client (Vitest + Testing Library) | `cd client && npm test` | Cart (add, update, remove, repairing old saved carts), shop filters in the URL, login and sign-up validation with accessible error messages, toast notifications, support chat (login prompt, sending, keyboard and polling) |
+| Browser (Playwright) | `cd client && npm run e2e` | Shop, add to cart, log in, check out and pay with the demo payment; open the support chat logged out, log in and send a message |
 
 The API tests and the browser test run the real Express app against an in-memory Supabase mock and a fake Brevo API, so no database, keys or network access are needed. The browser test starts its own API on port 4101 and Vite on port 5174, so your dev servers can keep running. Before the first browser run, install Chromium once with `cd client && npx playwright install chromium`.
 

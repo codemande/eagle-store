@@ -46,6 +46,11 @@
   --es-toast-bg: #ffffff;
   --es-toast-border: #e3e7df;
   --es-toast-hover: #f0f3ed;
+  /* Support chat: solid brand green with white text in both themes. */
+  --es-chat-brand: #3a6e14;
+  --es-chat-brand-hover: #2f5a10;
+  --es-chat-on-brand: #ffffff;
+  --es-chat-badge: #b3261e;
   color-scheme: light;
 }
 

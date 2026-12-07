@@ -3,6 +3,8 @@ import {
   countUserUnreadReplies,
   createContactMessage,
   getInboxThread,
+  getLatestUserConversation,
+  createChatConversation,
   getUserMessage,
   listUserMessages,
   markRepliesRead,
@@ -16,7 +18,7 @@ import {
   listInboxMessages,
   updateInboxMessage,
 } from "../models/message.models.js";
-import { sendContactEmails, sendContactReplyEmail, sendCustomerReplyNotice } from "../utils/contact-emails.js";
+import { sendChatStartedNotice, sendContactEmails, sendContactReplyEmail, sendCustomerReplyNotice } from "../utils/contact-emails.js";
 import { DEMO_HIDDEN_MESSAGE, isDemoUser, maskContactMessage } from "../utils/demo.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
@@ -201,7 +203,71 @@ const replyToMine = asyncHandler(async (req, res) => {
   return res.status(201).json(new ApiResponse(201, message, "Reply sent"));
 });
 
+// Support chat (floating chat widget). One conversation at a time: the
+// shopper's most recent one. Same tables, same admin inbox.
+
+// Emails to the store are grouped: a chat message only sends one when the
+// shopper's previous message is older than this, or the store answered since.
+export const CHAT_NOTIFY_GAP_MS = 10 * 60 * 1000;
+
+const shouldNotifyStore = (conversation) => {
+  const last = conversation.replies[conversation.replies.length - 1];
+  if (last?.from === "store") return true;
+  const lastFromShopper = last ? last.createdAt : conversation.createdAt;
+  return Date.now() - new Date(lastFromShopper).getTime() > CHAT_NOTIFY_GAP_MS;
+};
+
+// GET /api/v1/contact/chat?read=1
+// { conversation | null, unread, setupNeeded }. read=1 (the panel is open)
+// marks the store's replies in that conversation read.
+const getChat = asyncHandler(async (req, res) => {
+  try {
+    let conversation = await getLatestUserConversation(req.user._id);
+    const wantsRead = first(req.query.read) === "1";
+    if (conversation && wantsRead && conversation.unreadReplies > 0 && !isDemoUser(req.user)) {
+      await markRepliesRead(conversation._id, "customer");
+      conversation = await getUserMessage(req.user._id, conversation._id);
+    }
+    const unread = await countUserUnreadReplies(req.user._id);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, { conversation, unread, setupNeeded: false }, "Chat fetched"));
+  } catch (error) {
+    if (!(error instanceof InboxSetupError)) throw error;
+    return res
+      .status(200)
+      .json(new ApiResponse(200, { conversation: null, unread: 0, setupNeeded: true }, "Chat isn't available yet"));
+  }
+});
+
+// POST /api/v1/contact/chat  { body }
+// Adds to the latest conversation, or starts one. The demo admin is refused
+// by verifyJWT (read-only).
+const sendChatMessage = asyncHandler(async (req, res) => {
+  const body = req.body.body;
+  const latest = await getLatestUserConversation(req.user._id);
+
+  if (!latest) {
+    const saved = await createChatConversation({ user: req.user, body });
+    // Only the store is emailed: the shopper sees the conversation in the chat.
+    sendChatStartedNotice(saved).catch(() => {});
+    const conversation = await getUserMessage(req.user._id, saved.id);
+    return res.status(201).json(new ApiResponse(201, { conversation, started: true }, "Message sent"));
+  }
+
+  const notify = shouldNotifyStore(latest);
+  const reply = await addReply({ messageId: latest._id, role: "customer", authorId: req.user._id, body });
+  if (notify) {
+    const full = await getInboxMessage(latest._id);
+    if (full) sendCustomerReplyNotice(full, reply).catch(() => {});
+  }
+  const conversation = await getUserMessage(req.user._id, latest._id);
+  return res.status(201).json(new ApiResponse(201, { conversation, started: false }, "Message sent"));
+});
+
 export {
+  getChat,
+  sendChatMessage,
   sendContactMessage,
   listMessages,
   unreadCount,

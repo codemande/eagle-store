@@ -297,3 +297,22 @@
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* "Write to us": opens the support chat. */
+.contactDetails-chat-btn{
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--es-chat-brand);
+  color: var(--es-chat-on-brand);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.contactDetails-chat-btn:hover{ background: var(--es-chat-brand-hover); }
+.contactDetails-chat-btn:focus-visible{ outline: 3px solid var(--es-focus); outline-offset: 2px; }

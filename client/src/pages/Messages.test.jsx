@@ -47,11 +47,18 @@ beforeEach(() => {
 });
 
 describe("Shopper inbox", () => {
-  it("shows an empty state that points to the contact page", async () => {
+  it("shows an empty state whose Write to us buttons open the support chat", async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    window.addEventListener("support-chat:open", onOpen);
     listMyMessages.mockResolvedValue({ messages: [], setupNeeded: false });
     renderAt("/messages");
     expect(await screen.findByText("No messages yet.")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "Write to us" })[0]).toHaveAttribute("href", "/contact");
+    const buttons = screen.getAllByRole("button", { name: "Write to us" });
+    expect(buttons).toHaveLength(2);
+    await user.click(buttons[1]);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    window.removeEventListener("support-chat:open", onOpen);
   });
 
   it("lists conversations with new replies and opens one", async () => {

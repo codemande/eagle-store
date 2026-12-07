@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, AlertCircle, Sprout, Phone, Mail, MapPin } from "lucide-react";
+import { CheckCircle2, AlertCircle, Sprout, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
+import ChatButton from "../chat/ChatButton";
 import AuthContext from "../../context/AuthContext";
 import Spinner from "../loading/Spinner";
 import { sendContactMessage } from "../../services/contactService";
@@ -161,6 +162,22 @@ function ContactDetails(){
       <div className='contactDetails-info-container' >
 
         <h2 className='contactDetails-title'>Send us Message</h2>
+
+        <div className='contactDetails-icon-info-container'>
+          <div className='contactDetails-icon-container'>
+            <MessageCircle size={30} aria-hidden="true" />
+          </div>
+
+          <div>
+            <p className='contactDetails-icon-title'>Live chat</p>
+            <p className='contactDetails-icon-sub'>
+              {user ? "Chat with our team and see replies right here." : "Log in to chat with our team. Replies show up in the chat."}
+            </p>
+            <ChatButton className='contactDetails-chat-btn'>
+              <MessageCircle size={16} aria-hidden="true" /> Write to us
+            </ChatButton>
+          </div>
+        </div>
 
         <div className='contactDetails-icon-info-container'>
           <div className='contactDetails-icon-container'>

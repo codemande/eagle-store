@@ -153,6 +153,14 @@ export const replyLimiter = limiter({
   message: "You've sent a lot of replies in a short time. Please wait a few minutes.",
 });
 
+// Support chat messages. Chat is quicker than replies, but each message is
+// saved and may email the store, so it is still capped.
+export const chatLimiter = limiter({
+  windowMinutes: 15,
+  max: 40,
+  message: "You're sending messages very quickly. Please wait a few minutes and try again.",
+});
+
 // Stops scripts from minting demo sessions in a loop.
 export const demoLoginLimiter = limiter({
   windowMinutes: 15,

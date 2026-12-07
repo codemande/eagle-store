@@ -4,6 +4,7 @@ import TopProgress from "./components/loading/TopProgress";
 import ServerWakeNotice from "./components/loading/ServerWakeNotice";
 import PageLoader from "./components/loading/PageLoader";
 import ScrollToTop from "./components/ScrollToTop";
+import SupportChat from "./components/chat/SupportChat";
 import './App.css'
 import Home from './pages/Home'
 import { PrivateRoute } from "./context/PrivateRoute";
@@ -139,6 +140,7 @@ function App() {
     </Routes>
     </div>
     </Suspense>
+    <SupportChat />
     </>
   )
 }

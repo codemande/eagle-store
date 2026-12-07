@@ -20,9 +20,14 @@ const UNIQUE = { users: ["email", "phone"] };
 // haven't run a migration. Writing one answers like PostgREST (PGRST204).
 export const missingColumns = {};
 
+// table name -> (values) => truthy when a CHECK constraint should fail, to
+// mimic an older schema. Answers like Postgres (23514).
+export const checks = {};
+
 export const resetDb = () => {
   for (const key of Object.keys(db)) db[key] = [];
   for (const key of Object.keys(missingColumns)) delete missingColumns[key];
+  for (const key of Object.keys(checks)) delete checks[key];
 };
 
 export const dropTable = (name) => {
@@ -127,6 +132,9 @@ class Query {
       const missing = (missingColumns[this.table] || []).find((col) => list.some((v) => col in v));
       if (missing) {
         return { data: null, error: { code: "PGRST204", message: `Could not find the '${missing}' column of '${this.table}' in the schema cache` } };
+      }
+      if (checks[this.table] && list.some((v) => checks[this.table](v))) {
+        return { data: null, error: { code: "23514", message: `new row for relation "${this.table}" violates check constraint` } };
       }
     }
     const matches = rows.filter((r) => this.filters.every((f) => f(r)));

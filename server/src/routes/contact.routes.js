@@ -11,8 +11,10 @@ import {
   myUnreadCount,
   myMessage,
   replyToMine,
+  getChat,
+  sendChatMessage,
 } from "../controllers/contact.controller.js";
-import { contactLimiter, replyLimiter } from "../middlewares/security.middleware.js";
+import { chatLimiter, contactLimiter, replyLimiter } from "../middlewares/security.middleware.js";
 import { verifyJWT, verifyAdmin, optionalUser } from "../middlewares/auth.middleware.js";
 import {
   contactMessageValidator,
@@ -35,6 +37,10 @@ router.get("/my-messages", myMessages);
 router.get("/my-messages/unread-count", myUnreadCount);
 router.get("/my-messages/:id", inboxIdValidator(), validate, myMessage);
 router.post("/my-messages/:id/replies", replyLimiter, inboxIdValidator(), inboxReplyValidator(), validate, replyToMine);
+
+// Support chat widget: the shopper's latest conversation.
+router.get("/chat", verifyJWT, getChat);
+router.post("/chat", verifyJWT, chatLimiter, inboxReplyValidator(), validate, sendChatMessage);
 
 // Admin inbox. The demo admin may read; verifyJWT refuses its writes.
 router.use("/messages", verifyJWT, verifyAdmin);

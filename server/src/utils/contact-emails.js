@@ -206,3 +206,24 @@ export const sendContactEmails = async (msg) => {
     return { owner: { sent: false, reason: "error" }, autoReply: { sent: false, reason: "error" } };
   }
 };
+
+// A shopper started a conversation from the chat widget: tell the store.
+// No auto-reply: the shopper is logged in and sees the conversation.
+// Never throws.
+export const sendChatStartedNotice = async (msg) => {
+  try {
+    const inbox = contactInbox();
+    if (!inbox) return { sent: false, reason: "no-inbox" };
+    const email = contactOwnerEmail(msg);
+    return await sendEmail({
+      to: { email: inbox, name: STORE_NAME() },
+      replyTo: { email: msg.email, name: msg.name },
+      ...email,
+      subject: `New chat from ${msg.name} (support chat)`,
+      tags: ["contact-chat"],
+    });
+  } catch (error) {
+    console.error(" ❌ Chat notice failed:", error?.message || error);
+    return { sent: false, reason: "error" };
+  }
+};

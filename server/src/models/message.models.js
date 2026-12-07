@@ -314,3 +314,36 @@ export const deleteInboxMessage = async (id) => {
   }
   return Array.isArray(data) && data.length > 0;
 };
+
+// Support chat: the floating chat widget shows one conversation, the shopper's
+// most recent one, using the same tables as the Inbox.
+
+// The newest conversation (by last activity), or null.
+export const getLatestUserConversation = async (userId) => {
+  const list = await listUserMessages(userId);
+  return list[0] || null;
+};
+
+// 23514: a check constraint failed. Before support-chat.sql, a first message
+// must be at least 10 characters.
+const isCheckViolation = (error) => error?.code === "23514";
+
+// Starts a new conversation from the chat box. Name and email come from the
+// account, so the admin inbox and the reply emails work as usual.
+export const createChatConversation = async ({ user, body }) => {
+  const rawName = String(user.fullname || user.username || "").trim();
+  const name = rawName.length >= 2 ? rawName.slice(0, 100) : "Eagle Store shopper";
+  const { data, error } = await supabase
+    .from(TABLE)
+    .insert({ name, email: user.email, phone: null, message: body, user_id: user._id })
+    .select("*")
+    .single();
+  if (error) {
+    if (isCheckViolation(error)) {
+      console.error(" ❌ Short chat messages need a database update. Run supabase/support-chat.sql in the Supabase SQL Editor.");
+      throw new ApiError(422, "Please write at least 10 characters to start a conversation.");
+    }
+    inboxFail(error, "Could not start the conversation");
+  }
+  return fromRow(data);
+};

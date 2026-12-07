@@ -8,7 +8,7 @@ import { db, createTable } from "./helpers/supabase-mock.js";
 const PORT = Number(process.env.E2E_API_PORT || 4101);
 process.env.CLIENT_URL = process.env.E2E_CLIENT_URL || "http://localhost:5174";
 
-for (const t of ["orders", "order_items", "reviews", "wishlist_items"]) createTable(t);
+for (const t of ["orders", "order_items", "reviews", "wishlist_items", "contact_messages", "contact_replies"]) createTable(t);
 
 const E2E_SHOPPER = { email: "shopper@example.com", password: "password-123" };
 

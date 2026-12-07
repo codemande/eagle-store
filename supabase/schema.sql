@@ -160,7 +160,7 @@ create table if not exists public.contact_messages (
   name       text not null check (char_length(name) between 2 and 100),
   email      text not null check (char_length(email) between 3 and 254),
   phone      text check (phone is null or char_length(phone) <= 30),
-  message    text not null check (char_length(message) between 10 and 2000),
+  message    text not null check (char_length(message) between 1 and 2000),
   created_at timestamptz not null default now(),
   read_at     timestamptz,
   archived_at timestamptz,
@@ -171,6 +171,11 @@ create table if not exists public.contact_messages (
 alter table public.contact_messages add column if not exists read_at     timestamptz;
 alter table public.contact_messages add column if not exists archived_at timestamptz;
 alter table public.contact_messages add column if not exists user_id uuid references public.users (id) on delete set null;
+
+-- Chat messages can be short (the contact form still asks for 10+ characters).
+alter table public.contact_messages drop constraint if exists contact_messages_message_check;
+alter table public.contact_messages add constraint contact_messages_message_check
+  check (char_length(message) between 1 and 2000);
 
 -- Replies between the store and the shopper. read_at: when the other side read it.
 create table if not exists public.contact_replies (
