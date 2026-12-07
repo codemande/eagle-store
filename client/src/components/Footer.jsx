@@ -1,7 +1,6 @@
 import { FaFacebook, FaInstagram, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
-import ChatButton from "./chat/ChatButton";
 import { SOCIAL_LINKS, socialLabel } from "../config/store";
 import './styles/Footer.css';
 import './styles/SocialTooltip.css';
@@ -32,7 +31,6 @@ function Footer() {
             <li><Link to="/shop">Shop</Link></li>
             <li><Link to="/about">About</Link></li>
             <li><Link to="/contact">Contact</Link></li>
-            <li><ChatButton className="footer-chat-link">Write to us</ChatButton></li>
           </ul>
 
           <ul className="footer-socials-container" aria-label="Eagle Store on social media">

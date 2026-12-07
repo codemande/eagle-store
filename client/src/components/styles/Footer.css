@@ -113,16 +113,3 @@
   transform: translateY(-2px);
 }
 
-/* "Write to us" opens the support chat; looks like the links beside it. */
-.footer-chat-link{
-  margin: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--t-fg-000000);
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-.footer-chat-link:hover{ color: var(--t-fg-61-114-23-099); }
-.footer-chat-link:focus-visible{ outline: 2px solid var(--es-focus); outline-offset: 2px; }
