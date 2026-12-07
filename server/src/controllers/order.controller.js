@@ -15,13 +15,15 @@ import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { CURRENCY, clientBaseUrl, getStripe, paymentMode, toCents } from "../utils/payments.js";
 import { STATUS_EMAIL_STATUSES, sendOrderStatusEmail } from "../utils/order-emails.js";
+import { isDemoUser, maskOrder, maskOrdersFor } from "../utils/demo.js";
 
 // Loads an order the logged-in user may see: their own, or any order for an
 // admin. Anything else is "not found", so order ids can't be probed.
 const loadOwnOrder = async (req) => {
   const order = await findOrderById(req.params.id);
   if (!order) throw new ApiError(404, "Order not found");
-  if (order.userId !== req.user._id && req.user.role !== "admin") {
+  // The read-only demo admin can open any order too (masked in getOrder).
+  if (order.userId !== req.user._id && req.user.role !== "admin" && !isDemoUser(req.user)) {
     throw new ApiError(404, "Order not found");
   }
   return order;
@@ -249,7 +251,8 @@ const getMyOrders = asyncHandler(async (req, res) => {
 // GET /api/v1/orders/:id
 const getOrder = asyncHandler(async (req, res) => {
   const order = await loadOwnOrder(req);
-  return res.status(200).json(new ApiResponse(200, order, "Order fetched successfully"));
+  const safe = isDemoUser(req.user) ? maskOrder(order) : order;
+  return res.status(200).json(new ApiResponse(200, safe, "Order fetched successfully"));
 });
 
 // -------------------------------------------------------------------- admin
@@ -261,7 +264,8 @@ const getAllOrders = asyncHandler(async (req, res) => {
     throw new ApiError(400, `Status must be one of: ${ORDER_STATUSES.join(", ")}`);
   }
   const orders = await listAllOrders({ status: raw || undefined });
-  return res.status(200).json(new ApiResponse(200, orders, "Orders fetched successfully"));
+  // The shared demo admin sees masked names, emails and addresses.
+  return res.status(200).json(new ApiResponse(200, maskOrdersFor(req.user, orders), "Orders fetched successfully"));
 });
 
 // PATCH /api/v1/orders/:id/status  { status }

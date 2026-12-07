@@ -5,6 +5,7 @@ import app from "./app.js";
 import connectDB from "./db/index.js";
 import { describePaymentMode } from "./utils/payments.js";
 import { describeEmailMode } from "./utils/brevo.js";
+import { describeDemoMode } from "./utils/demo.js";
 
 const PORT = process.env.PORT || 4100;
 
@@ -24,6 +25,7 @@ connectDB()
       console.log(`Server running at http://localhost:${PORT}`);
       console.log(` ${describePaymentMode()}`);
       console.log(` ${describeEmailMode()}`);
+      console.log(` ${describeDemoMode()}`);
     });
     server.on("error", (err) => {
       if (err.code === "EADDRINUSE") {

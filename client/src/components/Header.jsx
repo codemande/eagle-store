@@ -7,6 +7,7 @@ import AuthContext from "../context/AuthContext";
 import SearchBox from "./search/SearchBox";
 import ThemeToggle from "../theme/ThemeToggle";
 import './styles/Header.css';
+import { canViewAdmin } from "../context/roles";
 
 // One icon set (lucide) and one size everywhere in the header.
 const ICON_SIZE = 20;
@@ -82,7 +83,7 @@ function Header() {
   }
 
   const closeMenu = () => setMenuOpen(false);
-  const isAdmin = user?.role === "admin";
+  const isAdmin = canViewAdmin(user);
 
   return (
     <header className="header-desktop-header">

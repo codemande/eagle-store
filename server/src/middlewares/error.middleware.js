@@ -2,6 +2,7 @@ import { ApiError } from "../utils/api-error.js";
 
 // Every error the API sends has the same JSON shape:
 //   { success: false, message: "What went wrong", errors: [] }
+// (plus `code`, e.g. "DEMO_READ_ONLY", on the few errors that set one)
 // `errors` lists per-field problems for form validation, e.g.
 //   [{ email: "Email is invalid" }], and is empty otherwise.
 
@@ -16,7 +17,7 @@ export const notFoundHandler = (req, res, next) => {
 // message a visitor can understand.
 const describe = (err) => {
   if (err instanceof ApiError) {
-    return { statusCode: err.statusCode, message: err.message, errors: err.errors };
+    return { statusCode: err.statusCode, message: err.message, errors: err.errors, code: err.code };
   }
 
   // Body that is not valid JSON, e.g. a missing quote or trailing comma.
@@ -51,7 +52,7 @@ export const errorHandler = (err, req, res, next) => {
   // If part of the response already went out, Express must close it itself.
   if (res.headersSent) return next(err);
 
-  const { statusCode, message, errors } = describe(err);
+  const { statusCode, message, errors, code } = describe(err);
   const isServerError = statusCode >= 500;
 
   // Server errors are logged in full (with stack) for the developer only.
@@ -67,5 +68,8 @@ export const errorHandler = (err, req, res, next) => {
     success: false,
     message: hide ? "Something went wrong on our side. Please try again later." : message || "Something went wrong",
     errors: hide || !Array.isArray(errors) ? [] : errors,
+    // A short machine-readable reason, only for errors that set one on
+    // purpose (e.g. DEMO_READ_ONLY), so the site can react to it.
+    ...(typeof code === "string" && !hide ? { code } : {}),
   });
 };

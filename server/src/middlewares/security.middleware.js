@@ -159,6 +159,14 @@ export const contactLimiter = limiter({
   message: "You've sent several messages already. Please wait an hour, or email us directly.",
 });
 
+// "Try the admin demo" button: plenty for real visitors, stops scripts from
+// minting demo sessions in a loop.
+export const demoLoginLimiter = limiter({
+  windowMinutes: 15,
+  max: 20,
+  message: "Too many demo logins from this network. Please wait a few minutes and try again.",
+});
+
 // Adding and removing wishlist items (hearts are clicked often, so it's loose).
 export const wishlistLimiter = limiter({
   windowMinutes: 15,

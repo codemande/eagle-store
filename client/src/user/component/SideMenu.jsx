@@ -5,6 +5,7 @@ import { FaRegUser, FaRegEnvelope } from "react-icons/fa";
 import { LiaBoxOpenSolid } from "react-icons/lia";
 import { LayoutDashboard, Heart } from "lucide-react";
 import "./SideMenu.css";
+import { canViewAdmin } from "../../context/roles";
 
 function SideMenu() {
   const { user, logout } = useContext(AuthContext);
@@ -48,7 +49,7 @@ function SideMenu() {
         </div>
       </NavLink>
 
-      {user?.role === "admin" && (
+      {canViewAdmin(user) && (
         <NavLink to="/admin" className="sideMenu-container-item">
           <div>
             <LayoutDashboard size={18} strokeWidth={1.75} className="sideMenu-container-icon" aria-hidden="true" />

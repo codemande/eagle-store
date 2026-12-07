@@ -2,10 +2,12 @@ import { useContext } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import AuthContext from "./AuthContext";
+import { canViewAdmin } from "./roles";
 import "../admin/Admin.css";
 
 // Admin-only pages. Not logged in: go to /login (and come back afterwards).
 // Logged in without the admin role: a friendly "admins only" page.
+// The shared demo admin gets in too, read-only (the server refuses its writes).
 // This only hides the pages; the server checks the role on every admin call.
 export const AdminRoute = ({ children }) => {
   const { user, loading } = useContext(AuthContext);
@@ -24,7 +26,8 @@ export const AdminRoute = ({ children }) => {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
 
-  if (user.role !== "admin") {
+  // Real admins, and the read-only demo admin ("Try the admin demo").
+  if (!canViewAdmin(user)) {
     return (
       <div className="adm-fullpage">
         <ShieldAlert size={40} aria-hidden="true" className="adm-fullpage-icon" />

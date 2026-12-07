@@ -4,6 +4,8 @@ A full-stack plant shop: browse and filter plants, read reviews, save a wishlist
 
 **Live demo:** _coming soon_ <!-- replace with the Vercel URL -->
 
+**Try the admin dashboard:** _coming soon_ <!-- replace with https://<your-site>/login?demo=1 --> (opens a read-only demo admin, no sign-up needed)
+
 <!--
 Screenshots: add images to docs/screenshots/ and uncomment.
 ![Shop](docs/screenshots/shop.png)
@@ -29,6 +31,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 - Working contact form: validated, saved to the database, emailed to the store owner (Reply goes straight to the shopper) with a short auto-reply, rate-limited and with a hidden spam trap.
 
 **Admin dashboard** (`/admin`, admins only)
+- "Try the admin demo" on the login page opens the dashboard as a shared read-only demo admin: every page works, but the server refuses every change, masks customer details and sends no emails.
 - Overview of revenue, orders and products.
 - Add, edit and delete products, with drag-and-drop photo upload to Supabase Storage.
 - Order list with status tabs, search and status updates.
@@ -37,7 +40,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 - Light and dark mode that follows the device setting.
 - SEO: per-page titles and meta tags, plus `sitemap.xml` and `robots.txt` generated at build time.
 - Security: login in httpOnly cookies only, admin checks on the server, Helmet headers, rate limits and server-side input validation.
-- API tests for the contact form and password reset (`npm test` in `server/`, no database or email account needed).
+- API tests for the contact form, password reset, the read-only demo admin and the health check (`npm test` in `server/`, no database or email account needed).
 
 ## Tech stack
 
@@ -156,8 +159,6 @@ The tests start the real API with an in-memory stand-in for Supabase and a fake 
 
 ## Deployment
 
-**Client on Vercel:** set the root directory to `client` and add `VITE_API_URL` (your API URL) and `VITE_SITE_URL` (your site URL). `client/vercel.json` already handles page routing.
-
-**Server on Render:** create a Web Service with root directory `server`, build command `npm install` and start command `npm start`. Add the variables from `server/.env` (including the Brevo ones), plus `NODE_ENV=production` and `CLIENT_URL` set to your Vercel URL. In Stripe, add a webhook to `https://<your-api>/api/v1/payments/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+Free hosting: the site on Vercel, the API on Render (`render.yaml`), the database on Supabase. [DEPLOY.md](DEPLOY.md) has the step-by-step guide with every environment variable, the Stripe webhook, keeping the free server awake and a test checklist.
 
 Free Supabase projects pause after about a week without activity. Restore it from the dashboard if the API stops connecting.

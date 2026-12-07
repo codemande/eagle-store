@@ -1,0 +1,54 @@
+# Render Blueprint for the Eagle Store API (free plan).
+# Render dashboard > New > Blueprint > pick this GitHub repo. Render reads this
+# file, creates the web service, and asks you for every value marked
+# `sync: false` (secrets are typed into Render, never stored in git).
+# Step-by-step guide: DEPLOY.md.
+services:
+  - type: web
+    name: eagle-store-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/v1/healthcheck
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Requests arrive through Vercel's proxy and then Render's, so the
+      # visitor's real IP is 2 hops back (needed for fair rate limits).
+      - key: TRUST_PROXY
+        value: "2"
+      # Your Vercel address, e.g. https://eagle-store.vercel.app (no slash at the end)
+      - key: CLIENT_URL
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRY
+        value: 1d
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_EXPIRY
+        value: 10d
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_EMAIL
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Eagle Store
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # "Try the admin demo" button (read-only). Run supabase/demo-admin.sql first.
+      - key: ENABLE_DEMO_ADMIN
+        value: "true"

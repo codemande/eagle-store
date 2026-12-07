@@ -524,6 +524,44 @@
   box-shadow: none;
 }
 
+/* "Try the admin demo" box under the login form */
+.auth-demo{
+  margin-top: 24px;
+  padding: 18px;
+  border: 1.5px dashed var(--es-field-border);
+  border-radius: 14px;
+  background-color: var(--es-green-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-demo-text h2{
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--es-text);
+}
+
+.auth-demo-text p{
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--es-muted);
+}
+
+.auth-btn--demo{
+  background-color: var(--es-surface);
+  color: var(--es-green-ink);
+  border-color: var(--es-green);
+}
+
+.auth-btn--demo:hover{
+  background-color: var(--es-green-dark);
+  border-color: var(--es-green-dark);
+  color: var(--es-on-brand);
+}
+
 .auth-link{
   color: var(--es-green-ink);
   font-weight: 600;

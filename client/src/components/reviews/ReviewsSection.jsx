@@ -12,6 +12,7 @@ import {
   deleteReview,
 } from "../../services/reviewService";
 import "./Reviews.css";
+import { canViewAdmin } from "../../context/roles";
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -123,7 +124,8 @@ function ReviewsSection({ product, onSummary }) {
   const { user, loading: authLoading, showNotice } = useContext(AuthContext);
   const location = useLocation();
   const productId = product._id;
-  const isAdmin = user?.role === "admin";
+  // The demo admin sees the admin delete button too (the server refuses it).
+  const isAdmin = canViewAdmin(user);
 
   const [reviews, setReviews] = useState([]);
   const [summary, setSummary] = useState(product.rating ? { ...EMPTY_SUMMARY, ...product.rating } : EMPTY_SUMMARY);

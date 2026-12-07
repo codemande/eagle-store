@@ -77,7 +77,8 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 const createAndSendResetLink = async (email) => {
   try {
     const user = await findUserByEmail(email);
-    if (!user) return;
+    // No reset emails for the shared read-only demo admin.
+    if (!user || user.role === "demo_admin") return;
 
     // A new request replaces any older link: only the latest one works.
     const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();

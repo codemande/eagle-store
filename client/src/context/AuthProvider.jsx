@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import apiClient, { SESSION_EXPIRED_EVENT } from "../services/apiClient";
+import apiClient, { SESSION_EXPIRED_EVENT, DEMO_READ_ONLY_EVENT } from "../services/apiClient";
+import { startDemoSession } from "../services/demoService";
 import AuthContext from "./AuthContext";
 import Notice from "../components/notice/Notice";
 
@@ -75,6 +76,14 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, []);
 
+  // The read-only demo admin tried to save something: friendly toast.
+  useEffect(() => {
+    const onDemoBlocked = (event) =>
+      showNotice(event.detail || "Demo mode is read-only: changes aren't saved.");
+    window.addEventListener(DEMO_READ_ONLY_EVENT, onDemoBlocked);
+    return () => window.removeEventListener(DEMO_READ_ONLY_EVENT, onDemoBlocked);
+  }, [showNotice]);
+
   // Returns { ok, message } so the login page knows whether to move on.
   async function login(email, password) {
     try {
@@ -84,6 +93,13 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       return { ok: false, message: errorMessage(error, "Login failed") };
     }
+  }
+
+  // "Try the admin demo": logs in as the shared read-only demo admin.
+  async function loginAsDemo() {
+    const result = await startDemoSession();
+    if (result.ok) setUser(result.user);
+    return result;
   }
 
   // Logs out and shows the server's message in the notice bar.
@@ -103,7 +119,7 @@ export const AuthProvider = ({ children }) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, setUser, login, logout, loading, showNotice }}>
+    <AuthContext.Provider value={{ user, setUser, login, loginAsDemo, logout, loading, showNotice }}>
       <Notice message={notice} onClose={dismissNotice} />
       {children}
     </AuthContext.Provider>

@@ -29,6 +29,17 @@ app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(cookieParser());
 
+// API answers are per-user and change often: never let a CDN (Vercel's proxy)
+// or the browser cache them.
+app.use("/api/v1", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
+// Health check (Render's health check and uptime pingers like UptimeRobot
+// call it often), so it comes before the rate limit and never gets a 429.
+app.use("/api/v1/healthcheck", healthCheckRouter);
+
 // Overall rate limit for the API. Login, register and password reset have
 // their own, stricter limits in routes/auth.routes.js.
 app.use("/api/v1", apiLimiter);
@@ -43,7 +54,6 @@ import reviewRoutes from "./routes/review.routes.js";
 import wishlistRoutes from "./routes/wishlist.routes.js";
 import contactRoutes from "./routes/contact.routes.js";
 
-app.use("/api/v1/healthcheck", healthCheckRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productRoutes);
 app.use("/api/v1/orders", orderRoutes);

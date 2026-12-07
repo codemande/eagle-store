@@ -19,7 +19,8 @@ create table if not exists public.users (
   phone                     text not null,
   password_hash             text not null,
   role                      text not null default 'user'
-                              check (role in ('user', 'admin')),
+                              -- demo_admin = shared read-only demo (demo-admin.sql)
+                              check (role in ('user', 'admin', 'demo_admin')),
   is_email_verified         boolean not null default false,
   refresh_token             text,
   forgot_password_token     text,

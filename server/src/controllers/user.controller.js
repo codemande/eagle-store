@@ -73,7 +73,10 @@ const login = asyncHandler(async(req, res) => {
 
   // Same answer for "no such email" and "wrong password", so the login form
   // can't be used to find out which emails have accounts.
-  const isPasswordValid = user ? await isPasswordCorrect(user, password) : false;
+  // The shared demo admin only signs in through /auth/demo-login.
+  const isPasswordValid = user && user.role !== "demo_admin"
+    ? await isPasswordCorrect(user, password)
+    : false;
 
   if(!user || !isPasswordValid){
     throw new ApiError(401, "Invalid email or password");

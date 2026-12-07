@@ -1,7 +1,8 @@
 import { useContext } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Package, ReceiptText, Store, LogOut } from "lucide-react";
+import { LayoutDashboard, Package, ReceiptText, Store, LogOut, Eye } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
+import { isDemoAdmin } from "../../context/roles";
 import "../Admin.css";
 
 const NAV = [
@@ -69,6 +70,15 @@ function AdminLayout() {
       </aside>
 
       <main className="adm-main">
+        {isDemoAdmin(user) && (
+          <div className="adm-demo-banner" role="note">
+            <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
+            <p>
+              <strong>Demo mode: read-only.</strong>{" "}
+              Look around freely. Saving, deleting and uploading are switched off, and customer details are masked.
+            </p>
+          </div>
+        )}
         <Outlet />
       </main>
     </div>

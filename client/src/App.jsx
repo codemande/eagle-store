@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import TopProgress from "./components/loading/TopProgress";
+import ServerWakeNotice from "./components/loading/ServerWakeNotice";
 import PageLoader from "./components/loading/PageLoader";
 import ScrollToTop from "./components/ScrollToTop";
 import './App.css'
@@ -60,6 +61,7 @@ function App() {
   return (
     <>
     <TopProgress />
+    <ServerWakeNotice />
     <ScrollToTop />
     <Suspense fallback={<PageLoader />}>
     <div className="es-page" key={pageKey}>

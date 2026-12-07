@@ -96,6 +96,27 @@
 .adm-sidebar .adm-icon-btn:hover{ background: rgba(255,255,255,0.08); color: white; }
 
 .adm-main{ flex: 1; min-width: 0; }
+
+/* "Demo mode: read-only" banner (shared demo admin account) */
+.adm-demo-banner{
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 36px;
+  border-bottom: 1px solid var(--es-demo-border);
+  background-color: var(--es-demo-bg);
+  color: var(--es-demo-ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.adm-demo-banner svg{ flex-shrink: 0; margin-top: 1px; }
+.adm-demo-banner p{ margin: 0; }
+@media (max-width: 860px){
+  .adm-demo-banner{ padding: 10px 16px; position: static; }
+}
 .adm-page{ max-width: 1180px; margin: 0 auto; padding: 32px 36px 60px; }
 .adm-page-head{
   display: flex;

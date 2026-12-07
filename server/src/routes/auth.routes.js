@@ -5,6 +5,7 @@ import { userRegisterValidator, userLoginValidator, userForgotPasswordValidator,
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { getCurrentUser, login, logoutUser, registerUser } from "../controllers/user.controller.js";
 import { resendEmailVerification, verifyEmail } from "../controllers/email.controller.js";
+import { demoLogin, getDemoStatus } from "../controllers/demo.controller.js";
 import {
   loginLimiter,
   registerLimiter,
@@ -14,6 +15,7 @@ import {
   refreshLimiter,
   changePasswordLimiter,
   verifyEmailLimiter,
+  demoLoginLimiter,
 } from "../middlewares/security.middleware.js";
 
 const router = Router();
@@ -21,6 +23,8 @@ const router = Router();
 //unsecured routes
 router.route("/register").post(registerLimiter, userRegisterValidator(), validate, registerUser);
 router.route("/login").post(loginLimiter, userLoginValidator(), validate, login);
+// "Try the admin demo" (read-only shared admin; off unless ENABLE_DEMO_ADMIN=true).
+router.route("/demo-login").get(getDemoStatus).post(demoLoginLimiter, demoLogin);
 router.route("/verify-email/:verificationToken").get(verifyEmailLimiter, verifyEmail);
 router.route("/refresh-token").post(refreshLimiter, refreshAccessToken);
 router.route("/forgot-password").post(forgotPasswordLimiter, userForgotPasswordValidator(), validate, forgotPasswordRequest);
