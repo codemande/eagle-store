@@ -1,4 +1,4 @@
-import { findUserById, toPublicUser } from "../models/user.models.js";
+import { findUserById, passwordVersion, toPublicUser } from "../models/user.models.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import jwt from "jsonwebtoken";
@@ -37,6 +37,12 @@ export const verifyJWT = asyncHandler(async(req, res, next) => {
 
   if(!user){
     throw new ApiError(401, "Invalid access token");
+  }
+
+  // Issued before the last password change: sign this device out. Tokens
+  // from older versions have no pv and are accepted until they expire.
+  if (decodedToken.pv && decodedToken.pv !== passwordVersion(user)) {
+    throw new ApiError(401, "Your password was changed. Please log in again.");
   }
 
   // Demo admin: sessions end as soon as ENABLE_DEMO_ADMIN is off, and every

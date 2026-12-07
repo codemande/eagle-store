@@ -174,3 +174,10 @@
 .orders-row:nth-child(4){ animation-delay: 0.12s; }
 .orders-row:nth-child(n+5){ animation-delay: 0.16s; }
 .order-detail-skeleton{ margin-top: 16px; }
+
+/* Order tracker boxes (detail and success pages) */
+.order-track-box{ margin-bottom: 24px; padding: 20px 18px 22px; }
+.order-track-box h3{ margin-bottom: 20px; }
+.order-track-box--plain{ border: none; padding: 8px 0 0; margin: 0 0 24px; }
+.order-track-note{ margin: 18px 0 0 !important; font-size: 14px; color: var(--t-fg-6b6b6b); }
+.orders-row-status{ min-width: 0; }

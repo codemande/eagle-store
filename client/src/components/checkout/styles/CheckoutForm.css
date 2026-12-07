@@ -117,3 +117,14 @@ input:focus,
   color: var(--t-fg-777777);
   margin: -6px 0 12px;
 }
+
+.checkoutForm-saved-note{
+  font-size: 13px;
+  color: var(--t-fg-777777);
+  margin: 6px 0 0;
+}
+
+.checkoutForm-saved-note a{
+  color: var(--t-fg-61-114-23-099);
+  font-weight: 500;
+}

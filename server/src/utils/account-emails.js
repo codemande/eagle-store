@@ -51,7 +51,11 @@ export const passwordResetEmail = (user, url, minutes) => {
   return { subject, html, text };
 };
 
-export const passwordChangedEmail = (user) => {
+// keptSignedIn: changed on the profile page, so the device used stays signed in.
+export const passwordChangedEmail = (user, { keptSignedIn = false } = {}) => {
+  const signedOut = keptSignedIn
+    ? "You're still signed in on the device you used, and every other device was logged out."
+    : "Every device was logged out.";
   const subject = `Your ${STORE_NAME()} password was changed`;
   const loginUrl = `${siteUrl()}/login`;
   const forgotUrl = `${siteUrl()}/forgot-password`;
@@ -60,7 +64,7 @@ export const passwordChangedEmail = (user) => {
     heading: "Your password was changed",
     intro:
       `Hi ${escapeHtml(firstName(user))}, the password for your ${escapeHtml(STORE_NAME())} account ` +
-      `was just changed, and every device was logged out.`,
+      `was just changed. ${signedOut}`,
     body: `
       <p style="margin:0;font-size:14px;line-height:1.6;color:${C.text};">
         Wasn't you? <a href="${escapeHtml(forgotUrl)}" style="color:${C.green};font-weight:bold;">Reset your password again</a>
@@ -73,7 +77,7 @@ export const passwordChangedEmail = (user) => {
   const text = [
     `Hi ${firstName(user)},`,
     "",
-    `The password for your ${STORE_NAME()} account was just changed, and every device was logged out.`,
+    `The password for your ${STORE_NAME()} account was just changed. ${signedOut}`,
     `Log in: ${loginUrl}`,
     "",
     `Wasn't you? Reset it again straight away: ${forgotUrl}`,
@@ -102,11 +106,11 @@ export const sendPasswordResetEmail = async (user, token, minutes) => {
 };
 
 // Never throws.
-export const sendPasswordChangedEmail = async (user) => {
+export const sendPasswordChangedEmail = async (user, options) => {
   try {
     return await sendEmail({
       to: { email: user.email, name: user.fullname },
-      ...passwordChangedEmail(user),
+      ...passwordChangedEmail(user, options),
       tags: ["password-changed"],
     });
   } catch (error) {

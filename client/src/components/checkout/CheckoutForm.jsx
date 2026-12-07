@@ -73,6 +73,8 @@ function formFromUser(user) {
     name: user.fullname || "",
     email: user.email || "",
     phone: user.phone || "",
+    // Saved on the profile page.
+    address: user.shippingAddress || "",
   };
 }
 
@@ -101,7 +103,7 @@ function CheckoutForm() {
         name: prev.name || user.fullname || "",
         email: prev.email || user.email || "",
         phone: prev.phone || user.phone || "",
-        address: prev.address,
+        address: prev.address || user.shippingAddress || "",
       }));
     }
   }, [user]);
@@ -257,6 +259,11 @@ function CheckoutForm() {
         <label htmlFor="checkout-address">Shipping address</label>
         <textarea autoComplete="street-address" maxLength={300} {...fieldProps("address")}></textarea>
         {fieldError("address")}
+        {user?.shippingAddress && form.address.trim() === user.shippingAddress.trim() && (
+          <p className="checkoutForm-saved-note">
+            Filled in from your saved address. <Link to="/account">Change it in your profile</Link>
+          </p>
+        )}
       </div>
 
 

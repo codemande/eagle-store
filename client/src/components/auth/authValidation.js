@@ -34,6 +34,15 @@ export function fullnameError(value) {
   return "";
 }
 
+// Optional on the profile page; when given, 10-300 characters (same as checkout).
+export function addressError(value) {
+  const v = value.trim();
+  if (!v) return "";
+  if (v.length < 10) return "Please enter your full address (street, city and country)";
+  if (v.length > 300) return "Your address can be at most 300 characters";
+  return "";
+}
+
 // 0 = too short, 1 weak, 2 fair, 3 good, 4 strong.
 export function passwordStrength(value) {
   if (value.length < PASSWORD_MIN) return 0;

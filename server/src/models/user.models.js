@@ -16,6 +16,8 @@ const COLUMN_MAP = {
   phone: "phone",
   password: "password_hash",
   role: "role",
+  // Needs supabase/profile-and-tracking.sql on older databases.
+  address: "shipping_address",
   isEmailVerified: "is_email_verified",
   refreshToken: "refresh_token",
   forgotPasswordToken: "forgot_password_token",
@@ -42,6 +44,9 @@ const toColumns = async (fields) => {
   }
   return row;
 };
+
+// Postgres "undefined column" / PostgREST "column not in schema cache".
+export const isMissingColumn = (error) => error?.code === "42703" || error?.code === "PGRST204";
 
 const fail = (error, message = "Database error") => {
   throw new ApiError(500, `${message}: ${error.message}`);
@@ -99,7 +104,20 @@ export const updateUser = async (id, fields) => {
     .eq("id", id)
     .select("*")
     .maybeSingle();
-  if (error) fail(error, "Could not update user");
+  if (error) {
+    if (error.code === "23505") {
+      throw new ApiError(409, "That phone number is already used by another account", [
+        { phone: "That phone number is already used by another account" },
+      ]);
+    }
+    // Let callers fall back when an optional column (shipping_address) is missing.
+    if (isMissingColumn(error)) {
+      const missing = new ApiError(500, "Could not update user: the users table is missing a column");
+      missing.code = "MISSING_COLUMN";
+      throw missing;
+    }
+    fail(error, "Could not update user");
+  }
   return fromRow(data);
 };
 
@@ -115,9 +133,14 @@ export const toPublicUser = (user) => {
 export const isPasswordCorrect = (user, password) =>
   bcrypt.compare(password, user.passwordHash);
 
+// Changes whenever the password changes, so access tokens issued before a
+// password change stop working (see verifyJWT). Not secret on its own.
+export const passwordVersion = (user) =>
+  crypto.createHash("sha256").update(String(user?.passwordHash || "")).digest("hex").slice(0, 16);
+
 export const generateAccessToken = (user) =>
   jwt.sign(
-    { _id: user.id, email: user.email },
+    { _id: user.id, email: user.email, pv: passwordVersion(user) },
     process.env.ACCESS_TOKEN_SECRET,
     { expiresIn: process.env.ACCESS_TOKEN_EXPIRY }
   );
@@ -126,7 +149,8 @@ export const generateRefreshToken = (user) =>
   jwt.sign(
     { _id: user.id },
     process.env.REFRESH_TOKEN_SECRET,
-    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY }
+    // jwtid makes every token unique, even two issued in the same second.
+    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY, jwtid: crypto.randomUUID() }
   );
 
 export const TEMPORARY_TOKEN_MINUTES = 20;

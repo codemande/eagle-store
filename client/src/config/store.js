@@ -20,4 +20,4 @@ export const SOCIAL_LINKS = [
 export const socialLabel = (social) =>
   social.url
     ? `Follow Eagle Store on ${social.name}`
-    : `Eagle Store on ${social.name}: coming soon (demo link)`;
+    : `Eagle Store on ${social.name}`;

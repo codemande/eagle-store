@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import TopProgress from "./components/loading/TopProgress";
 import ServerWakeNotice from "./components/loading/ServerWakeNotice";
 import PageLoader from "./components/loading/PageLoader";
@@ -94,6 +94,7 @@ function App() {
           </PrivateRoute>
         }
       />
+      <Route path="/profile" element={<Navigate to="/account" replace />} />
       {/* Payment and orders (members only) */}
       <Route path="/checkout/pay/:id"
         element={

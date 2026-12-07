@@ -6,12 +6,46 @@ import { sendOrderConfirmation } from "../utils/order-emails.js";
 // In lifecycle order.
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled"];
 
+// Order tracker dates (supabase/profile-and-tracking.sql).
+const TRACKING_COLUMNS = {
+  shippedAt: "shipped_at",
+  deliveredAt: "delivered_at",
+  cancelledAt: "cancelled_at",
+};
+
+let warnedMissingTracking = false;
+const warnMissingTracking = () => {
+  if (warnedMissingTracking) return;
+  warnedMissingTracking = true;
+  console.warn(
+    " ⚠️  orders.shipped_at / delivered_at / cancelled_at are missing, so the order " +
+    "tracker shows no dates for new changes. Run supabase/profile-and-tracking.sql in the Supabase SQL Editor."
+  );
+};
+
+// Tracker dates to store when an order moves to `status`. Moving back
+// (e.g. delivered -> shipped) clears the later dates so the tracker stays true.
+export const trackingFieldsFor = (status, now = new Date().toISOString()) => {
+  switch (status) {
+    case "shipped":
+      return { shippedAt: now, deliveredAt: null, cancelledAt: null };
+    case "delivered":
+      return { deliveredAt: now, cancelledAt: null };
+    case "cancelled":
+      return { cancelledAt: now };
+    default: // pending, paid
+      return { shippedAt: null, deliveredAt: null, cancelledAt: null };
+  }
+};
+
+const isMissingColumn = (error) => error?.code === "42703" || error?.code === "PGRST204";
+
 const fail = (error, message = "Database error") => {
-  if (error?.code === "42703" || error?.code === "PGRST204") {
+  if (isMissingColumn(error)) {
     throw new ApiError(
       500,
-      `${message}: the orders table is missing the payment columns. ` +
-      "Run supabase/add-order-payment-columns.sql in the Supabase SQL Editor."
+      `${message}: the orders table is missing a column. ` +
+      "Run supabase/add-order-payment-columns.sql and supabase/profile-and-tracking.sql in the Supabase SQL Editor."
     );
   }
   throw new ApiError(500, `${message}: ${error.message}`);
@@ -210,10 +244,25 @@ export const updateOrder = async (id, fields, { onlyIfStatus } = {}) => {
   if (fields.paymentProvider !== undefined) row.payment_provider = fields.paymentProvider;
   if (fields.paymentReference !== undefined) row.payment_reference = fields.paymentReference;
   if (fields.paidAt !== undefined) row.paid_at = fields.paidAt;
+  for (const [key, column] of Object.entries(TRACKING_COLUMNS)) {
+    if (fields[key] !== undefined) row[column] = fields[key];
+  }
 
-  let query = supabase.from("orders").update(row).eq("id", id);
-  if (onlyIfStatus) query = query.eq("status", onlyIfStatus);
-  const { data, error } = await query.select("*").maybeSingle();
+  const run = (values) => {
+    let query = supabase.from("orders").update(values).eq("id", id);
+    if (onlyIfStatus) query = query.eq("status", onlyIfStatus);
+    return query.select("*").maybeSingle();
+  };
+  let { data, error } = await run(row);
+
+  // Database without supabase/profile-and-tracking.sql: save the status
+  // without the tracker dates rather than fail.
+  const tracking = Object.values(TRACKING_COLUMNS).filter((c) => c in row);
+  if (error && isMissingColumn(error) && tracking.length > 0) {
+    warnMissingTracking();
+    for (const column of tracking) delete row[column];
+    ({ data, error } = await run(row));
+  }
   if (error) {
     if (isInvalidId(error)) return null;
     fail(error, "Could not update the order");

@@ -6,6 +6,7 @@ import HomeDivider2 from "../components/home/HomeDivider2";
 import Footer from "../components/Footer";
 import OrderItems from "../components/orders/OrderItems";
 import OrderStatus from "../components/orders/OrderStatus";
+import OrderTracker from "../components/orders/OrderTracker";
 import { formatDate } from "../components/orders/orderFormat";
 import { getOrder, goToPayment, payForOrder } from "../services/orderService";
 import "../user/user.css";
@@ -90,6 +91,16 @@ function OrderDetail() {
                     </button>
                   )}
                 </div>
+
+                <section className="order-detail-box order-track-box" aria-labelledby="order-track-title">
+                  <h3 id="order-track-title">Track your order</h3>
+                  <OrderTracker order={order} />
+                  {order.status === "cancelled" && (
+                    <p className="order-track-note">
+                      This order was cancelled{order.paidAt ? "." : " before payment, so you weren't charged."}
+                    </p>
+                  )}
+                </section>
 
                 <div className="order-detail-grid">
                   <div className="order-detail-box">

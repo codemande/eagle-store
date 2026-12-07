@@ -5,7 +5,7 @@ import PageHero from "../components/orders/PageHero";
 import SideMenu from "../user/component/SideMenu";
 import HomeDivider2 from "../components/home/HomeDivider2";
 import Footer from "../components/Footer";
-import OrderStatus from "../components/orders/OrderStatus";
+import OrderTracker from "../components/orders/OrderTracker";
 import { formatDate, formatMoney } from "../components/orders/orderFormat";
 import { getMyOrders } from "../services/orderService";
 import "../user/user.css";
@@ -76,8 +76,8 @@ function MyOrders() {
                       </div>
                     </div>
                     <div className="orders-row-date order-muted">{formatDate(order.createdAt)}</div>
-                    <div>
-                      <OrderStatus status={order.status} />
+                    <div className="orders-row-status">
+                      <OrderTracker order={order} compact />
                       <div className="orders-row-meta orders-row-total">{formatMoney(order.total)}</div>
                     </div>
                     <ChevronRight size={20} aria-hidden="true" className="order-muted" />

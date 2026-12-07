@@ -90,6 +90,13 @@ export const changePasswordLimiter = limiter({
   message: "Too many password change attempts. Please wait 15 minutes and try again.",
 });
 
+// Profile edits (name, phone, saved address).
+export const profileLimiter = limiter({
+  windowMinutes: 15,
+  max: 30,
+  message: "Too many profile changes. Please wait a few minutes and try again.",
+});
+
 // Prevents verification token guessing.
 export const verifyEmailLimiter = limiter({
   windowMinutes: 15,

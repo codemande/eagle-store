@@ -43,6 +43,33 @@ export const TextField = forwardRef(function TextField(
   );
 });
 
+// Multi-line version of TextField (same label, hint and error wiring).
+export const TextAreaField = forwardRef(function TextAreaField(
+  { id, label, hint, error, labelAside, className = "", ...textareaProps },
+  ref
+) {
+  const hintId = hint && !error ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  return (
+    <div className={`auth-field ${className}`}>
+      <div className="auth-label-row">
+        <label htmlFor={id} className="auth-label">{label}</label>
+        {labelAside}
+      </div>
+      <textarea
+        ref={ref}
+        id={id}
+        className="auth-input auth-textarea"
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={describedBy(hintId, errorId)}
+        {...textareaProps}
+      />
+      {hintId && <p id={hintId} className="auth-hint">{hint}</p>}
+      <FieldError id={errorId}>{error}</FieldError>
+    </div>
+  );
+});
+
 const STRENGTH_LABELS = ["Too short", "Weak", "Fair", "Good", "Strong"];
 
 export const PasswordField = forwardRef(function PasswordField(

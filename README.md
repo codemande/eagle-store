@@ -4,10 +4,7 @@
 
 A full-stack plant e-commerce app built with React, Express and Supabase. Shoppers can browse and filter the catalogue, leave reviews, keep a wishlist, pay with Stripe (test mode) and track their orders. Admins manage products and orders from a dedicated dashboard.
 
-- **Live demo:** _coming soon_ <!-- TODO after deploy: replace with the Vercel URL -->
-- **Admin demo:** _coming soon_ <!-- TODO after deploy: replace with https://<your-site>/login?demo=1 -->
-
-The admin demo signs you in to a shared, read-only admin account. No sign-up is needed.
+To explore the admin side, use **Try the admin demo** on the login page. It signs you in to a shared, read-only admin account, so no sign-up is needed.
 
 ## Screenshots
 

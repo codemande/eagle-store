@@ -6,6 +6,7 @@ import HomeDivider2 from "../components/home/HomeDivider2";
 import Footer from "../components/Footer";
 import OrderItems from "../components/orders/OrderItems";
 import OrderStatus from "../components/orders/OrderStatus";
+import OrderTracker from "../components/orders/OrderTracker";
 import { formatDate } from "../components/orders/orderFormat";
 import { confirmPayment } from "../services/orderService";
 import useCart from "../context/useCart";
@@ -99,6 +100,10 @@ function OrderSuccess() {
 
             <p><strong>Status:</strong> <OrderStatus status={order.status} /></p>
             <p className="order-muted" style={{ margin: "8px 0 16px" }}>Placed on {formatDate(order.createdAt)}</p>
+
+            <div className="order-track-box order-track-box--plain">
+              <OrderTracker order={order} />
+            </div>
 
             <OrderItems order={order} />
 

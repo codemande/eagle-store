@@ -44,14 +44,47 @@ const userLoginValidator = () => {
   ]
 };
 
+// Profile page: oldPassword is checked against the database in the controller.
 const userChangeCurrentPasswordValidator = () => {
   return[
     body("oldPassword")
+      .isString().withMessage("Please enter your current password")
       .notEmpty()
-      .withMessage("Old Password is required"),
+      .withMessage("Please enter your current password"),
     body("newPassword")
-    .notEmpty()
-    .withMessage("New password is required"),
+      .isString().withMessage("Please enter a new password")
+      .notEmpty()
+      .withMessage("Please enter a new password")
+      .isLength({ min: 8 })
+      .withMessage("Your new password must be at least 8 characters")
+      .custom((value) => Buffer.byteLength(value, "utf8") <= 72)
+      .withMessage("Your new password can be at most 72 characters")
+      .custom((value, { req }) => value !== req.body.oldPassword)
+      .withMessage("Your new password must be different from the current one"),
+  ]
+};
+
+// Profile page. Email can't be changed here. Phone uses the sign-up rule.
+// An empty address clears the saved address.
+const userProfileValidator = () => {
+  return [
+    body("fullname")
+      .isString().withMessage("Please enter your full name")
+      .trim()
+      .isLength({ min: 3, max: 100 })
+      .withMessage("Your name must be 3 to 100 characters"),
+    body("phone")
+      .isString().withMessage("Please enter your phone number")
+      .trim()
+      .customSanitizer((value) => value.replace(/[^\d+]/g, ""))
+      .matches(/^\+?[1-9]\d{7,14}$/)
+      .withMessage("Enter a valid number with country code, like +234 801 234 5678"),
+    body("address")
+      .optional({ values: "null" })
+      .isString().withMessage("Address must be text")
+      .trim()
+      .custom((value) => value === "" || (value.length >= 10 && value.length <= 300))
+      .withMessage("Please enter your full shipping address (10 to 300 characters), or leave it empty"),
   ]
 };
 
@@ -322,6 +355,7 @@ export {
   userRegisterValidator,
   userLoginValidator,
   userChangeCurrentPasswordValidator,
+  userProfileValidator,
   userForgotPasswordValidator,
   userResetForgotPasswordValidator,
   resetTokenParamValidator

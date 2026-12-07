@@ -136,10 +136,48 @@ const getCurrentUser = asyncHandler(async (req, res) => {
     )
 })
 
+let warnedMissingAddress = false;
+
+// PATCH /api/v1/auth/profile  { fullname, phone, address }
+// Email is read-only. The demo admin is refused in verifyJWT (read-only).
+const updateProfile = asyncHandler(async (req, res) => {
+  const { fullname, phone, address } = req.body;
+  const fields = { fullname, phone };
+  if (address !== undefined) fields.address = address === "" ? null : address;
+
+  let user;
+  let addressSaved = address !== undefined;
+  try {
+    user = await updateUser(req.user._id, fields);
+  } catch (error) {
+    // Database without supabase/profile-and-tracking.sql: save the rest.
+    if (error?.code !== "MISSING_COLUMN" || !("address" in fields)) throw error;
+    if (!warnedMissingAddress) {
+      warnedMissingAddress = true;
+      console.warn(
+        " ⚠️  users.shipping_address is missing, so saved addresses are off. " +
+        "Run supabase/profile-and-tracking.sql in the Supabase SQL Editor."
+      );
+    }
+    delete fields.address;
+    addressSaved = false;
+    user = await updateUser(req.user._id, fields);
+  }
+  if (!user) throw new ApiError(404, "User does not exist");
+
+  const message = address !== undefined && !addressSaved
+    ? "Name and phone saved. Your address couldn't be saved yet because the store's database needs a quick update."
+    : "Your profile has been updated";
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, { user: toPublicUser(user), addressSaved }, message));
+});
 
 export {
   registerUser,
   login,
   logoutUser,
   getCurrentUser,
+  updateProfile,
 }

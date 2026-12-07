@@ -1,0 +1,238 @@
+/* Order tracker: Order placed -> Paid -> Shipped -> Delivered.
+   Horizontal on wide screens, vertical on phones. State is shown by shape,
+   icon and text, not colour alone. */
+
+.otrack{
+  --otrack-size: 42px;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: none;
+}
+
+.otrack-step{
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  min-width: 0;
+  padding: 0 6px;
+}
+
+/* Line from the previous step to this one. */
+.otrack-step + .otrack-step::before{
+  content: "";
+  position: absolute;
+  top: calc(var(--otrack-size) / 2 - 1.5px);
+  right: calc(50% + var(--otrack-size) / 2 + 6px);
+  left: calc(-50% + var(--otrack-size) / 2 + 6px);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--es-green);
+}
+
+.otrack-step--upcoming::before,
+.otrack-step--waiting::before{
+  background: repeating-linear-gradient(90deg, var(--es-field-border) 0 6px, transparent 6px 11px) !important;
+}
+
+.otrack-step--cancelled::before{
+  background: repeating-linear-gradient(90deg, var(--es-danger) 0 6px, transparent 6px 11px) !important;
+}
+
+.otrack-marker{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--otrack-size);
+  height: var(--otrack-size);
+  border-radius: 50%;
+  border: 2px solid var(--es-green);
+  background: var(--es-green);
+  color: var(--es-on-brand);
+  transition: box-shadow 0.2s ease;
+}
+
+.otrack-check{
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--es-surface);
+  color: var(--es-green-ink);
+  border: 2px solid var(--es-green);
+}
+
+.otrack-step.is-current .otrack-marker{
+  box-shadow: 0 0 0 5px var(--es-ring);
+}
+
+.otrack-step--upcoming .otrack-marker{
+  background: var(--es-surface);
+  border: 2px dashed var(--es-field-border);
+  color: var(--es-muted);
+}
+
+.otrack-step--waiting .otrack-marker,
+.otrack-step--waiting.is-current .otrack-marker{
+  background: var(--es-warn-soft);
+  border-color: var(--es-warn);
+  color: var(--es-warn);
+  box-shadow: 0 0 0 5px var(--es-warn-soft);
+}
+
+.otrack-step--cancelled .otrack-marker,
+.otrack-step--cancelled.is-current .otrack-marker{
+  background: var(--es-danger-soft);
+  border-color: var(--es-danger);
+  color: var(--es-danger);
+  box-shadow: 0 0 0 5px var(--es-danger-soft);
+}
+
+.otrack-text{
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.otrack-label{
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--es-text);
+  overflow-wrap: anywhere;
+}
+
+.otrack-step.is-current .otrack-label{ font-weight: 700; }
+.otrack-step--upcoming .otrack-label{ font-weight: 500; color: var(--es-muted); }
+.otrack-step--waiting .otrack-label{ color: var(--es-warn); }
+.otrack-step--cancelled .otrack-label{ color: var(--es-danger); }
+
+.otrack-date{
+  font-size: 0.82rem;
+  color: var(--es-muted);
+}
+
+@media (max-width: 600px){
+  .otrack{
+    --otrack-size: 38px;
+    grid-auto-flow: row;
+    gap: 22px;
+  }
+
+  .otrack-step{
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    padding: 0;
+  }
+
+  .otrack-step + .otrack-step::before{
+    top: auto;
+    bottom: calc(100% - 4px);
+    left: calc(var(--otrack-size) / 2 - 1.5px);
+    right: auto;
+    width: 3px;
+    height: 22px;
+  }
+
+  .otrack-step--upcoming::before,
+  .otrack-step--waiting::before{
+    background: repeating-linear-gradient(180deg, var(--es-field-border) 0 5px, transparent 5px 9px) !important;
+  }
+
+  .otrack-step--cancelled::before{
+    background: repeating-linear-gradient(180deg, var(--es-danger) 0 5px, transparent 5px 9px) !important;
+  }
+}
+
+/* Compact version (My Orders list) */
+.otrack-compact{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.otrack-compact-label{
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--es-green-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otrack-compact--waiting .otrack-compact-label{ color: var(--es-warn); }
+.otrack-compact--cancelled .otrack-compact-label{ color: var(--es-danger); }
+
+.otrack-compact-date{
+  font-weight: 400;
+  color: var(--es-muted);
+}
+
+.otrack-dots{
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.otrack-dot{
+  position: relative;
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--es-green);
+}
+
+.otrack-dot + .otrack-dot{ margin-left: 18px; }
+
+.otrack-dot + .otrack-dot::before{
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--es-green);
+}
+
+.otrack-dot--upcoming,
+.otrack-dot--waiting{
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--es-field-border);
+}
+
+.otrack-dot--waiting{ box-shadow: inset 0 0 0 2px var(--es-warn); }
+
+.otrack-dot--upcoming::before,
+.otrack-dot--waiting::before{ background: var(--es-field-border) !important; }
+
+.otrack-dot--cancelled{
+  background: var(--es-danger);
+  border-radius: 2px;
+}
+
+.otrack-dot--cancelled::before{ background: var(--es-danger) !important; }
+
+@media (prefers-reduced-motion: reduce){
+  .otrack-marker{ transition: none; }
+}

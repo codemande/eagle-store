@@ -9,6 +9,7 @@ import {
   updateOrder,
   markOrderPaid,
   deleteOrder,
+  trackingFieldsFor,
 } from "../models/order.models.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
@@ -222,7 +223,11 @@ const cancelMyOrder = asyncHandler(async (req, res) => {
     }
   }
 
-  const cancelled = await updateOrder(order._id, { status: "cancelled" }, { onlyIfStatus: "pending" });
+  const cancelled = await updateOrder(
+    order._id,
+    { status: "cancelled", ...trackingFieldsFor("cancelled") },
+    { onlyIfStatus: "pending" }
+  );
   if (!cancelled) {
     const current = await findOrderById(order._id);
     console.log(` ✉️  Order ${order.orderNumber} changed to ${current?.status} meanwhile: not cancelled, no email sent.`);
@@ -272,7 +277,12 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   let changed = false;
   if (before.status !== next) {
     // Conditional on the status not having changed since it was read.
-    order = await updateOrder(req.params.id, { status: next }, { onlyIfStatus: before.status });
+    // Also records the date for the order tracker.
+    order = await updateOrder(
+      req.params.id,
+      { status: next, ...trackingFieldsFor(next) },
+      { onlyIfStatus: before.status }
+    );
     changed = Boolean(order);
   }
   if (!order) order = await updateOrder(req.params.id, { status: next });

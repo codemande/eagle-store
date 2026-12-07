@@ -16,8 +16,13 @@ export const db = {
 // Unique columns per table, to mimic Postgres unique indexes (code 23505).
 const UNIQUE = { users: ["email", "phone"] };
 
+// table name -> column names that "don't exist yet", to test databases that
+// haven't run a migration. Writing one answers like PostgREST (PGRST204).
+export const missingColumns = {};
+
 export const resetDb = () => {
   for (const key of Object.keys(db)) db[key] = [];
+  for (const key of Object.keys(missingColumns)) delete missingColumns[key];
 };
 
 export const dropTable = (name) => {
@@ -79,6 +84,13 @@ class Query {
     if (!rows) {
       return { data: null, error: { code: "PGRST205", message: `Could not find the table 'public.${this.table}'` } };
     }
+    if (this.action === "insert" || this.action === "update") {
+      const list = Array.isArray(this.payload) ? this.payload : [this.payload];
+      const missing = (missingColumns[this.table] || []).find((col) => list.some((v) => col in v));
+      if (missing) {
+        return { data: null, error: { code: "PGRST204", message: `Could not find the '${missing}' column of '${this.table}' in the schema cache` } };
+      }
+    }
     const matches = rows.filter((r) => this.filters.every((f) => f(r)));
     let result;
 
@@ -100,6 +112,12 @@ class Query {
       if (this.returning === false) return { data: null, error: null };
       result = result.map((r) => pick(r, this.returning));
     } else if (this.action === "update") {
+      for (const col of UNIQUE[this.table] || []) {
+        const value = this.payload[col];
+        if (value != null && rows.some((r) => r[col] === value && !matches.includes(r))) {
+          return { data: null, error: { code: "23505", message: `duplicate key value (${col})` } };
+        }
+      }
       for (const r of matches) Object.assign(r, this.payload);
       if (this.returning === false) return { data: null, error: null };
       result = matches.map((r) => pick(r, this.returning));

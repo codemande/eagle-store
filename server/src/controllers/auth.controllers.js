@@ -142,6 +142,8 @@ const resetForgotPassword = asyncHandler(async (req, res) => {
     )
 })
 
+// Profile page. Keeps this device signed in with fresh tokens; the new refresh
+// token and the password version in access tokens sign every other device out.
 const changeCurrentPassword = asyncHandler(async (req, res) => {
   const { oldPassword, newPassword } = req.body;
 
@@ -154,18 +156,24 @@ const changeCurrentPassword = asyncHandler(async (req, res) => {
   const isPasswordValid = await isPasswordCorrect(user, oldPassword);
 
   if(!isPasswordValid){
-    throw new ApiError(400, "Invalid old password")
+    const message = "Your current password is not correct";
+    throw new ApiError(400, message, [{ oldPassword: message }]);
   };
 
   await updateUser(user.id, { password: newPassword });
+  const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user.id);
+
+  sendPasswordChangedEmail(user, { keptSignedIn: true }).catch(() => {});
 
   return res
     .status(200)
+    .cookie("accessToken", accessToken, loginCookieOptions)
+    .cookie("refreshToken", refreshToken, loginCookieOptions)
     .json(
       new ApiResponse(
         200,
         {},
-        "Password changed successfully"
+        "Password changed. You're still signed in here; other devices will need to log in again."
       ),
     )
 });

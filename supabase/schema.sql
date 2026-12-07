@@ -18,10 +18,16 @@ create table if not exists public.users (
   forgot_password_expiry    timestamptz,
   email_verification_token  text,
   email_verification_expiry timestamptz,
+  -- Default shipping address from the profile page (prefills checkout)
+  shipping_address          text,
   created_at                timestamptz not null default now(),
   updated_at                timestamptz not null default now(),
   constraint users_email_lowercase check (email = lower(email))
 );
+
+-- Migration for older databases (profile-and-tracking.sql)
+alter table public.users
+  add column if not exists shipping_address text;
 
 create unique index if not exists users_email_key on public.users (email);
 create unique index if not exists users_phone_key on public.users (phone);
@@ -77,6 +83,10 @@ create table if not exists public.orders (
   paid_at          timestamptz,
   -- When the order confirmation email went out (Brevo). Stops double sends.
   confirmation_sent_at timestamptz,
+  -- Order tracker dates, set when an admin changes the status
+  shipped_at       timestamptz,
+  delivered_at     timestamptz,
+  cancelled_at     timestamptz,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
@@ -87,7 +97,10 @@ alter table public.orders
   add column if not exists payment_provider text check (payment_provider in ('stripe', 'demo')),
   add column if not exists payment_reference text,
   add column if not exists paid_at timestamptz,
-  add column if not exists confirmation_sent_at timestamptz;
+  add column if not exists confirmation_sent_at timestamptz,
+  add column if not exists shipped_at timestamptz,
+  add column if not exists delivered_at timestamptz,
+  add column if not exists cancelled_at timestamptz;
 
 create index if not exists orders_user_id_created_at_idx
   on public.orders (user_id, created_at desc);

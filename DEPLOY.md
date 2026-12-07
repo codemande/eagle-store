@@ -85,7 +85,7 @@ One always-on service uses about 744 of Render's 750 free monthly hours, so run 
 5. As a real admin, change an order status: the update saves and the email is sent.
 6. `https://<site>/sitemap.xml` lists the product pages.
 
-Finally, replace the live demo and admin demo placeholders in `README.md`.
+Finally, add the live site link near the top of `README.md`. The admin demo opens directly at `https://<site>/login?demo=1`.
 
 ## Disabling the admin demo
 
