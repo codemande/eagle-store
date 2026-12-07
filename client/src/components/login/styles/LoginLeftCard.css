@@ -33,6 +33,7 @@
 
 .loginLeftCard-header{
   color: var(--Login-green);
+  text-align: left;
   margin-bottom: .7rem;
 }
 

@@ -2,7 +2,12 @@ import { Link } from "react-router-dom";
 
 import "./styles/LoginLeftCard.css"
 
-function LoginLeftCard() {
+// The white side panel of the login screens. The password reset pages pass
+// their own title and text, and hide the sign-in options.
+const DEFAULT_TEXT =
+  "We’re excited to have you back where your love for nature meets smart design. Sign in to keep growing your plant collection, access expert tips, and stay inspired by nature’s calm and color.";
+
+function LoginLeftCard({ title = "Welcome Back!", text = DEFAULT_TEXT, showOptions = true }) {
   return(
     <div className="loginLeftCard-container">
 
@@ -13,11 +18,10 @@ function LoginLeftCard() {
           <p className="loginLeftCard-name">EAGLE STORE</p>
         </Link>
 
-        <h1 className="loginLeftCard-header">Welcome Back!</h1>
-        <p className="loginLeftCard-text">
-          We’re excited to have you back where your love for nature meets smart design. Sign in to keep growing your plant collection, access expert tips, and stay inspired by nature’s calm and color.
-        </p>
+        <h1 className="loginLeftCard-header">{title}</h1>
+        <p className="loginLeftCard-text">{text}</p>
 
+        {showOptions && (<>
         <div className="loginLeftCard-login-options">
           <img className="loginLeftCard-login-option-logo" src="/google.png" alt="google logo" loading="lazy" decoding="async" width="96" height="96" />
           <p className="loginLeftCard-login-option-text">Login with Google</p>
@@ -28,6 +32,7 @@ function LoginLeftCard() {
           <img className="loginLeftCard-login-option-logo" src="/gmail.png" alt="mail logo" loading="lazy" decoding="async" width="96" height="96" />
           <p className="loginLeftCard-login-option-text">Login with Email Address</p>
         </div>
+        </>)}
       </div>
 
       <div className="loginLeftCard-image-container">

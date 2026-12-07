@@ -7,9 +7,9 @@ import { supabase } from "../db/supabase.js";
 import { isEmailEnabled, sendEmail } from "./brevo.js";
 import { clientBaseUrl, isLiveKey } from "./payments.js";
 
-const STORE_NAME = () => String(process.env.MAIL_FROM_NAME || "").trim() || "Eagle Store";
+export const STORE_NAME = () => String(process.env.MAIL_FROM_NAME || "").trim() || "Eagle Store";
 
-const escapeHtml = (value) =>
+export const escapeHtml = (value) =>
   String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -39,7 +39,7 @@ const firstName = (order) => String(order.shippingAddress?.name || "").trim().sp
 // client/index.html): brand green #4a891c, deep green #084d08 for the
 // "EAGLE STORE" wordmark (Londrina Shadow), soft green #ecf4d3 footer, Roboto
 // text. Mail apps ignore CSS files, so everything below is inline styles.
-const C = {
+export const C = {
   green: "#4a891c",
   deep: "#084d08",
   soft: "#ecf4d3",
@@ -50,12 +50,12 @@ const C = {
   muted: "#7a8475",
   page: "#eef0eb",
 };
-const FONT = "Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+export const FONT = "Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const WORDMARK_FONT = "'Londrina Shadow', 'Arial Black', Impact, sans-serif";
 
 // The shop's public address (logo, links). SITE_URL if set, otherwise the
 // first CLIENT_URL entry.
-const siteUrl = () =>
+export const siteUrl = () =>
   String(process.env.SITE_URL || "").trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "") || clientBaseUrl();
 
 // Mail apps load the logo from the internet, so it needs a public https
@@ -104,8 +104,11 @@ const tracker = (status) => {
 // ------------------------------------------------------------- HTML layout
 
 // One email-safe layout (tables and inline styles, which every mail app
-// understands) shared by all order emails.
-const layout = ({ preheader, heading, intro, body, buttonText, buttonUrl, status }) => {
+// understands) shared by all store emails (orders, password reset, contact).
+// buttonText/buttonUrl are optional; footerNote replaces the line saying why
+// the reader got the email.
+const ORDER_FOOTER_NOTE = "You are getting this email because you placed an order at";
+export const layout = ({ preheader, heading, intro, body = "", buttonText, buttonUrl, status, footerNote }) => {
   const site = siteUrl();
   const logo = logoUrl();
   const year = new Date().getFullYear();
@@ -152,14 +155,14 @@ const layout = ({ preheader, heading, intro, body, buttonText, buttonUrl, status
         <h1 class="es-h1" style="margin:0 0 12px;font-family:${FONT};font-size:26px;line-height:1.25;color:${C.ink};">${escapeHtml(heading)}</h1>
         <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:${C.text};">${intro}</p>
         ${body}
-        <table role="presentation" cellpadding="0" cellspacing="0" class="es-btn" style="margin:28px 0 8px;">
+        ${buttonUrl ? `<table role="presentation" cellpadding="0" cellspacing="0" class="es-btn" style="margin:28px 0 8px;">
           <tr><td style="border-radius:999px;background:${C.green};">
             <a href="${escapeHtml(buttonUrl)}" style="display:inline-block;padding:13px 30px;font-family:${FONT};color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;border-radius:999px;">${escapeHtml(buttonText)}</a>
           </td></tr>
         </table>
         <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:${C.muted};word-break:break-all;">
           Button not working? Copy this link: <a href="${escapeHtml(buttonUrl)}" style="color:${C.green};">${escapeHtml(buttonUrl)}</a>
-        </p>
+        </p>` : ""}
       </td></tr>
 
       <!-- Footer: same soft green as the website footer -->
@@ -169,7 +172,7 @@ const layout = ({ preheader, heading, intro, body, buttonText, buttonUrl, status
           ${link(site, "Home")} &nbsp;&middot;&nbsp; ${link(`${site}/shop`, "Shop")} &nbsp;&middot;&nbsp; ${link(`${site}/orders`, "My orders")} &nbsp;&middot;&nbsp; ${link(`${site}/contact`, "Contact")}
         </div>
         <div style="font-size:12px;line-height:1.5;color:${C.muted};">
-          You are getting this email because you placed an order at ${escapeHtml(STORE_NAME())}.<br>
+          ${escapeHtml(footerNote || `${ORDER_FOOTER_NOTE} ${STORE_NAME()}.`)}<br>
           This is a demo store: no real items are shipped and no real money is charged.<br>
           &copy; ${year} ${escapeHtml(STORE_NAME())}
         </div>

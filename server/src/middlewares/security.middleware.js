@@ -151,6 +151,14 @@ export const reviewLimiter = limiter({
   message: "Too many review changes. Please wait a few minutes and try again.",
 });
 
+// Contact form: anyone can send it and each message sends two emails, so
+// keep it tight to stop spam (a real visitor rarely writes more than once).
+export const contactLimiter = limiter({
+  windowMinutes: 60,
+  max: 5,
+  message: "You've sent several messages already. Please wait an hour, or email us directly.",
+});
+
 // Adding and removing wishlist items (hearts are clicked often, so it's loose).
 export const wishlistLimiter = limiter({
   windowMinutes: 15,

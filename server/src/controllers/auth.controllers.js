@@ -1,18 +1,20 @@
 import {
   findUserById,
   findUserByEmail,
-  findUserByValidToken,
   updateUser,
+  findUserByValidToken,
+  resetPasswordWithToken,
   isPasswordCorrect,
   generateAccessToken,
   generateRefreshToken,
   generateTemporaryToken,
   hashToken,
+  TEMPORARY_TOKEN_MINUTES,
 } from "../models/user.models.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { ApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
-import { forgotPasswordMailgenContent, sendEmail } from "../utils/mail.js";
+import { sendPasswordResetEmail, sendPasswordChangedEmail } from "../utils/account-emails.js";
 import jwt from "jsonwebtoken"
 import { loginCookieOptions } from "../utils/cookie-options.js";
 
@@ -68,63 +70,69 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   }
 })
 
+// Creates a reset link and emails it (through Brevo). The work happens after
+// the reply is sent, so the answer is the same, and takes the same time,
+// whether or not the email has an account: the form can't be used to find
+// out who is registered.
+const createAndSendResetLink = async (email) => {
+  try {
+    const user = await findUserByEmail(email);
+    if (!user) return;
+
+    // A new request replaces any older link: only the latest one works.
+    const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
+    await updateUser(user.id, {
+      forgotPasswordToken: hashedToken,
+      forgotPasswordExpiry: tokenExpiry,
+    });
+
+    await sendPasswordResetEmail(user, unHashedToken, TEMPORARY_TOKEN_MINUTES);
+  } catch (error) {
+    console.error(" ❌ Could not create a password reset link:", error?.message || error);
+  }
+};
+
 const forgotPasswordRequest = asyncHandler(async (req, res) => {
   const { email } = req.body;
 
-  const user = await findUserByEmail(email);
-
-  // Same reply whether or not the email has an account, so this form can't be
-  // used to find out who is registered.
-  const reply = () => res
+  res
     .status(200)
     .json(
       new ApiResponse(
         200,
         {},
-        "If that email has an account, a password reset link has been sent to it"
+        "If that email has an account, we've sent a link to reset the password. Check your inbox (and spam folder)."
       )
     );
 
-  if(!user){
-    return reply();
+  // Never rejects: errors are logged inside.
+  createAndSendResetLink(email);
+})
+
+// GET: lets the reset page say straight away when a link is old or used,
+// before the shopper types a new password. Reveals nothing else.
+const checkResetToken = asyncHandler(async (req, res) => {
+  const user = await findUserByValidToken("forgotPassword", hashToken(req.params.resetToken));
+  if (!user) {
+    throw new ApiError(400, "This reset link is invalid or has expired. Please ask for a new one.");
   }
-
-  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
-
-  await updateUser(user.id, {
-    forgotPasswordToken: hashedToken,
-    forgotPasswordExpiry: tokenExpiry,
-  });
-
-  await sendEmail({
-    email: user?.email,
-    subject: "Password reset request",
-    mailgenContent: forgotPasswordMailgenContent(
-      user.fullname,
-      `${process.env.FORGOT_PASSWORD_REDIRECT_URL}/${unHashedToken}`,
-    ),
-  });
-
-  return reply();
+  return res.status(200).json(new ApiResponse(200, { valid: true }, "Reset link is valid"));
 })
 
 const resetForgotPassword = asyncHandler(async (req, res) => {
   const { resetToken } = req.params;
   const { newPassword } = req.body;
 
-  const user = await findUserByValidToken("forgotPassword", hashToken(resetToken));
+  // One update that checks the token, sets the password, clears the token
+  // (single use) and logs out every device (a reset usually means the old
+  // password may have leaked).
+  const user = await resetPasswordWithToken(hashToken(resetToken), newPassword);
 
   if(!user){
-    throw new ApiError(400, "Token is invalid or expired")
+    throw new ApiError(400, "This reset link is invalid or has expired. Please ask for a new one.")
   }
 
-  // Also log out every device: a reset usually means the old password leaked.
-  await updateUser(user.id, {
-    forgotPasswordToken: undefined,
-    forgotPasswordExpiry: undefined,
-    password: newPassword,
-    refreshToken: null,
-  });
+  sendPasswordChangedEmail(user).catch(() => {});
 
   return res
     .status(200)
@@ -132,7 +140,7 @@ const resetForgotPassword = asyncHandler(async (req, res) => {
       new ApiResponse(
         200,
         {},
-        "Password reset successfully"
+        "Your password has been reset. You can now log in with your new password."
       )
     )
 })
@@ -170,5 +178,6 @@ export {
   refreshAccessToken,
   forgotPasswordRequest,
   resetForgotPassword,
+  checkResetToken,
   changeCurrentPassword,
 };

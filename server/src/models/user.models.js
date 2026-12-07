@@ -132,11 +132,41 @@ export const generateRefreshToken = (user) =>
     { expiresIn: process.env.REFRESH_TOKEN_EXPIRY }
   );
 
+// How long email links (password reset, email verification) stay valid.
+export const TEMPORARY_TOKEN_MINUTES = 20;
+
+// The link gets the plain token; the database only ever stores its SHA-256
+// hash, so a leaked database can't be used to reset anyone's password.
 export const generateTemporaryToken = () => {
   const unHashedToken = crypto.randomBytes(20).toString("hex");
   const hashedToken = crypto.createHash("sha256").update(unHashedToken).digest("hex");
-  const tokenExpiry = Date.now() + 20 * 60 * 1000; // 20 mins
+  const tokenExpiry = Date.now() + TEMPORARY_TOKEN_MINUTES * 60 * 1000;
   return { unHashedToken, hashedToken, tokenExpiry };
+};
+
+// Sets a new password with a reset token, in ONE database update that only
+// matches while the token is still stored and unexpired. The same update
+// clears the token and logs out every device, so a link works exactly once,
+// even if it is clicked twice at the same moment. Returns the user, or null
+// when the token is wrong, expired or already used.
+export const resetPasswordWithToken = async (hashedToken, newPassword) => {
+  const { data, error } = await supabase
+    .from(TABLE)
+    .update({
+      ...(await toColumns({
+        password: newPassword,
+        forgotPasswordToken: null,
+        forgotPasswordExpiry: null,
+        refreshToken: null,
+      })),
+      updated_at: new Date().toISOString(),
+    })
+    .eq(COLUMN_MAP.forgotPasswordToken, hashedToken)
+    .gt(COLUMN_MAP.forgotPasswordExpiry, new Date().toISOString())
+    .select("*")
+    .maybeSingle();
+  if (error) fail(error, "Could not reset the password");
+  return fromRow(data);
 };
 
 export const hashToken = (token) =>

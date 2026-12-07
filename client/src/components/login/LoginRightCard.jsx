@@ -71,7 +71,9 @@ function LoginRightCard() {
             name="password" value={password} onChange={(e) => setPassword(e.target.value)}
           />
 
-          <p className="loginRightCard-label loginRightCard-forgot">Forget <span>Password?</span></p>
+          <Link to="/forgot-password" state={email ? { email } : undefined} className="loginRightCard-label loginRightCard-forgot">
+            Forgot <span>password?</span>
+          </Link>
 
           <button className="loginRightCard-input loginRightCard-btn" type="submit" disabled={loading}>
             {loading ? <span className="es-btn-loading"><Spinner /> Logging in…</span> : "Login"}

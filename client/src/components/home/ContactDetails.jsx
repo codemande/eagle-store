@@ -1,11 +1,163 @@
-import { Link } from "react-router-dom";
+import { useContext, useEffect, useRef, useState } from "react";
 import LocalPhoneIcon from '@mui/icons-material/LocalPhone';
 import EmailIcon from '@mui/icons-material/Email';
 import LocationPinIcon from '@mui/icons-material/LocationPin';
+import { CheckCircle2, AlertCircle } from "lucide-react";
+import AuthContext from "../../context/AuthContext";
+import Spinner from "../loading/Spinner";
+import { sendContactMessage } from "../../services/contactService";
 
 import "./styles/ContactDetails.css"
 
+const EMPTY = { name: "", email: "", phone: "", message: "", website: "" };
+const FIELD_ORDER = ["name", "email", "phone", "message"];
+const MESSAGE_MAX = 2000;
+
+// Same rules as the server (server/src/validators/index.js), so most mistakes
+// are caught before anything is sent.
+function validateField(name, value) {
+  const v = String(value ?? "").trim();
+  switch (name) {
+    case "name":
+      if (!v) return "Please enter your name";
+      if (v.length < 2 || v.length > 100) return "Name must be 2 to 100 characters";
+      return "";
+    case "email":
+      if (!v) return "Please enter your email address";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "Please enter a valid email address";
+      return "";
+    case "phone": {
+      if (!v) return ""; // optional
+      if (!/^\+?[\d\s()-]+$/.test(v)) return "Phone number can only contain digits, spaces, +, - and brackets";
+      const digits = v.replace(/\D/g, "").length;
+      if (digits < 7 || digits > 15) return "Phone number must have between 7 and 15 digits";
+      return "";
+    }
+    case "message":
+      if (!v) return "Please write a message";
+      if (v.length < 10) return "Your message must be at least 10 characters";
+      if (v.length > MESSAGE_MAX) return `Your message can be at most ${MESSAGE_MAX.toLocaleString()} characters`;
+      return "";
+    default:
+      return "";
+  }
+}
+
+function validateForm(form) {
+  const errors = {};
+  for (const field of FIELD_ORDER) {
+    const message = validateField(field, form[field]);
+    if (message) errors[field] = message;
+  }
+  return errors;
+}
+
 function ContactDetails(){
+  const { user } = useContext(AuthContext);
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState(null); // { type: "success" | "error", text }
+  const statusRef = useRef(null);
+  const fieldRefs = useRef({});
+
+  // Logged-in shoppers don't have to type their details again.
+  useEffect(() => {
+    if (!user) return;
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name || user.fullname || "",
+      email: prev.email || user.email || "",
+      phone: prev.phone || user.phone || "",
+    }));
+  }, [user]);
+
+  // Move focus to the result so screen readers announce it.
+  useEffect(() => {
+    if (status) statusRef.current?.focus();
+  }, [status]);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (touched[name]) {
+      setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+    }
+    if (status?.type === "error") setStatus(null);
+  }
+
+  function handleBlur(event) {
+    const { name, value } = event.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (sending) return;
+
+    const formErrors = validateForm(form);
+    setErrors(formErrors);
+    setTouched(Object.fromEntries(FIELD_ORDER.map((f) => [f, true])));
+    const firstInvalid = FIELD_ORDER.find((field) => formErrors[field]);
+    if (firstInvalid) {
+      fieldRefs.current[firstInvalid]?.focus();
+      return;
+    }
+
+    setSending(true);
+    setStatus(null);
+    try {
+      const text = await sendContactMessage({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        message: form.message.trim(),
+        website: form.website,
+      });
+      setStatus({ type: "success", text });
+      setForm({ ...EMPTY, name: form.name, email: form.email, phone: form.phone });
+      setTouched({});
+      setErrors({});
+    } catch (err) {
+      // Field problems found by the server go next to their fields.
+      if (err.fields && Object.keys(err.fields).length) {
+        setErrors((prev) => ({ ...prev, ...err.fields }));
+      }
+      setStatus({ type: "error", text: err.message });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  // Same wiring for every field: id, label link, error text, aria.
+  function fieldProps(name) {
+    const showError = touched[name] && errors[name];
+    return {
+      id: `contact-${name}`,
+      name,
+      value: form[name],
+      onChange: handleChange,
+      onBlur: handleBlur,
+      ref: (el) => { fieldRefs.current[name] = el; },
+      "aria-invalid": showError ? "true" : "false",
+      "aria-describedby": showError ? `contact-${name}-error` : undefined,
+    };
+  }
+
+  function fieldError(name) {
+    if (!touched[name] || !errors[name]) return null;
+    return (
+      <p id={`contact-${name}-error`} className="contactDetails-form-error">
+        {errors[name]}
+      </p>
+    );
+  }
+
+  const inputClass = (name, base) =>
+    `${base}${touched[name] && errors[name] ? " contactDetails-input-invalid" : ""}`;
+
   return(
     <div className='contactDetails-container'>
 
@@ -48,18 +200,62 @@ function ContactDetails(){
       </div>
 
       <div className='contactDetails-form-container'>
-        <form className='contactDetails-form'>
-          <label htmlFor="name">Name *</label>
-          <input type="text" id='name' className='contactDetails-form-input' required />
-          <label htmlFor="email">Email *</label>
-          <input type="email" className='contactDetails-form-input' required/>
-          <label htmlFor="phone">Phone *</label>
-          <input type="tel" name="" id="phone" className='contactDetails-form-input' required />
-          <label htmlFor="message">Message</label>
-          <textarea name="" id="" className='contactDetails-form-textArea'></textarea>
-          
+        {status && (
+          <div
+            ref={statusRef}
+            tabIndex={-1}
+            role={status.type === "error" ? "alert" : "status"}
+            className={`contactDetails-status contactDetails-status--${status.type}`}
+          >
+            {status.type === "success"
+              ? <CheckCircle2 size={22} aria-hidden="true" />
+              : <AlertCircle size={22} aria-hidden="true" />}
+            <div>
+              <p className="contactDetails-status-title">
+                {status.type === "success" ? "Message sent" : "Message not sent"}
+              </p>
+              <p>{status.text}</p>
+            </div>
+          </div>
+        )}
+
+        <form className='contactDetails-form' onSubmit={handleSubmit} noValidate>
+          <label htmlFor="contact-name">Name *</label>
+          <input type="text" autoComplete="name" maxLength={100}
+            className={inputClass("name", "contactDetails-form-input")} {...fieldProps("name")} />
+          {fieldError("name")}
+
+          <label htmlFor="contact-email">Email *</label>
+          <input type="email" autoComplete="email" maxLength={254}
+            className={inputClass("email", "contactDetails-form-input")} {...fieldProps("email")} />
+          {fieldError("email")}
+
+          <label htmlFor="contact-phone">Phone <span className="contactDetails-optional">(optional)</span></label>
+          <input type="tel" autoComplete="tel" maxLength={30}
+            className={inputClass("phone", "contactDetails-form-input")} {...fieldProps("phone")} />
+          {fieldError("phone")}
+
+          <label htmlFor="contact-message">Message *</label>
+          <textarea maxLength={MESSAGE_MAX}
+            className={inputClass("message", "contactDetails-form-textArea")} {...fieldProps("message")} />
+          <div className="contactDetails-message-meta">
+            {fieldError("message") || <span />}
+            <span className="contactDetails-count" aria-hidden="true">
+              {form.message.length}/{MESSAGE_MAX.toLocaleString()}
+            </span>
+          </div>
+
+          {/* Spam trap: hidden from people, but bots fill it in. */}
+          <div className="contactDetails-trap" aria-hidden="true">
+            <label htmlFor="contact-website">Website</label>
+            <input type="text" id="contact-website" name="website" tabIndex={-1}
+              autoComplete="off" value={form.website} onChange={handleChange} />
+          </div>
+
+          <button type="submit" className='contactDetails-form-link contactDetails-submit' disabled={sending}>
+            {sending ? <span className="es-btn-loading"><Spinner /> Sending…</span> : "Send message"}
+          </button>
         </form>
-        <Link className='contactDetails-form-link'>Submit</Link>
       </div>
     </div>
   )

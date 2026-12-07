@@ -24,6 +24,10 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 - My Orders and order detail pages with live status (pending, paid, shipped, delivered, cancelled).
 - Order confirmation emails (receipt with items, total, address and a link to the order) sent once per paid order through Brevo, plus "shipped", "delivered" and "cancelled" updates.
 
+**Accounts and contact**
+- Forgot password: a branded reset email with a single-use link that expires in 20 minutes (only a hash of the token is stored), plus a "your password was changed" notice.
+- Working contact form: validated, saved to the database, emailed to the store owner (Reply goes straight to the shopper) with a short auto-reply, rate-limited and with a hidden spam trap.
+
 **Admin dashboard** (`/admin`, admins only)
 - Overview of revenue, orders and products.
 - Add, edit and delete products, with drag-and-drop photo upload to Supabase Storage.
@@ -33,6 +37,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 - Light and dark mode that follows the device setting.
 - SEO: per-page titles and meta tags, plus `sitemap.xml` and `robots.txt` generated at build time.
 - Security: login in httpOnly cookies only, admin checks on the server, Helmet headers, rate limits and server-side input validation.
+- API tests for the contact form and password reset (`npm test` in `server/`, no database or email account needed).
 
 ## Tech stack
 
@@ -42,7 +47,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 | Server | Node.js, Express 5, JWT, express-validator, Helmet, express-rate-limit, Multer |
 | Database and storage | Supabase (Postgres and Storage), free plan |
 | Payments | Stripe Checkout (test mode) |
-| Email | Brevo transactional API (order emails), Nodemailer with a Mailtrap sandbox (password reset) |
+| Email | Brevo transactional API (order, password reset and contact emails), Nodemailer with a Mailtrap sandbox (sign-up verification) |
 
 ## Project structure
 
@@ -61,7 +66,7 @@ Eagle-Store/
 
 - Node.js 20 or newer
 - A free [Supabase](https://supabase.com) project
-- Optional: a free [Stripe](https://dashboard.stripe.com/register) account (test mode), a free [Brevo](https://www.brevo.com) account for order emails and a [Mailtrap](https://mailtrap.io) sandbox for password reset emails
+- Optional: a free [Stripe](https://dashboard.stripe.com/register) account (test mode), a free [Brevo](https://www.brevo.com) account for emails and a [Mailtrap](https://mailtrap.io) sandbox for the sign-up verification email
 
 ### 1. Set up the database
 
@@ -81,11 +86,12 @@ cp client/.env.example client/.env
 | `SUPABASE_URL` | Project Settings > Data API > Project URL |
 | `SUPABASE_SECRET_KEY` | Project Settings > API Keys > Secret key (`sb_secret_...`) |
 | `ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET` | Run `openssl rand -hex 32` once for each |
-| `MAILTRAP_SMTP_*` | Mailtrap > Email Testing > SMTP settings |
+| `MAILTRAP_SMTP_*` | Optional. Mailtrap > Email Testing > SMTP settings (sign-up verification email only) |
 | `STRIPE_SECRET_KEY` | Optional. Stripe > Developers > API keys (`sk_test_...` only) |
 | `STRIPE_WEBHOOK_SECRET` | Optional. From `stripe listen` or your webhook endpoint (`whsec_...`) |
 | `BREVO_API_KEY` | Optional. Brevo > SMTP & API > **API Keys** tab (`xkeysib-...`, not the SMTP key). Turns on order emails |
 | `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | A sender verified in Brevo > Senders, and the name shoppers see |
+| `CONTACT_TO_EMAIL` | Optional. Where contact form messages go (defaults to `MAIL_FROM_EMAIL`) |
 
 The defaults in `client/.env` already point at the local API. Keep the secret keys in `server/.env` only, never in `client/` or git.
 
@@ -131,6 +137,22 @@ When an order is paid, the buyer gets a confirmation email with the items, total
 The emails use the store's own look: the plant logo, the green brand colours and the "EAGLE STORE" wordmark, with links back to the shop. Mail apps load the logo from the internet, so set `SITE_URL` to your live site (or `EMAIL_LOGO_URL` to any public https copy of the logo). On localhost the logo is left out and the wordmark shows on its own.
 
 Without a Brevo key the store works as before and logs `Email NOT sent` with the reason instead. An email failure never blocks a payment or a status change; it is only logged. Senders on free addresses like Gmail may land in spam: verifying your own domain in Brevo fixes that. If the log says Brevo blocked an IP address (common on Render, whose IPs change), allow it or turn IP blocking off under **Security > Authorised IPs** in Brevo.
+
+## Password reset and contact form
+
+Both use the same Brevo setup as the order emails.
+
+- **Forgot password:** "Forgot password?" on the login page opens `/forgot-password`. The email links to `/reset-password/<token>` on `SITE_URL` (or the first `CLIENT_URL`). The link works once, expires in 20 minutes, and a newer request replaces it. Resetting logs the account out everywhere and sends a "password changed" notice. The page always answers the same way, so it never reveals which emails have accounts. Without Brevo, the reset link is printed in the server log (development only) so you can still test it.
+- **Contact form:** run [`supabase/contact-messages.sql`](supabase/contact-messages.sql) once (it is also in `schema.sql`). Messages are saved to the `contact_messages` table (Supabase **Table Editor**), emailed to `CONTACT_TO_EMAIL` (or `MAIL_FROM_EMAIL`) with Reply set to the shopper, and the shopper gets a short confirmation. Limited to 5 messages an hour per visitor.
+
+## Running the tests
+
+```bash
+cd server
+npm test
+```
+
+The tests start the real API with an in-memory stand-in for Supabase and a fake Brevo, so they need no database, keys or internet.
 
 ## Deployment
 

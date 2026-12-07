@@ -53,7 +53,9 @@ export const describeEmailMode = () => {
 
 // Sends one email. Resolves to { sent: true, messageId } or
 // { sent: false, reason }. Never rejects.
-export const sendEmail = async ({ to, subject, html, text, tags = [] }) => {
+// replyTo (optional, { email, name }) is where the reader's "Reply" goes, e.g.
+// the shopper who wrote through the contact form.
+export const sendEmail = async ({ to, subject, html, text, tags = [], replyTo }) => {
   const label = `"${subject}" to ${to?.email || "(no address)"}`;
 
   const problem = emailSetupProblem();
@@ -82,6 +84,9 @@ export const sendEmail = async ({ to, subject, html, text, tags = [] }) => {
         htmlContent: html,
         textContent: text,
         ...(tags.length ? { tags } : {}),
+        ...(looksLikeEmail(replyTo?.email)
+          ? { replyTo: { email: replyTo.email, ...(replyTo.name ? { name: replyTo.name } : {}) } }
+          : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

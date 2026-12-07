@@ -150,6 +150,20 @@ create unique index if not exists wishlist_items_user_product_key
 create index if not exists wishlist_items_product_id_idx
   on public.wishlist_items (product_id);
 
+-- ----------------------------------------------------- contact messages
+-- Sent through the contact form. Also in contact-messages.sql.
+create table if not exists public.contact_messages (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (char_length(name) between 2 and 100),
+  email      text not null check (char_length(email) between 3 and 254),
+  phone      text check (phone is null or char_length(phone) <= 30),
+  message    text not null check (char_length(message) between 10 and 2000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists contact_messages_created_at_idx
+  on public.contact_messages (created_at desc);
+
 -- ------------------------------------------------------------------ RLS
 alter table public.users       enable row level security;
 alter table public.products    enable row level security;
@@ -157,6 +171,7 @@ alter table public.orders      enable row level security;
 alter table public.order_items enable row level security;
 alter table public.reviews     enable row level security;
 alter table public.wishlist_items enable row level security;
+alter table public.contact_messages enable row level security;
 
 -- --------------------------------------------------------------- grants
 -- Since 2026, Supabase no longer grants new tables to the API roles
@@ -170,3 +185,4 @@ grant select, insert, update, delete on table public.orders      to service_role
 grant select, insert, update, delete on table public.order_items to service_role;
 grant select, insert, update, delete on table public.reviews     to service_role;
 grant select, insert, update, delete on table public.wishlist_items to service_role;
+grant select, insert, update, delete on table public.contact_messages to service_role;

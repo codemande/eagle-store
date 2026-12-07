@@ -122,3 +122,120 @@
     width: 100%;
   }
 }
+/* === FORM: SUBMIT, VALIDATION AND RESULT === */
+.contactDetails-form .contactDetails-form-input,
+.contactDetails-form .contactDetails-form-textArea{
+  background-color: var(--es-surface);
+  color: var(--es-text);
+}
+
+.contactDetails-form-input.contactDetails-input-invalid,
+.contactDetails-form-textArea.contactDetails-input-invalid{
+  border: 1px solid var(--t-fg-c62828);
+}
+
+.contactDetails-form-error{
+  color: var(--t-fg-c62828);
+  font-size: 14px;
+  margin: -22px 0 18px;
+}
+
+.contactDetails-message-meta{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.contactDetails-message-meta .contactDetails-form-error{
+  margin: 0;
+}
+
+.contactDetails-count{
+  font-size: 12px;
+  color: var(--es-muted);
+  white-space: nowrap;
+}
+
+.contactDetails-optional{
+  color: var(--es-muted);
+  font-size: 0.85em;
+}
+
+.contactDetails-submit{
+  align-self: flex-start;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  margin-top: 24px;
+  transition: background-color 0.2s ease;
+}
+
+.contactDetails-submit:disabled{
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Hidden spam-trap field (off screen, not display:none, so bots still see it) */
+.contactDetails-trap{
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contactDetails-status{
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 10px;
+  margin-bottom: 28px;
+  line-height: 1.5;
+  outline: none;
+  animation: es-fade-up 0.35s var(--es-ease) both;
+}
+
+.contactDetails-status svg{
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.contactDetails-status-title{
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.contactDetails-status--success{
+  background-color: var(--t-bg-ecf4d3);
+  border: 1px solid var(--t-bd-74-137-28-035);
+  color: var(--es-text);
+}
+
+.contactDetails-status--success svg{
+  color: var(--es-green);
+}
+
+.contactDetails-status--error{
+  background-color: rgba(198, 40, 40, 0.08);
+  border: 1px solid rgba(198, 40, 40, 0.35);
+  color: var(--es-text);
+}
+
+.contactDetails-status--error svg{
+  color: var(--t-fg-c62828);
+}
+
+@media (max-width: 768px) {
+  .contactDetails-submit{
+    align-self: stretch;
+    text-align: center;
+  }
+}
+
+.contactDetails-form-textArea{
+  font-family: inherit;
+  line-height: 1.5;
+}

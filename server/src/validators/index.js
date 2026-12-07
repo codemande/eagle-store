@@ -58,18 +58,77 @@ const userChangeCurrentPasswordValidator = () => {
 const userForgotPasswordValidator = () => {
   return[
     body("email")
+      .isString().withMessage("Please enter your email address")
+      .trim()
       .notEmpty()
-      .withMessage("Email is required")
+      .withMessage("Please enter your email address")
       .isEmail()
-      .withMessage("Email is invalid"),
+      .withMessage("Please enter a valid email address")
+      .isLength({ max: 254 })
+      .withMessage("Email address is too long"),
+  ]
+};
+
+// The token is the 40-character code from the reset link. The new password
+// must be 8 to 72 characters (bcrypt only uses the first 72 bytes).
+const resetTokenParamValidator = () => {
+  return [
+    param("resetToken")
+      .matches(/^[a-f0-9]{40}$/i)
+      .withMessage("This reset link is invalid or has expired. Please ask for a new one."),
   ]
 };
 
 const userResetForgotPasswordValidator = () => {
   return[
+    ...resetTokenParamValidator(),
     body("newPassword")
+      .isString().withMessage("Please enter a new password")
       .notEmpty()
-      .withMessage("Password is required"),
+      .withMessage("Please enter a new password")
+      .isLength({ min: 8 })
+      .withMessage("Your new password must be at least 8 characters")
+      .custom((value) => Buffer.byteLength(value, "utf8") <= 72)
+      .withMessage("Your new password can be at most 72 characters"),
+  ]
+};
+
+// Contact form. Phone is optional. "website" is a hidden spam trap.
+const contactMessageValidator = () => {
+  return [
+    body("name")
+      .isString().withMessage("Please enter your name")
+      .trim()
+      .isLength({ min: 2, max: 100 })
+      .withMessage("Name must be 2 to 100 characters"),
+    body("email")
+      .isString().withMessage("Please enter your email address")
+      .trim()
+      .isEmail()
+      .withMessage("Please enter a valid email address")
+      .isLength({ max: 254 })
+      .withMessage("Email address is too long")
+      .customSanitizer((value) => value.toLowerCase()),
+    body("phone")
+      .optional({ values: "falsy" })
+      .isString().withMessage("Phone number must be text")
+      .trim()
+      .matches(/^\+?[\d\s()-]+$/)
+      .withMessage("Phone number can only contain digits, spaces, +, - and brackets")
+      .custom((value) => {
+        const digits = value.replace(/\D/g, "").length;
+        return digits >= 7 && digits <= 15;
+      })
+      .withMessage("Phone number must have between 7 and 15 digits"),
+    body("message")
+      .isString().withMessage("Please write a message")
+      .trim()
+      .isLength({ min: 10, max: 2000 })
+      .withMessage("Your message must be 10 to 2,000 characters"),
+    body("website")
+      .optional()
+      .isString()
+      .isLength({ max: 200 }),
   ]
 };
 
@@ -254,6 +313,7 @@ const productIdValidator = () => {
 };
 
 export {
+  contactMessageValidator,
   reviewValidator,
   reviewIdValidator,
   productIdQueryValidator,
@@ -269,5 +329,6 @@ export {
   userLoginValidator,
   userChangeCurrentPasswordValidator,
   userForgotPasswordValidator,
-  userResetForgotPasswordValidator
+  userResetForgotPasswordValidator,
+  resetTokenParamValidator
 };

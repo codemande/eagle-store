@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { changeCurrentPassword, forgotPasswordRequest, refreshAccessToken, resetForgotPassword } from "../controllers/auth.controllers.js"
+import { changeCurrentPassword, checkResetToken, forgotPasswordRequest, refreshAccessToken, resetForgotPassword } from "../controllers/auth.controllers.js"
 import { validate } from "../middlewares/validator.middleware.js";
-import { userRegisterValidator, userLoginValidator, userForgotPasswordValidator, userResetForgotPasswordValidator, userChangeCurrentPasswordValidator } from "../validators/index.js";
+import { userRegisterValidator, userLoginValidator, userForgotPasswordValidator, userResetForgotPasswordValidator, userChangeCurrentPasswordValidator, resetTokenParamValidator } from "../validators/index.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 import { getCurrentUser, login, logoutUser, registerUser } from "../controllers/user.controller.js";
 import { resendEmailVerification, verifyEmail } from "../controllers/email.controller.js";
@@ -24,7 +24,9 @@ router.route("/login").post(loginLimiter, userLoginValidator(), validate, login)
 router.route("/verify-email/:verificationToken").get(verifyEmailLimiter, verifyEmail);
 router.route("/refresh-token").post(refreshLimiter, refreshAccessToken);
 router.route("/forgot-password").post(forgotPasswordLimiter, userForgotPasswordValidator(), validate, forgotPasswordRequest);
-router.route("/reset-password/:resetToken").post(resetPasswordLimiter, userResetForgotPasswordValidator(), validate, resetForgotPassword);
+router.route("/reset-password/:resetToken")
+  .get(resetPasswordLimiter, resetTokenParamValidator(), validate, checkResetToken)
+  .post(resetPasswordLimiter, userResetForgotPasswordValidator(), validate, resetForgotPassword);
 
 // Logout works even when the short-lived access token has already expired:
 // it always clears the login cookies, and forgets the refresh token if one
