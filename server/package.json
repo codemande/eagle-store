@@ -14,7 +14,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "",
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -27,9 +27,7 @@
     "express-validator": "^7.3.1",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
-    "mailgen": "^2.0.32",
     "multer": "^2.0.2",
-    "nodemailer": "^8.0.2",
     "pg": "^8.23.1",
     "stripe": "^23.2.0"
   }

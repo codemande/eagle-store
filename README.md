@@ -4,7 +4,10 @@
 
 A full-stack plant e-commerce app built with React, Express and Supabase. Shoppers can browse and filter the catalogue, leave reviews, keep a wishlist, pay with Stripe (test mode) and track their orders. Admins manage products and orders from a dedicated dashboard.
 
-To explore the admin side, use **Try the admin demo** on the login page. It signs you in to a shared, read-only admin account, so no sign-up is needed.
+- **Live site:** [eagle-store-bv6e.vercel.app](https://eagle-store-bv6e.vercel.app/)
+- **Admin demo:** [open the read-only admin dashboard](https://eagle-store-bv6e.vercel.app/login?demo=1) (signs you in to a shared demo admin account, no sign-up needed)
+
+The API runs on a free Render plan, so the first request after a quiet spell can take up to a minute while the server wakes up.
 
 ## Screenshots
 
@@ -32,6 +35,7 @@ To explore the admin side, use **Try the admin demo** on the login page. It sign
 
 ### Accounts and contact
 - Cookie-based authentication with access and refresh tokens.
+- Sign-up verification email with a one-click link that expires after 24 hours. Logged-in shoppers can ask for a new link.
 - Password reset with single-use links that expire after 20 minutes. Only a hash of each token is stored.
 - Contact form that saves each message, emails the store owner and sends the customer an auto-reply. It is rate limited and has a honeypot field.
 - Inbox for logged-in shoppers (`/messages`): their messages to the store, the store's replies and a reply box, with an unread count in the account menu.
@@ -58,7 +62,7 @@ To explore the admin side, use **Try the admin demo** on the login page. It sign
 | Server | Node.js, Express 5, JSON Web Tokens, express-validator, Helmet, express-rate-limit, Multer |
 | Database and storage | Supabase (PostgreSQL, Storage) |
 | Payments | Stripe Checkout (test mode) |
-| Email | Brevo transactional API, plus Nodemailer with Mailtrap for sign-up verification |
+| Email | Brevo transactional API |
 | Hosting | Vercel (client), Render (API), Supabase, all on free plans |
 
 ## Project structure
@@ -89,7 +93,7 @@ Eagle-Store/
 
 - Node.js 22.12 or newer
 - A free [Supabase](https://supabase.com) project
-- Optional: [Stripe](https://dashboard.stripe.com/register) (test mode), [Brevo](https://www.brevo.com) for email, and a [Mailtrap](https://mailtrap.io) sandbox for the verification email
+- Optional: [Stripe](https://dashboard.stripe.com/register) (test mode) and [Brevo](https://www.brevo.com) for email
 
 ### 1. Create the database
 
@@ -124,7 +128,6 @@ cp client/.env.example client/.env
 | `EMAIL_LOGO_URL` | No | Public https URL of the logo shown in emails |
 | `CONTACT_TO_EMAIL` | No | Contact form recipient (defaults to `MAIL_FROM_EMAIL`) |
 | `FORGOT_PASSWORD_REDIRECT_URL` | No | Password reset page URL (defaults to `SITE_URL` + `/reset-password`) |
-| `MAILTRAP_SMTP_HOST`, `_PORT`, `_USER`, `_PASS` | No | Mailtrap sandbox for the sign-up verification email |
 | `ENABLE_DEMO_ADMIN` | No | `true` enables the read-only admin demo (run `supabase/demo-admin.sql` first) |
 | `DEMO_ADMIN_EMAIL`, `DEMO_SESSION_HOURS` | No | Demo account email and session length (default 2 hours) |
 | `SUPABASE_PRODUCT_BUCKET` | No | Storage bucket for product images (default `product-images`) |
@@ -135,7 +138,7 @@ cp client/.env.example client/.env
 | Variable | Required | Description |
 | --- | --- | --- |
 | `VITE_API_URL` | Yes | API base URL (default `http://localhost:4100`) |
-| `VITE_SITE_URL` | Yes | Public site URL used for canonical links and the sitemap |
+| `VITE_SITE_URL` | Yes | Public site URL used for canonical links, link previews and the sitemap |
 | `VITE_USE_API_PROXY` | Production | `true` routes API calls through the Vercel `/api` proxy |
 
 Secrets belong in `server/.env` only. Never put them in `client/` or commit them.
@@ -200,14 +203,14 @@ Without `STRIPE_SECRET_KEY`, checkout uses a clearly labelled demo payment page 
 
 ## Emails
 
-Order, password reset and contact emails are sent through Brevo's free plan (about 300 emails a day).
+Sign-up verification, order, password reset and contact emails are sent through Brevo's free plan (about 300 emails a day).
 
 1. Verify a sender in Brevo under **Senders, Domains & Dedicated IPs**.
 2. Create an API key under **SMTP & API > API Keys**. It starts with `xkeysib-`; SMTP keys (`xsmtpsib-`) do not work.
 3. Set `BREVO_API_KEY`, `MAIL_FROM_EMAIL` and `MAIL_FROM_NAME`, then restart the server.
 4. Run `npm run email:test -- you@example.com` from `server/` to check the setup.
 
-Email failures are logged and never block a payment or a status change. In development without Brevo, password reset links are printed to the server log.
+Email failures are logged and never block a sign-up, a payment or a status change. In development without Brevo, verification and password reset links are printed to the server log.
 
 ## Testing
 
@@ -215,7 +218,7 @@ Every push and pull request to `main` runs the [CI workflow](.github/workflows/c
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; admin and shopper inbox; support chat; password reset; read-only demo admin |
+| API (`node:test`) | `cd server && npm test` | Checkout with server-side pricing, stock and demo payment; order access rules; order emails sent once per status change; admin-only product changes; review rules and verified buyers; contact form; admin and shopper inbox; support chat; sign-up verification email; password reset; read-only demo admin |
 | Client (Vitest + Testing Library) | `cd client && npm test` | Cart (add, update, remove, repairing old saved carts), shop filters in the URL, login and sign-up validation with accessible error messages, toast notifications, support chat (login prompt, sending, keyboard and polling) |
 | Browser (Playwright) | `cd client && npm run e2e` | Shop, add to cart, log in, check out and pay with the demo payment; open the support chat logged out, log in and send a message |
 
@@ -226,3 +229,7 @@ The API tests and the browser test run the real Express app against an in-memory
 The app runs on free plans: the client on Vercel, the API on Render (`render.yaml`) and the database on Supabase. See [DEPLOY.md](DEPLOY.md) for the step-by-step guide.
 
 Free Render services sleep after 15 idle minutes, and free Supabase projects pause after about a week of inactivity. DEPLOY.md explains how to keep both awake.
+
+## License
+
+Released under the [MIT License](LICENSE).

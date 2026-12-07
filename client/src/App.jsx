@@ -20,6 +20,7 @@ const Login = lazy(() => import("./pages/Login"));
 const SignUp = lazy(() => import("./pages/SignUp"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Product = lazy(() => import("./pages/Product"));
 const Account = lazy(() => import("./user/Account"));
@@ -81,6 +82,8 @@ function App() {
       <Route path="/forgot-password" element={<ForgotPassword/>} />
       <Route path="/reset-password/:token" element={<ResetPassword/>} />
       <Route path="/reset-password" element={<ResetPassword/>} />
+      {/* Link from the sign-up email */}
+      <Route path="/verify-email/:token" element={<VerifyEmail/>} />
       {/* Admin dashboard */}
       <Route path="/admin" element={<Admin/>}>
         <Route index element={<AdminOverview/>} />

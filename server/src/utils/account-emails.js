@@ -1,5 +1,6 @@
-// Password reset and password-changed emails. Without Brevo, the reset link is
-// logged in development so the flow can still be tested.
+// Sign-up verification, password reset and password-changed emails. Without
+// Brevo, verification and reset links are logged in development so the flows
+// can still be tested.
 
 import { sendEmail, isEmailEnabled } from "./brevo.js";
 import { layout, escapeHtml, siteUrl, STORE_NAME, C } from "./order-emails.js";
@@ -16,6 +17,42 @@ export const resetPasswordUrl = (token) => {
     .replace(/\/+$/, "");
   const base = custom || `${siteUrl()}/reset-password`;
   return `${base}/${encodeURIComponent(token)}`;
+};
+
+// SITE_URL (or the first CLIENT_URL) + /verify-email/<token>: the client page
+// confirms the address with one API call.
+export const verifyEmailUrl = (token) => `${siteUrl()}/verify-email/${encodeURIComponent(token)}`;
+
+export const emailVerificationEmail = (user, url, hours) => {
+  const subject = `Verify your email for ${STORE_NAME()}`;
+  const html = layout({
+    preheader: `Confirm your email address to finish setting up your ${STORE_NAME()} account.`,
+    heading: "Verify your email",
+    intro:
+      `Hi ${escapeHtml(firstName(user))}, welcome to ${escapeHtml(STORE_NAME())}! ` +
+      "Please confirm this is your email address by clicking the button below.",
+    body: `
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.softer};border-left:4px solid ${C.green};border-radius:8px;">
+        <tr><td style="padding:14px 18px;font-size:14px;line-height:1.6;color:${C.text};">
+          The link expires in <strong>${hours} hours</strong>.
+          If you didn't create an account, you can ignore this email.
+        </td></tr>
+      </table>`,
+    buttonText: "Verify my email",
+    buttonUrl: url,
+    footerNote: `You are getting this email because an account was created at ${STORE_NAME()} with this address.`,
+  });
+  const text = [
+    `Hi ${firstName(user)},`,
+    "",
+    `Welcome to ${STORE_NAME()}! Please confirm your email address here (expires in ${hours} hours):`,
+    url,
+    "",
+    "If you didn't create an account, ignore this email.",
+    "",
+    STORE_NAME(),
+  ].join("\n");
+  return { subject, html, text };
 };
 
 export const passwordResetEmail = (user, url, minutes) => {
@@ -85,6 +122,24 @@ export const passwordChangedEmail = (user, { keptSignedIn = false } = {}) => {
     STORE_NAME(),
   ].join("\n");
   return { subject, html, text };
+};
+
+// Never throws.
+export const sendVerificationEmail = async (user, token, hours) => {
+  try {
+    const url = verifyEmailUrl(token);
+    if (!isEmailEnabled() && process.env.NODE_ENV !== "production") {
+      console.log(` ✅ Email verification link for ${user.email} (dev only, email is off): ${url}`);
+    }
+    return await sendEmail({
+      to: { email: user.email, name: user.fullname },
+      ...emailVerificationEmail(user, url, hours),
+      tags: ["email-verification"],
+    });
+  } catch (error) {
+    console.error(" ❌ Verification email failed:", error?.message || error);
+    return { sent: false, reason: "error" };
+  }
 };
 
 // Never throws.

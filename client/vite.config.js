@@ -9,10 +9,22 @@ const STATIC_PAGES = [
   { path: '/contact', priority: '0.5', changefreq: 'monthly' },
 ]
 
+const DEFAULT_SITE_URL = 'https://eagle-store-bv6e.vercel.app'
+const siteUrl = (env) => (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')
+
+// Link previews (Facebook, LinkedIn, Slack...) don't run JavaScript, so the
+// absolute URLs in index.html are filled in here.
+function siteUrlInHtml(env) {
+  return {
+    name: 'eagle-site-url',
+    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', siteUrl(env)),
+  }
+}
+
 // Emits robots.txt and sitemap.xml. Product URLs are included when
 // VITE_API_URL is reachable at build time.
 function seoFiles(env) {
-  const site = (env.VITE_SITE_URL || 'https://eagle-store.vercel.app').replace(/\/+$/, '')
+  const site = siteUrl(env)
   const api = (env.VITE_API_URL || '').replace(/\/+$/, '')
 
   async function productPaths() {
@@ -55,6 +67,8 @@ function seoFiles(env) {
           'Disallow: /order/',
           'Disallow: /checkout',
           'Disallow: /cart',
+          'Disallow: /verify-email/',
+          'Disallow: /reset-password',
           '',
           `Sitemap: ${site}/sitemap.xml`,
           '',
@@ -67,7 +81,7 @@ function seoFiles(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   return {
-    plugins: [react(), seoFiles(env)],
+    plugins: [react(), siteUrlInHtml(env), seoFiles(env)],
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.js'],

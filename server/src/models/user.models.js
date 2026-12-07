@@ -154,12 +154,14 @@ export const generateRefreshToken = (user) =>
   );
 
 export const TEMPORARY_TOKEN_MINUTES = 20;
+// Sign-up links stay valid longer: people often open the email much later.
+export const EMAIL_VERIFICATION_HOURS = 24;
 
 // Only the SHA-256 hash is stored, so a leaked database can't be used to reset passwords.
-export const generateTemporaryToken = () => {
+export const generateTemporaryToken = (minutes = TEMPORARY_TOKEN_MINUTES) => {
   const unHashedToken = crypto.randomBytes(20).toString("hex");
   const hashedToken = crypto.createHash("sha256").update(unHashedToken).digest("hex");
-  const tokenExpiry = Date.now() + TEMPORARY_TOKEN_MINUTES * 60 * 1000;
+  const tokenExpiry = Date.now() + minutes * 60 * 1000;
   return { unHashedToken, hashedToken, tokenExpiry };
 };
 

@@ -6,11 +6,12 @@ import {
   isPasswordCorrect,
   generateTemporaryToken,
   toPublicUser,
+  EMAIL_VERIFICATION_HOURS,
 } from "../models/user.models.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
-import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
+import { sendVerificationEmail } from "../utils/account-emails.js";
 import { generateAccessAndRefreshTokens } from "./auth.controllers.js";
 import { cookieOptions, loginCookieOptions } from "../utils/cookie-options.js";
 import jwt from "jsonwebtoken";
@@ -25,7 +26,7 @@ const registerUser = asyncHandler(async(req, res) => {
     throw new ApiError(409, "User already exists", [])
   }
 
-  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
+  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken(EMAIL_VERIFICATION_HOURS * 60);
 
   // createUser also returns 409 for a duplicate phone number.
   const user = await createUser({
@@ -38,26 +39,18 @@ const registerUser = asyncHandler(async(req, res) => {
     emailVerificationExpiry: tokenExpiry,
   });
 
-  await sendEmail(
-    {
-      email: user?.email,
-      subject: "Please verify your email",
-      mailgenContent: emailVerificationMailgenContent(
-        user.fullname,
-        `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`
-      )
-    }
-  );
-
-  return res
+  res
     .status(201)
     .json(
       new ApiResponse(
-        200,
+        201,
         { user: toPublicUser(user) },
-        "User registered successfully and verification email has been sent on your email"
+        "Account created. We've sent you an email with a link to verify your address."
       )
-    )
+    );
+
+  // After the reply, so a slow or failing email never blocks or fails sign-up.
+  sendVerificationEmail(user, unHashedToken, EMAIL_VERIFICATION_HOURS).catch(() => {});
 });
 
 const login = asyncHandler(async(req, res) => {

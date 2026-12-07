@@ -4,11 +4,12 @@ import {
   updateUser,
   generateTemporaryToken,
   hashToken,
+  EMAIL_VERIFICATION_HOURS,
 } from "../models/user.models.js";
 import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
-import { emailVerificationMailgenContent, sendEmail } from "../utils/mail.js";
+import { sendVerificationEmail } from "../utils/account-emails.js";
 
 
 const verifyEmail = asyncHandler(async (req, res) => {
@@ -54,31 +55,25 @@ const resendEmailVerification = asyncHandler(async (req, res) => {
     throw new ApiError(409, "Email is already verified")
   }
 
-  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken();
+  // A new link replaces the previous one.
+  const { unHashedToken, hashedToken, tokenExpiry } = generateTemporaryToken(EMAIL_VERIFICATION_HOURS * 60);
 
   await updateUser(user.id, {
     emailVerificationToken: hashedToken,
     emailVerificationExpiry: tokenExpiry,
   });
 
-  await sendEmail({
-    email: user?.email,
-    subject: "Please verify your email",
-    mailgenContent: emailVerificationMailgenContent(
-      user.fullname,
-      `${req.protocol}://${req.get("host")}/api/v1/auth/verify-email/${unHashedToken}`,
-    ),
-  });
-
-  return res
+  res
     .status(200)
     .json(
       new ApiResponse(
         200,
         {},
-        "Mail has been sent to your email ID",
+        "We've sent a new verification link to your email.",
       )
-    )
+    );
+
+  sendVerificationEmail(user, unHashedToken, EMAIL_VERIFICATION_HOURS).catch(() => {});
 });
 
 
