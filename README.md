@@ -22,7 +22,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 **Orders and payments**
 - Stripe Checkout in test mode, confirmed by webhook. Without Stripe keys, a clearly labelled demo payment step keeps the site working.
 - My Orders and order detail pages with live status (pending, paid, shipped, delivered, cancelled).
-- Order confirmation emails (receipt with items, total, address and a link to the order) sent once per paid order through Brevo, plus "shipped" and "delivered" updates.
+- Order confirmation emails (receipt with items, total, address and a link to the order) sent once per paid order through Brevo, plus "shipped", "delivered" and "cancelled" updates.
 
 **Admin dashboard** (`/admin`, admins only)
 - Overview of revenue, orders and products.
@@ -120,7 +120,7 @@ stripe listen --forward-to localhost:4100/api/v1/payments/webhook
 
 ## Order emails
 
-When an order is paid, the buyer gets a confirmation email with the items, total, shipping address and a link to the order. Admins marking an order shipped or delivered sends a short update too. Emails go through [Brevo](https://www.brevo.com)'s free plan (about 300 emails a day).
+When an order is paid, the buyer gets a confirmation email with the items, total, shipping address and a link to the order. Admins marking an order shipped, delivered or cancelled sends a short update too (once per change; saving the same status again sends nothing). The cancelled email says plainly whether any money was taken: demo and Stripe test payments never charge real money. Emails go through [Brevo](https://www.brevo.com)'s free plan (about 300 emails a day).
 
 1. Create a free Brevo account and add a sender under **Senders, Domains & Dedicated IPs > Senders** (Brevo emails you a code to verify it).
 2. Create an API key under **SMTP & API**, on the **API Keys** tab. It starts with `xkeysib-`. (A key from the **SMTP** tab starts with `xsmtpsib-` and will not work.)

@@ -5,7 +5,7 @@
 
 import { supabase } from "../db/supabase.js";
 import { isEmailEnabled, sendEmail } from "./brevo.js";
-import { clientBaseUrl } from "./payments.js";
+import { clientBaseUrl, isLiveKey } from "./payments.js";
 
 const STORE_NAME = () => String(process.env.MAIL_FROM_NAME || "").trim() || "Eagle Store";
 const BRAND = "#3d7217";
@@ -77,7 +77,7 @@ const layout = ({ preheader, heading, intro, body, buttonText, buttonUrl }) => `
 </body>
 </html>`;
 
-const itemsTable = (order) => {
+const itemsTable = (order, totalLabel = "Total paid") => {
   const rows = (order.items || []).map((item) => `
     <tr>
       <td style="padding:10px 0;border-bottom:1px solid #e6ebe2;font-size:14px;">${escapeHtml(item.productName)}</td>
@@ -99,7 +99,7 @@ const itemsTable = (order) => {
         <td align="right" style="padding:12px 0 4px;font-size:14px;">${money(order.subtotal, order.currency)}</td></tr>
     <tr><td colspan="2" style="padding:4px 0;font-size:14px;color:#3f4a3a;">Shipping</td>
         <td align="right" style="padding:4px 0;font-size:14px;">${shipping}</td></tr>
-    <tr><td colspan="2" style="padding:8px 0 0;font-size:16px;font-weight:bold;">Total paid</td>
+    <tr><td colspan="2" style="padding:8px 0 0;font-size:16px;font-weight:bold;">${escapeHtml(totalLabel)}</td>
         <td align="right" style="padding:8px 0 0;font-size:16px;font-weight:bold;">${money(order.total, order.currency)}</td></tr>
   </table>`;
 };
@@ -175,6 +175,28 @@ const STATUS_COPY = {
   },
 };
 
+// What happens to the money when an order is cancelled. Kept honest: this is
+// a demo store, so test and demo payments never took real money, and the
+// store does not refund automatically.
+const refundNote = (o) => {
+  if (!o.paidAt) return "You were not charged for this order.";
+  if (o.paymentProvider === "demo") return "This order was paid with a demo payment, so no real money was taken and there is nothing to refund.";
+  if (o.paymentProvider === "stripe" && !isLiveKey()) return "This order was paid in Stripe test mode, so no real money was charged and there is nothing to refund.";
+  return "If you were charged, reply to this email and we will arrange your refund.";
+};
+
+STATUS_COPY.cancelled = {
+  subject: (o) => `Order #${o.orderNumber} has been cancelled`,
+  heading: "Your order has been cancelled",
+  intro: (o) =>
+    `Hi ${escapeHtml(firstName(o))}, order <strong>#${escapeHtml(o.orderNumber)}</strong> has been cancelled. ` +
+    escapeHtml(refundNote(o)),
+  textIntro: (o) => `Order #${o.orderNumber} has been cancelled. ${refundNote(o)}`,
+  totalLabel: "Order total",
+  buttonText: "View your order",
+  noAddress: true,
+};
+
 export const STATUS_EMAIL_STATUSES = Object.keys(STATUS_COPY);
 
 export const orderStatusEmail = (order) => {
@@ -185,8 +207,8 @@ export const orderStatusEmail = (order) => {
     preheader: copy.textIntro(order),
     heading: copy.heading,
     intro: copy.intro(order),
-    body: itemsTable(order) + addressBlock(order),
-    buttonText: "Track your order",
+    body: itemsTable(order, copy.totalLabel || "Total paid") + (copy.noAddress ? "" : addressBlock(order)),
+    buttonText: copy.buttonText || "Track your order",
     buttonUrl: url,
   });
   const text = [
@@ -196,12 +218,10 @@ export const orderStatusEmail = (order) => {
     "",
     itemsText(order),
     "",
-    `Total: ${money(order.total, order.currency)}`,
+    `${copy.totalLabel || "Total"}: ${money(order.total, order.currency)}`,
+    ...(copy.noAddress ? [] : ["", "Shipping to:", addressText(order)]),
     "",
-    "Shipping to:",
-    addressText(order),
-    "",
-    `Track your order: ${url}`,
+    `${copy.buttonText || "Track your order"}: ${url}`,
     "",
     STORE_NAME(),
   ].join("\n");

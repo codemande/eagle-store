@@ -4,6 +4,7 @@ import {
   payForOrder,
   confirmPayment,
   demoPay,
+  cancelMyOrder,
   getMyOrders,
   getOrder,
   getAllOrders,
@@ -34,5 +35,6 @@ router.get("/:id", orderIdValidator(), validate, getOrder);
 router.post("/:id/pay", orderLimiter, orderIdValidator(), validate, payForOrder);
 router.post("/:id/confirm-payment", orderIdValidator(), validate, confirmPayment);
 router.post("/:id/demo-pay", orderLimiter, orderIdValidator(), validate, demoPay);
+router.post("/:id/cancel", orderLimiter, orderIdValidator(), validate, cancelMyOrder);
 
 export default router;

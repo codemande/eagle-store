@@ -70,6 +70,18 @@ export const confirmPayment = async (id, sessionId) => {
   }
 };
 
+// The shopper left the payment page without paying: cancels that unpaid
+// order (the server emails a "cancelled" note). Never throws: the checkout
+// page works the same either way.
+export const cancelUnpaidOrder = async (id) => {
+  try {
+    const res = await apiClient.post(`${ORDERS}/${id}/cancel`, {});
+    return res.data.data;
+  } catch {
+    return null;
+  }
+};
+
 // Demo mode only (no Stripe keys on the server).
 export const demoPay = async (id) => {
   try {

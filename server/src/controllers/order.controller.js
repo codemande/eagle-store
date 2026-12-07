@@ -195,6 +195,51 @@ const demoPay = asyncHandler(async (req, res) => {
   return res.status(200).json(new ApiResponse(200, paid, "Demo payment successful"));
 });
 
+// POST /api/v1/orders/:id/cancel
+// The buyer left the Stripe page without paying (Stripe sends them back to
+// /checkout?cancelled=<id>), so the unpaid order is cancelled and they get a
+// "cancelled" email. Paid orders can't be cancelled here: only an admin can.
+const cancelMyOrder = asyncHandler(async (req, res) => {
+  const order = await loadOwnOrder(req);
+  if (order.userId !== req.user._id) throw new ApiError(403, "Only the buyer can cancel this order");
+
+  if (order.status === "cancelled") {
+    console.log(` ✉️  Order ${order.orderNumber} was already cancelled: no email sent.`);
+    return res.status(200).json(new ApiResponse(200, order, "Order already cancelled"));
+  }
+  if (order.status !== "pending") {
+    throw new ApiError(409, `This order is already ${order.status}, so it can't be cancelled here`);
+  }
+
+  // Close the Stripe page so it can't be paid after we cancel. If Stripe
+  // says it was paid after all, record the payment instead of cancelling.
+  if (order.paymentProvider === "stripe" && order.paymentReference) {
+    const stripe = await getStripe();
+    if (stripe) {
+      try {
+        await stripe.checkout.sessions.expire(order.paymentReference);
+      } catch {
+        const session = await stripe.checkout.sessions.retrieve(order.paymentReference).catch(() => null);
+        if (session?.payment_status === "paid") {
+          const paid = (await applyStripeSession(session)) || order;
+          return res.status(200).json(new ApiResponse(200, paid, "This order was paid, so it was not cancelled"));
+        }
+      }
+    }
+  }
+
+  const cancelled = await updateOrder(order._id, { status: "cancelled" }, { onlyIfStatus: "pending" });
+  if (!cancelled) {
+    const current = await findOrderById(order._id);
+    console.log(` ✉️  Order ${order.orderNumber} changed to ${current?.status} meanwhile: not cancelled, no email sent.`);
+    return res.status(200).json(new ApiResponse(200, current, `Order is ${current?.status}`));
+  }
+
+  console.log(` ✉️  Order ${cancelled.orderNumber} cancelled by the buyer (left the payment page): sending the cancelled email.`);
+  void sendOrderStatusEmail(cancelled);
+  return res.status(200).json(new ApiResponse(200, cancelled, "Order cancelled"));
+});
+
 // GET /api/v1/orders  (my orders, newest first)
 const getMyOrders = asyncHandler(async (req, res) => {
   const orders = await listOrdersForUser(req.user._id);
@@ -239,8 +284,13 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   if (!order) order = await updateOrder(req.params.id, { status: next });
   if (!order) throw new ApiError(404, "Order not found");
 
-  if (changed && STATUS_EMAIL_STATUSES.includes(order.status)) {
+  if (!changed) {
+    console.log(` ✉️  Order ${order.orderNumber} was already ${order.status}: no status email sent.`);
+  } else if (STATUS_EMAIL_STATUSES.includes(order.status)) {
+    console.log(` ✉️  Order ${order.orderNumber} changed ${before.status} -> ${order.status}: sending the status email.`);
     void sendOrderStatusEmail(order);
+  } else {
+    console.log(` ✉️  Order ${order.orderNumber} changed ${before.status} -> ${order.status}: this status has no email.`);
   }
   return res.status(200).json(new ApiResponse(200, order, `Order marked ${order.status}`));
 });
@@ -262,6 +312,7 @@ export {
   payForOrder,
   confirmPayment,
   demoPay,
+  cancelMyOrder,
   getMyOrders,
   getOrder,
   getAllOrders,

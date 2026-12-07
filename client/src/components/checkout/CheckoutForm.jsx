@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import useCart from "../../context/useCart";
 import AuthContext from "../../context/AuthContext";
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { createOrder, getPaymentConfig, goToPayment } from "../../services/orderService";
+import { cancelUnpaidOrder, createOrder, getPaymentConfig, goToPayment } from "../../services/orderService";
 import TestCardHint from "../orders/TestCardHint";
 import { formatMoney } from "../orders/orderFormat";
 import "./styles/CheckoutForm.css"
@@ -113,6 +113,15 @@ function CheckoutForm() {
   useEffect(() => {
     getPaymentConfig().then((config) => setPaymentMode(config.mode));
   }, []);
+
+  // Back from Stripe without paying: cancel that unpaid order once, so it
+  // doesn't sit in "pending" and the shopper gets a "cancelled" email.
+  const cancelSent = useRef(null);
+  useEffect(() => {
+    if (!cancelledOrderId || !user || cancelSent.current === cancelledOrderId) return;
+    cancelSent.current = cancelledOrderId;
+    cancelUnpaidOrder(cancelledOrderId);
+  }, [cancelledOrderId, user]);
 
   const fieldRefs = {
     name: useRef(null),
