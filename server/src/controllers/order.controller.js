@@ -14,6 +14,7 @@ import { ApiError } from "../utils/api-error.js";
 import { ApiResponse } from "../utils/api-response.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { CURRENCY, clientBaseUrl, getStripe, paymentMode, toCents } from "../utils/payments.js";
+import { STATUS_EMAIL_STATUSES, sendOrderStatusEmail } from "../utils/order-emails.js";
 
 // Loads an order the logged-in user may see: their own, or any order for an
 // admin. Anything else is "not found", so order ids can't be probed.
@@ -219,9 +220,16 @@ const getAllOrders = asyncHandler(async (req, res) => {
 });
 
 // PATCH /api/v1/orders/:id/status  { status }
+// Marking an order shipped or delivered also emails the buyer (in the
+// background; an email problem never fails the update).
 const updateOrderStatus = asyncHandler(async (req, res) => {
+  const before = await findOrderById(req.params.id);
+  if (!before) throw new ApiError(404, "Order not found");
   const order = await updateOrder(req.params.id, { status: req.body.status });
   if (!order) throw new ApiError(404, "Order not found");
+  if (order.status !== before.status && STATUS_EMAIL_STATUSES.includes(order.status)) {
+    void sendOrderStatusEmail(order);
+  }
   return res.status(200).json(new ApiResponse(200, order, `Order marked ${order.status}`));
 });
 

@@ -1,6 +1,7 @@
 import { supabase, fromRow, isInvalidId } from "../db/supabase.js";
 import { ApiError } from "../utils/api-error.js";
 import { CURRENCY, toCents, fromCents } from "../utils/payments.js";
+import { sendOrderConfirmation } from "../utils/order-emails.js";
 
 // Order statuses, in the order an order normally moves through them.
 export const ORDER_STATUSES = ["pending", "paid", "shipped", "delivered", "cancelled"];
@@ -264,7 +265,10 @@ export const reduceStockForOrder = async (order) => {
 };
 
 // Marks a pending order as paid. Returns the order (already paid is fine).
-// Stock goes down only once: when this call is the one that moved it to paid.
+// Stock goes down and the confirmation email goes out only once: when this
+// call is the one that moved it to paid (webhook and return page can race).
+// The email is sent in the background, so Brevo can never slow down or fail
+// the payment.
 export const markOrderPaid = async (id, { provider, reference }) => {
   const updated = await updateOrder(
     id,
@@ -276,6 +280,9 @@ export const markOrderPaid = async (id, { provider, reference }) => {
     },
     { onlyIfStatus: "pending" }
   );
-  if (updated) await reduceStockForOrder(updated);
+  if (updated) {
+    await reduceStockForOrder(updated);
+    void sendOrderConfirmation(updated);
+  }
   return updated || findOrderById(id);
 };

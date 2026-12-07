@@ -22,6 +22,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 **Orders and payments**
 - Stripe Checkout in test mode, confirmed by webhook. Without Stripe keys, a clearly labelled demo payment step keeps the site working.
 - My Orders and order detail pages with live status (pending, paid, shipped, delivered, cancelled).
+- Order confirmation emails (receipt with items, total, address and a link to the order) sent once per paid order through Brevo, plus "shipped" and "delivered" updates.
 
 **Admin dashboard** (`/admin`, admins only)
 - Overview of revenue, orders and products.
@@ -41,7 +42,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 | Server | Node.js, Express 5, JWT, express-validator, Helmet, express-rate-limit, Multer |
 | Database and storage | Supabase (Postgres and Storage), free plan |
 | Payments | Stripe Checkout (test mode) |
-| Email | Nodemailer with a Mailtrap sandbox |
+| Email | Brevo transactional API (order emails), Nodemailer with a Mailtrap sandbox (password reset) |
 
 ## Project structure
 
@@ -60,7 +61,7 @@ Eagle-Store/
 
 - Node.js 20 or newer
 - A free [Supabase](https://supabase.com) project
-- Optional: a free [Stripe](https://dashboard.stripe.com/register) account (test mode) and a [Mailtrap](https://mailtrap.io) sandbox for emails
+- Optional: a free [Stripe](https://dashboard.stripe.com/register) account (test mode), a free [Brevo](https://www.brevo.com) account for order emails and a [Mailtrap](https://mailtrap.io) sandbox for password reset emails
 
 ### 1. Set up the database
 
@@ -83,6 +84,8 @@ cp client/.env.example client/.env
 | `MAILTRAP_SMTP_*` | Mailtrap > Email Testing > SMTP settings |
 | `STRIPE_SECRET_KEY` | Optional. Stripe > Developers > API keys (`sk_test_...` only) |
 | `STRIPE_WEBHOOK_SECRET` | Optional. From `stripe listen` or your webhook endpoint (`whsec_...`) |
+| `BREVO_API_KEY` | Optional. Brevo > SMTP & API > **API Keys** tab (`xkeysib-...`, not the SMTP key). Turns on order emails |
+| `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME` | A sender verified in Brevo > Senders, and the name shoppers see |
 
 The defaults in `client/.env` already point at the local API. Keep the secret keys in `server/.env` only, never in `client/` or git.
 
@@ -115,10 +118,22 @@ To confirm payments by webhook on your computer, run this alongside the server:
 stripe listen --forward-to localhost:4100/api/v1/payments/webhook
 ```
 
+## Order emails
+
+When an order is paid, the buyer gets a confirmation email with the items, total, shipping address and a link to the order. Admins marking an order shipped or delivered sends a short update too. Emails go through [Brevo](https://www.brevo.com)'s free plan (about 300 emails a day).
+
+1. Create a free Brevo account and add a sender under **Senders, Domains & Dedicated IPs > Senders** (Brevo emails you a code to verify it).
+2. Create an API key under **SMTP & API**, on the **API Keys** tab. It starts with `xkeysib-`. (A key from the **SMTP** tab starts with `xsmtpsib-` and will not work.)
+3. Put `BREVO_API_KEY`, `MAIL_FROM_EMAIL` and `MAIL_FROM_NAME` in `server/.env` and restart the server (`npm run dev` does not reload `.env` changes by itself). The server log says `Emails: Brevo, sending as ...`.
+   Check the setup without placing an order: `npm run email:test -- you@example.com` (from `server/`) prints exactly what Brevo answered.
+4. For existing databases, run [`supabase/add-order-email-column.sql`](supabase/add-order-email-column.sql) once. It adds `orders.confirmation_sent_at`, which makes sure each confirmation is sent once even when the Stripe webhook and the return page confirm the payment at the same time.
+
+Without a Brevo key the store works as before and logs `Email NOT sent` with the reason instead. An email failure never blocks a payment or a status change; it is only logged. Senders on free addresses like Gmail may land in spam: verifying your own domain in Brevo fixes that. If the log says Brevo blocked an IP address (common on Render, whose IPs change), allow it or turn IP blocking off under **Security > Authorised IPs** in Brevo.
+
 ## Deployment
 
 **Client on Vercel:** set the root directory to `client` and add `VITE_API_URL` (your API URL) and `VITE_SITE_URL` (your site URL). `client/vercel.json` already handles page routing.
 
-**Server on Render:** create a Web Service with root directory `server`, build command `npm install` and start command `npm start`. Add the variables from `server/.env`, plus `NODE_ENV=production` and `CLIENT_URL` set to your Vercel URL. In Stripe, add a webhook to `https://<your-api>/api/v1/payments/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
+**Server on Render:** create a Web Service with root directory `server`, build command `npm install` and start command `npm start`. Add the variables from `server/.env` (including the Brevo ones), plus `NODE_ENV=production` and `CLIENT_URL` set to your Vercel URL. In Stripe, add a webhook to `https://<your-api>/api/v1/payments/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`.
 
 Free Supabase projects pause after about a week without activity. Restore it from the dashboard if the API stops connecting.

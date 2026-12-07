@@ -85,6 +85,8 @@ create table if not exists public.orders (
   -- Stripe Checkout Session id (cs_test_...) for Stripe payments
   payment_reference text,
   paid_at          timestamptz,
+  -- When the order confirmation email went out (Brevo). Stops double sends.
+  confirmation_sent_at timestamptz,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
@@ -94,7 +96,8 @@ alter table public.orders
   add column if not exists currency text not null default 'usd',
   add column if not exists payment_provider text check (payment_provider in ('stripe', 'demo')),
   add column if not exists payment_reference text,
-  add column if not exists paid_at timestamptz;
+  add column if not exists paid_at timestamptz,
+  add column if not exists confirmation_sent_at timestamptz;
 
 create index if not exists orders_user_id_created_at_idx
   on public.orders (user_id, created_at desc);
