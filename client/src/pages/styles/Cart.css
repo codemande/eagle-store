@@ -1,6 +1,26 @@
-/* Media queries */
-@media (max-width: 768px) {
-  .cart-mobile-footer{
-    display: none;
+/* Cart page layout: items and a sticky summary side by side on desktop. */
+.cart-page{
+  width: min(1200px, 88vw);
+  margin: 56px auto 96px;
+}
+
+.cart-layout{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 40px;
+  align-items: start;
+}
+
+@media (max-width: 960px){
+  .cart-layout{
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 768px){
+  .cart-page{
+    width: 92vw;
+    margin: 32px auto 64px;
   }
 }

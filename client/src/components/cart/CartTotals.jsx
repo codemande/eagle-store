@@ -1,56 +1,49 @@
 import { Link } from "react-router-dom";
+import { ArrowRight, Lock, Truck } from "lucide-react";
 import useCart from "../../context/useCart";
-import "./styles/CartTotals.css"
+import { formatMoney } from "../orders/orderFormat";
+import { countItems } from "./cartUtils";
+import "./styles/CartTotals.css";
 
+// Order summary card. Shipping is always free; the server re-prices at checkout.
 function CartTotals() {
   const { cart } = useCart();
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const count = countItems(cart);
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  return (
+    <aside className="cart-summary" aria-labelledby="cart-summary-title">
+      <h2 id="cart-summary-title" className="cart-summary-title">Order summary</h2>
 
-  return(
-    <div>
-      <table className="cartTotals-container cartTotals-desktop">
-        
-        <tbody>
-          <tr>
-            <td colSpan={2} className="cartTotals-title">
-              Cart totals
-            </td>
-          </tr>
-          <tr>
-            <th>Subtotal</th>
-            <td>${total.toLocaleString()}</td>
-          </tr>
-          <tr>
-            <th>Total</th>
-            <td>${total.toLocaleString()}</td>
-          </tr>
-          <tr>
-            <td colSpan={2}>
-              <button className="cartTotals-cta-button">
-                <Link to="/checkout" className="cartTotals-cta-link">Proceed to checkout</Link>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div className="cartTotals-mobile">
-        <div className="cartTotals-mobile-subtotal-wrap">
-          <p className="cartTotals-mobile-subtotal">Subtotal</p>
-          <p>${total.toLocaleString()}</p>
+      <dl className="cart-summary-rows">
+        <div className="cart-summary-row">
+          <dt>Subtotal <span className="cart-summary-muted">({count} {count === 1 ? "item" : "items"})</span></dt>
+          <dd>{formatMoney(subtotal)}</dd>
         </div>
-        <hr />
-        <div className="cartTotals-mobile-subtotal-wrap">
-          <p className="cartTotals-mobile-subtotal">Total</p>
-          <p>${total.toLocaleString()}</p>
+        <div className="cart-summary-row">
+          <dt>Shipping</dt>
+          <dd className="cart-summary-free">Free</dd>
         </div>
-        <button className="cartTotals-mobile-btn">
-          <Link to="/checkout" className="cartTotals-mobile-link">Go to Checkout</Link>
-        </button>
-      </div>
-    </div>
-  )
+        <div className="cart-summary-row cart-summary-total">
+          <dt>Total</dt>
+          <dd>{formatMoney(subtotal)}</dd>
+        </div>
+      </dl>
+
+      <p className="cart-summary-note">Prices in USD. Final prices are confirmed at checkout.</p>
+
+      <Link to="/checkout" className="cart-btn cart-btn--primary cart-summary-checkout">
+        Proceed to checkout
+        <ArrowRight size={18} className="cart-btn-arrow" aria-hidden="true" />
+      </Link>
+      <Link to="/shop" className="cart-summary-continue">Continue shopping</Link>
+
+      <ul className="cart-perks">
+        <li><Truck size={16} aria-hidden="true" /> Free delivery on every order</li>
+        <li><Lock size={16} aria-hidden="true" /> Secure checkout</li>
+      </ul>
+    </aside>
+  );
 }
 
 export default CartTotals;

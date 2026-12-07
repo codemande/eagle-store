@@ -112,6 +112,14 @@
 
 .es-toast-action:hover{ text-decoration-thickness: 2px; }
 
+.es-toast-action--button{
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .es-toast-close{
   display: inline-flex;
   align-items: center;

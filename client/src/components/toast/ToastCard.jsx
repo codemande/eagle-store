@@ -19,6 +19,18 @@ function ToastCard({ type = "info", title, message, action, icon, onClose, onAct
             {action.label}
           </Link>
         )}
+        {!action?.to && action?.onClick && (
+          <button
+            type="button"
+            className="es-toast-action es-toast-action--button"
+            onClick={() => {
+              action.onClick();
+              onAction?.();
+            }}
+          >
+            {action.label}
+          </button>
+        )}
       </div>
       {onClose && (
         <button type="button" className="es-toast-close" aria-label="Dismiss notification" onClick={onClose}>

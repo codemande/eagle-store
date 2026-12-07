@@ -6,6 +6,7 @@ const DURATION = { success: 5000, info: 5000, warning: 6500, error: 7000 };
 
 // showNotice(message) still works; the second argument can be a type
 // ("success" | "error" | "warning" | "info") or { type, title, action, duration }.
+// action is { label, to } for a link or { label, onClick } for a button.
 function normalize(message, options) {
   const opts = typeof options === "string" ? { type: options } : options || {};
   const type = TOAST_TYPES.includes(opts.type) ? opts.type : "info";
