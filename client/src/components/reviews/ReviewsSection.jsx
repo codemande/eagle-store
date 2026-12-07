@@ -184,36 +184,36 @@ function ReviewsSection({ product, onSummary }) {
       setPage(data.page);
       setHasMore(data.hasMore);
     } catch (err) {
-      showNotice?.(err.message);
+      showNotice?.(err.message, { type: "error", title: "Couldn't load more reviews" });
     } finally {
       setLoadingMore(false);
     }
   }
 
   async function handleCreate(values) {
-    const { review, message } = await createReview({ productId, ...values });
+    const { review } = await createReview({ productId, ...values });
     setMine(review);
     setMode("idle");
-    showNotice?.(message);
+    showNotice?.("Thanks for sharing your thoughts.", { type: "success", title: "Review posted" });
     await load();
   }
 
   async function handleUpdate(values) {
-    const { review, message } = await updateReview(mine._id, values);
+    const { review } = await updateReview(mine._id, values);
     setMine(review);
     setMode("idle");
-    showNotice?.(message);
+    showNotice?.("Your changes are live.", { type: "success", title: "Review updated" });
     await load();
   }
 
   async function handleDelete(review) {
     try {
-      const message = await deleteReview(review._id);
+      await deleteReview(review._id);
       if (mine && review._id === mine._id) setMine(null);
-      showNotice?.(message);
+      showNotice?.("Your review has been removed.", { type: "success", title: "Review deleted" });
       await load();
     } catch (err) {
-      showNotice?.(err.message);
+      showNotice?.(err.message, { type: "error", title: "Couldn't delete review" });
     }
   }
 

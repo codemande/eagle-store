@@ -1,15 +1,14 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import apiClient, { SESSION_EXPIRED_EVENT, DEMO_READ_ONLY_EVENT } from "../services/apiClient";
 import { startDemoSession } from "../services/demoService";
 import AuthContext from "./AuthContext";
-import Notice from "../components/notice/Notice";
+import Toaster from "../components/toast/Toaster";
+import { useToastQueue } from "../components/toast/useToastQueue";
 
 const AUTH_PATH = "/api/v1/auth";
 
 const errorMessage = (error, fallback) =>
   error.response?.data?.message || error.response?.data?.error || fallback;
-
-const NOTICE_MS = 5000;
 
 // Auth now lives in httpOnly cookies; clear tokens left by older versions.
 const LEGACY_KEYS = ["user", "token", "accessToken", "refreshToken", "authToken"];
@@ -30,22 +29,8 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Lives here rather than in Header so it survives navigation on logout.
-  const [notice, setNotice] = useState("");
-  const noticeTimer = useRef(null);
-
-  const dismissNotice = useCallback(() => {
-    clearTimeout(noticeTimer.current);
-    setNotice("");
-  }, []);
-
-  const showNotice = useCallback((message) => {
-    clearTimeout(noticeTimer.current);
-    setNotice(message);
-    noticeTimer.current = setTimeout(() => setNotice(""), NOTICE_MS);
-  }, []);
-
-  useEffect(() => () => clearTimeout(noticeTimer.current), []);
+  // Lives here rather than in Header so toasts survive navigation (e.g. logout).
+  const { toasts, show: showNotice, dismiss: dismissNotice, remove: removeNotice } = useToastQueue();
 
   useEffect(() => {
     clearLegacyStorage();
@@ -70,7 +55,10 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const onDemoBlocked = (event) =>
-      showNotice(event.detail || "Demo mode is read-only: changes aren't saved.");
+      showNotice(event.detail || "Changes aren't saved in the admin demo.", {
+        type: "warning",
+        title: "Read-only demo",
+      });
     window.addEventListener(DEMO_READ_ONLY_EVENT, onDemoBlocked);
     return () => window.removeEventListener(DEMO_READ_ONLY_EVENT, onDemoBlocked);
   }, [showNotice]);
@@ -93,22 +81,24 @@ export const AuthProvider = ({ children }) => {
 
   async function logout() {
     let message;
+    let ok = true;
     try {
       const res = await apiClient.post(`${AUTH_PATH}/logout`, {});
       message = res.data.message || "You have been logged out";
     } catch (error) {
+      ok = false;
       message = errorMessage(error, "Logout failed");
     } finally {
       // Clear local state even if the request failed.
       setUser(null);
     }
-    showNotice(message);
+    showNotice(ok ? "Your cart stays saved on this device." : message, ok ? { type: "success", title: "Signed out" } : "error");
     return message;
   }
 
   return (
     <AuthContext.Provider value={{ user, setUser, login, loginAsDemo, logout, loading, showNotice }}>
-      <Notice message={notice} onClose={dismissNotice} />
+      <Toaster toasts={toasts} onDismiss={dismissNotice} onRemove={removeNotice} />
       {children}
     </AuthContext.Provider>
   );

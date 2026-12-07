@@ -49,7 +49,7 @@ function AdminProducts() {
     try {
       await deleteProduct(toDelete._id);
       setProducts((list) => list.filter((p) => p._id !== toDelete._id));
-      showNotice(`"${toDelete.name}" was deleted`);
+      showNotice(`${toDelete.name} was removed from the shop.`, { type: "success", title: "Product deleted" });
       setToDelete(null);
     } catch (err) {
       setDeleteError(err.message);

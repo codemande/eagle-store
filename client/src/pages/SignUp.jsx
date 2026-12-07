@@ -69,7 +69,7 @@ function SignUp() {
     setFormError("");
     try {
       await apiClient.post("/api/v1/auth/register", { ...values, email: values.email.trim(), fullname: values.fullname.trim() });
-      showNotice?.("Your account is ready. Log in to get started.");
+      showNotice?.("Log in to get started.", { type: "success", title: "Your account is ready" });
       navigate("/login", { replace: true, state: { email: values.email.trim(), ...(from ? { from } : {}) } });
     } catch (err) {
       const data = err.response?.data;

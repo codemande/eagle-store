@@ -22,13 +22,18 @@ function ProductCard({ product }) {
     if (inCart + 1 > status.max) {
       showNotice?.(
         soldOut
-          ? `${product.name} is out of stock`
-          : `Only ${status.max} ${product.name} available, and they're all in your cart`
+          ? `${product.name} is out of stock right now.`
+          : `Only ${status.max} available, and they're all in your cart.`,
+        { type: "warning", title: soldOut ? "Sold out" : `Can't add more ${product.name}` }
       );
       return;
     }
     addToCart(product, 1);
-    showNotice?.(`${product.name} was added to your cart`);
+    showNotice?.(product.name, {
+      type: "success",
+      title: "Added to your cart",
+      action: { label: "View cart", to: "/cart" },
+    });
   }
 
   return (

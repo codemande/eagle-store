@@ -127,7 +127,11 @@ function Product() {
   function handleAdd() {
     if (qty > canAdd) return;
     addToCart(product, qty);
-    showNotice?.(`${qty} × ${product.name} added to your cart`);
+    showNotice?.(`${qty} × ${product.name}`, {
+      type: "success",
+      title: "Added to your cart",
+      action: { label: "View cart", to: "/cart" },
+    });
     setQty(1);
   }
 

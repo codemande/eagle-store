@@ -62,9 +62,12 @@ function AdminOrders() {
     try {
       const updated = await updateOrderStatus(order._id, status);
       setOrders((list) => list.map((o) => (o._id === order._id ? { ...o, ...updated, customer: o.customer } : o)));
-      showNotice(`Order #${order.orderNumber} is now "${STATUS_LABELS[status]}"`);
+      showNotice(`Order #${order.orderNumber} is now ${STATUS_LABELS[status]}.`, {
+        type: "success",
+        title: "Order updated",
+      });
     } catch (err) {
-      showNotice(err.message);
+      showNotice(err.message, { type: "error", title: "Couldn't update order" });
     } finally {
       setSavingId(null);
     }

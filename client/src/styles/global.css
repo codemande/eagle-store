@@ -39,6 +39,13 @@
   --es-demo-bg: #fff6e5;
   --es-demo-border: #f3d29b;
   --es-demo-ink: #7a4a04;
+  /* Toasts */
+  --es-info: #2b6a8e;
+  --es-info-soft: #e8f1f7;
+  --es-warn-soft: #fff4e0;
+  --es-toast-bg: #ffffff;
+  --es-toast-border: #e3e7df;
+  --es-toast-hover: #f0f3ed;
   color-scheme: light;
 }
 
@@ -71,6 +78,12 @@ html[data-theme="dark"]{
   --es-demo-bg: #2b2112;
   --es-demo-border: #6b4f1f;
   --es-demo-ink: #f3cf8f;
+  --es-info: #8cc1e3;
+  --es-info-soft: #16232c;
+  --es-warn-soft: #2b2112;
+  --es-toast-bg: #1b201b;
+  --es-toast-border: #2f382f;
+  --es-toast-hover: #262d26;
   color-scheme: dark;
 }
 

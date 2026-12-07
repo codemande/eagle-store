@@ -56,7 +56,7 @@ function Login() {
     setDemoError("");
     const result = await loginAsDemo();
     if (result.ok) {
-      showNotice?.("You're in the admin demo. It's read-only, so click around freely.");
+      showNotice?.("It's read-only, so click around freely.", { type: "info", title: "Welcome to the admin demo" });
       navigate("/admin", { replace: true });
       return;
     }
@@ -95,7 +95,7 @@ function Login() {
     setFormError("");
     const { ok, message } = await login(email.trim(), password);
     if (ok) {
-      showNotice?.(message || "Welcome back!");
+      showNotice?.("You're signed in.", { type: "success", title: "Welcome back" });
       navigate(afterLogin, { replace: true });
       return;
     }

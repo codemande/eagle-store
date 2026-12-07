@@ -1,0 +1,211 @@
+/* Shared toast look: the site toaster and the "waking server" notice. */
+
+.es-toaster{
+  position: fixed;
+  top: calc(var(--es-toast-offset, 88px) + env(safe-area-inset-top, 0px));
+  right: 20px;
+  z-index: 1100;
+  width: min(380px, calc(100vw - 40px));
+  pointer-events: none;
+}
+
+.es-toaster-list{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-toast-item{
+  pointer-events: auto;
+  animation: es-toast-in 0.32s var(--es-ease) both;
+}
+
+.es-toast-item.is-leaving{
+  pointer-events: none;
+  animation: es-toast-out 0.22s ease-in forwards;
+}
+
+.es-toast{
+  --toast-accent: var(--es-info);
+  --toast-tint: var(--es-info-soft);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 12px 15px 18px;
+  overflow: hidden;
+  border: 1px solid var(--es-toast-border);
+  border-radius: 14px;
+  background: var(--es-toast-bg);
+  color: var(--es-text);
+  box-shadow: var(--es-shadow-lg);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+/* Accent bar on the left edge, in the type colour. */
+.es-toast::before{
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--toast-accent);
+}
+
+.es-toast--success{ --toast-accent: var(--es-green-ink); --toast-tint: var(--es-success-soft); }
+.es-toast--error{ --toast-accent: var(--es-danger); --toast-tint: var(--es-danger-soft); }
+.es-toast--warning{ --toast-accent: var(--es-warn); --toast-tint: var(--es-warn-soft); }
+.es-toast--info{ --toast-accent: var(--es-info); --toast-tint: var(--es-info-soft); }
+
+.es-toast-icon{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--toast-tint);
+  color: var(--toast-accent);
+}
+
+.es-toast-body{
+  min-width: 0;
+  padding-top: 5px;
+}
+
+.es-toast-title,
+.es-toast-message{
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.es-toast-title{
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.es-toast-message{
+  color: var(--es-muted);
+}
+
+/* A toast with only a message reads it at full strength. */
+.es-toast-message:first-child{
+  color: var(--es-text);
+  font-weight: 500;
+}
+
+.es-toast-action{
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--toast-accent);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.es-toast-action:hover{ text-decoration-thickness: 2px; }
+
+.es-toast-close{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--es-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.es-toast-close:hover{
+  background: var(--es-toast-hover);
+  color: var(--es-text);
+}
+
+.es-toast-close:focus-visible,
+.es-toast-action:focus-visible{
+  outline: 2px solid var(--es-focus);
+  outline-offset: 2px;
+}
+
+/* Auto-dismiss timer: when this animation ends the toast closes. */
+.es-toast-progress{
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--toast-accent);
+  opacity: 0.55;
+  transform-origin: left center;
+  animation-name: es-toast-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.es-toaster:hover .es-toast-progress,
+.es-toaster:focus-within .es-toast-progress{
+  animation-play-state: paused;
+}
+
+@keyframes es-toast-progress{
+  from{ transform: scaleX(1); }
+  to{ transform: scaleX(0); }
+}
+
+@keyframes es-toast-in{
+  from{ opacity: 0; transform: translateX(24px) scale(0.98); }
+  to{ opacity: 1; transform: none; }
+}
+
+@keyframes es-toast-out{
+  from{ opacity: 1; transform: none; }
+  to{ opacity: 0; transform: translateX(24px) scale(0.98); }
+}
+
+/* Phones: full-width sheet along the bottom, newest closest to the thumb. */
+@media (max-width: 640px){
+  .es-toaster{
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+
+  .es-toaster-list{
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .es-toast{ border-radius: 16px; }
+
+  @keyframes es-toast-in{
+    from{ opacity: 0; transform: translateY(16px); }
+    to{ opacity: 1; transform: none; }
+  }
+
+  @keyframes es-toast-out{
+    from{ opacity: 1; transform: none; }
+    to{ opacity: 0; transform: translateY(16px); }
+  }
+}
+
+/* Fade only, no sliding. The timer bar still runs so toasts still close. */
+@media (prefers-reduced-motion: reduce){
+  .es-toast-item{ animation-name: es-toast-fade-in; animation-duration: 0.15s; }
+  .es-toast-item.is-leaving{ animation-name: es-toast-fade-out; animation-duration: 0.15s; }
+}
+
+@keyframes es-toast-fade-in{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes es-toast-fade-out{ from{ opacity: 1; } to{ opacity: 0; } }

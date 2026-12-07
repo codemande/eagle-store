@@ -107,7 +107,10 @@ function AdminProductForm() {
     setSaving(true);
     try {
       const saved = isEdit ? await updateProduct(id, payload) : await createProduct(payload);
-      showNotice(isEdit ? `"${saved.name}" was updated` : `"${saved.name}" was added to the shop`);
+      showNotice(isEdit ? `Changes to ${saved.name} are live.` : `${saved.name} is now in the shop.`, {
+        type: "success",
+        title: isEdit ? "Product updated" : "Product added",
+      });
       navigate("/admin/products");
     } catch (err) {
       setFormError(err.message);

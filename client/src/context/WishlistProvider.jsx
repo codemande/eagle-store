@@ -87,7 +87,10 @@ function WishlistProvider({ children }) {
         writeLocal(next);
         if (!saved && !guestHintShown.current) {
           guestHintShown.current = true;
-          showNotice?.("Saved on this device. Log in to keep your wishlist on your account.");
+          showNotice?.("Log in to keep your wishlist on your account.", {
+            type: "info",
+            title: "Saved on this device",
+          });
         }
         return;
       }
@@ -97,7 +100,7 @@ function WishlistProvider({ children }) {
         setIds(serverIds);
       } catch (err) {
         setIds(previous);
-        showNotice?.(err.message);
+        showNotice?.(err.message, { type: "error", title: "Wishlist not updated" });
       }
     },
     [ids, userId, showNotice]
