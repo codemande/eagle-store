@@ -9,7 +9,7 @@
   justify-content: center;
   gap: 12px;
   padding: 10px 16px;
-  background-color: rgba(74, 137, 28, 0.99);
+  background-color: var(--es-green-dark); /* white text needs the darker green to stay readable */
   color: white;
   text-align: center;
   animation: site-notice-in 0.25s ease;

@@ -1,15 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MailCheck } from "lucide-react";
-import LoginLeftCard from "../components/login/LoginLeftCard";
-import Spinner from "../components/loading/Spinner";
+import AuthLayout from "../components/auth/AuthLayout";
+import { TextField, FormAlert, SubmitButton } from "../components/auth/AuthFields";
+import { emailError } from "../components/auth/authValidation";
 import Seo from "../seo/Seo";
 import { requestPasswordReset } from "../services/passwordService";
-import "./styles/Login.css";
-import "../components/login/styles/LoginRightCard.css";
-import "./styles/PasswordReset.css";
-
-const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 function ForgotPassword() {
   const location = useLocation();
@@ -24,14 +20,18 @@ function ForgotPassword() {
   async function handleSubmit(event) {
     event.preventDefault();
     if (sending) return;
-    const value = email.trim();
-    if (!value) return setFieldError("Please enter your email address");
-    if (!isEmail(value)) return setFieldError("Please enter a valid email address");
+    const problem = emailError(email);
+    if (problem) {
+      setFieldError(problem);
+      document.getElementById("forgot-email")?.focus();
+      return;
+    }
 
     setFieldError("");
     setError("");
     setSending(true);
     try {
+      const value = email.trim();
       const message = await requestPasswordReset(value);
       setSentTo(value);
       setSentMessage(message);
@@ -43,67 +43,58 @@ function ForgotPassword() {
   }
 
   return (
-    <div className="login-container">
+    <AuthLayout
+      brandTitle="It happens to the best of us."
+      brandText="Enter the email you signed up with and we’ll send you a link to choose a new password."
+    >
       <Seo title="Forgot Password" description="Reset the password of your Eagle Store account." noindex />
-      <div className="login-card-container">
-        <LoginLeftCard
-          title="Forgot your password?"
-          text="It happens to the best of us. Enter the email address you signed up with and we’ll send you a link to choose a new password."
-          showOptions={false}
-        />
-        <div className="loginRightCard-container">
-          <div className="loginRightCard-overlay">
-            {sentTo ? (
-              <div className="pwReset-panel" role="status">
-                <MailCheck size={44} className="pwReset-icon" aria-hidden="true" />
-                <h2 className="pwReset-title">Check your inbox</h2>
-                <p className="pwReset-text">{sentMessage}</p>
-                <p className="pwReset-hint">
-                  We sent it to <strong>{sentTo}</strong>. The link works once and expires in 20 minutes.
-                  Nothing there after a few minutes? Check your spam folder or try again.
-                </p>
-                <button type="button" className="pwReset-link-button" onClick={() => setSentTo("")}>
-                  Use a different email
-                </button>
-                <Link to="/login" className="loginRightCard-input loginRightCard-btn pwReset-btn">
-                  Back to login
-                </Link>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate>
-                <h2 className="pwReset-title">Reset your password</h2>
-                <p className="loginRightCard-context">Enter your email and we’ll send you a reset link.</p>
 
-                {error && <p className="pwReset-alert" role="alert">{error}</p>}
-
-                <label className="loginRightCard-label" htmlFor="forgot-email">Email address</label>
-                <input
-                  id="forgot-email"
-                  className="loginRightCard-input"
-                  type="email"
-                  name="email"
-                  autoComplete="email"
-                  autoFocus
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); if (fieldError) setFieldError(""); }}
-                  aria-invalid={fieldError ? "true" : "false"}
-                  aria-describedby={fieldError ? "forgot-email-error" : undefined}
-                />
-                {fieldError && <p id="forgot-email-error" className="pwReset-field-error">{fieldError}</p>}
-
-                <button className="loginRightCard-input loginRightCard-btn" type="submit" disabled={sending}>
-                  {sending ? <span className="es-btn-loading"><Spinner /> Sending link…</span> : "Send reset link"}
-                </button>
-
-                <Link to="/login" className="loginRightCard-label pwReset-back">
-                  Remembered it? <span>Back to login</span>
-                </Link>
-              </form>
-            )}
-          </div>
+      {sentTo ? (
+        <div className="auth-result" role="status">
+          <span className="auth-result-icon"><MailCheck size={30} aria-hidden="true" /></span>
+          <h1>Check your inbox</h1>
+          <p className="auth-result-text">{sentMessage}</p>
+          <p className="auth-result-hint">
+            We sent it to <strong>{sentTo}</strong>. The link works once and expires in 20 minutes.
+            Nothing there after a few minutes? Check your spam folder or try again.
+          </p>
+          <Link to="/login" state={{ email: sentTo }} className="auth-btn">Back to log in</Link>
+          <button type="button" className="auth-text-btn" onClick={() => setSentTo("")}>
+            Use a different email
+          </button>
         </div>
-      </div>
-    </div>
+      ) : (
+        <>
+          <div className="auth-heading">
+            <h1>Forgot your password?</h1>
+            <p>Enter your email and we’ll send you a reset link.</p>
+          </div>
+
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <FormAlert message={error} />
+            <TextField
+              id="forgot-email"
+              label="Email address"
+              type="email"
+              name="email"
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); if (fieldError) setFieldError(""); }}
+              error={fieldError}
+            />
+            <SubmitButton busy={sending} busyText="Sending link…">Send reset link</SubmitButton>
+          </form>
+
+          <p className="auth-footnote">
+            Remembered it? <Link to="/login" state={email ? { email } : undefined} className="auth-link">Back to log in</Link>
+          </p>
+        </>
+      )}
+    </AuthLayout>
   );
 }
 

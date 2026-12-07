@@ -12,6 +12,29 @@
   --es-skeleton-a: #eef0ec;
   --es-skeleton-b: #f6f7f4;
   --es-focus: #4a891c;
+  /* Forms and sign-in pages */
+  --es-green-ink: #3a6e14;
+  --es-btn-hover: #2f5a10;
+  --es-btn-glow: rgba(58, 110, 20, 0.55);
+  --es-warn: #b26a0a;
+  --es-green-soft: #eef5e7;
+  --es-page-tint: #f3f7ef;
+  --es-field-bg: #ffffff;
+  --es-field-border: #c9cfc4;
+  --es-ring: rgba(74, 137, 28, 0.28);
+  --es-danger: #b3261e;
+  --es-danger-soft: #fdf0ef;
+  --es-danger-border: #f0c2c2;
+  --es-success-soft: #eef5e7;
+  --es-brand-from: #1d3a0c;
+  --es-brand-to: #3a6e14;
+  --es-on-brand: #ffffff;
+  --es-on-brand-muted: #d7e8c8;
+  --es-on-brand-tint: rgba(255, 255, 255, 0.14);
+  --es-on-brand-line: rgba(255, 255, 255, 0.22);
+  --es-brand-glow: rgba(255, 255, 255, 0.12);
+  --es-plant-shadow: rgba(0, 0, 0, 0.35);
+  --es-shadow-lg: 0 1px 2px rgba(20, 30, 15, 0.06), 0 18px 48px -12px rgba(20, 40, 10, 0.22);
   --es-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: light;
 }
@@ -25,6 +48,23 @@ html[data-theme="dark"]{
   --es-skeleton-a: #1d231d;
   --es-skeleton-b: #283028;
   --es-focus: #8fd05a;
+  --es-green-ink: #8fd05a;
+  --es-warn: #e0a650;
+  --es-btn-glow: rgba(0, 0, 0, 0.5);
+  --es-green-soft: #1f2a18;
+  --es-page-tint: #0b0e0b;
+  --es-field-bg: #1a1f1a;
+  --es-field-border: #3a443a;
+  --es-ring: rgba(143, 208, 90, 0.3);
+  --es-danger: #f2a49c;
+  --es-danger-soft: #2e1916;
+  --es-danger-border: #6b2a24;
+  --es-success-soft: #1f2a18;
+  --es-brand-from: #0e1f06;
+  --es-brand-to: #26490d;
+  --es-on-brand: #f1f6ec;
+  --es-on-brand-muted: #c3d8b1;
+  --es-shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 48px -12px rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
@@ -126,16 +166,6 @@ html[data-theme="dark"] .pcard-name a:hover,
 html[data-theme="dark"] .pcard-price,
 html[data-theme="dark"] .stock-badge--in{
   color: var(--es-green-text);
-}
-
-html[data-theme="dark"] .loginLeftCard-name,
-html[data-theme="dark"] .loginLeftCard-header,
-html[data-theme="dark"] .loginRightCard-label span{
-  color: var(--es-green-text);
-}
-
-html[data-theme="dark"] .login-container{
-  background-color: #0b0e0b;
 }
 
 /* Form fields without their own colours get calm dark fields.

@@ -1,24 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Eye, EyeOff, CheckCircle2, LinkIcon } from "lucide-react";
-import LoginLeftCard from "../components/login/LoginLeftCard";
-import Spinner from "../components/loading/Spinner";
+import { CheckCircle2, LinkIcon } from "lucide-react";
+import AuthLayout from "../components/auth/AuthLayout";
+import { PasswordField, FormAlert, SubmitButton } from "../components/auth/AuthFields";
+import { newPasswordError, focusFirstError, PASSWORD_MIN } from "../components/auth/authValidation";
 import Seo from "../seo/Seo";
 import { checkResetToken, resetPassword } from "../services/passwordService";
-import "./styles/Login.css";
-import "../components/login/styles/LoginRightCard.css";
-import "./styles/PasswordReset.css";
-
-const MIN = 8;
-const MAX = 72;
 
 // Same rules as the server.
 function validate(password, confirm) {
   const errors = {};
-  if (!password) errors.password = "Please enter a new password";
-  else if (password.length < MIN) errors.password = `Use at least ${MIN} characters`;
-  else if (new TextEncoder().encode(password).length > MAX) errors.password = `Use at most ${MAX} characters`;
-  if (!errors.password && confirm !== password) errors.confirm = "The two passwords don't match";
+  const problem = newPasswordError(password);
+  if (problem) errors["reset-password"] = problem;
+  else if (confirm !== password) errors["reset-confirm"] = "The two passwords don't match";
   return errors;
 }
 
@@ -30,7 +24,6 @@ function ResetPassword() {
   const [linkError, setLinkError] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [show, setShow] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
@@ -66,9 +59,12 @@ function ResetPassword() {
     event.preventDefault();
     if (saving) return;
     setSubmitted(true);
-    const formErrors = validate(password, confirm);
-    setErrors(formErrors);
-    if (Object.keys(formErrors).length) return;
+    const found = validate(password, confirm);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      focusFirstError(found, ["reset-password", "reset-confirm"]);
+      return;
+    }
 
     setSaving(true);
     setError("");
@@ -92,8 +88,7 @@ function ResetPassword() {
     return (e) => {
       setter(e.target.value);
       if (submitted) {
-        const next = field === "password" ? validate(e.target.value, confirm) : validate(password, e.target.value);
-        setErrors(next);
+        setErrors(field === "password" ? validate(e.target.value, confirm) : validate(password, e.target.value));
       }
     };
   }
@@ -101,104 +96,85 @@ function ResetPassword() {
   let content;
   if (stage === "checking") {
     content = (
-      <div className="pwReset-panel" role="status">
-        <span className="pwReset-checking"><Spinner /> Checking your reset link…</span>
+      <div className="auth-result" role="status">
+        <h1 className="visually-hidden">Reset your password</h1>
+        <p className="auth-checking"><span className="es-spinner" aria-hidden="true" /> Checking your reset link…</p>
       </div>
     );
   } else if (stage === "invalid") {
     content = (
-      <div className="pwReset-panel" role="alert">
-        <LinkIcon size={40} className="pwReset-icon pwReset-icon--warn" aria-hidden="true" />
-        <h2 className="pwReset-title">This link can’t be used</h2>
-        <p className="pwReset-text">{linkError}</p>
-        <p className="pwReset-hint">Reset links work once and expire after 20 minutes. Only the newest link you asked for works.</p>
-        <Link to="/forgot-password" className="loginRightCard-input loginRightCard-btn pwReset-btn">
-          Get a new link
-        </Link>
-        <Link to="/login" className="loginRightCard-label pwReset-back">Back to <span>login</span></Link>
+      <div className="auth-result" role="alert">
+        <span className="auth-result-icon auth-result-icon--warn"><LinkIcon size={28} aria-hidden="true" /></span>
+        <h1>This link can’t be used</h1>
+        <p className="auth-result-text">{linkError}</p>
+        <p className="auth-result-hint">Reset links work once and expire after 20 minutes. Only the newest link you asked for works.</p>
+        <Link to="/forgot-password" className="auth-btn">Get a new link</Link>
+        <Link to="/login" className="auth-text-btn">Back to log in</Link>
       </div>
     );
   } else if (stage === "done") {
     content = (
-      <div className="pwReset-panel" role="status">
-        <CheckCircle2 size={44} className="pwReset-icon" aria-hidden="true" />
-        <h2 className="pwReset-title">Password changed</h2>
-        <p className="pwReset-text">{doneMessage}</p>
-        <p className="pwReset-hint">For your safety we logged you out on every device.</p>
-        <button type="button" className="loginRightCard-input loginRightCard-btn pwReset-btn" onClick={() => navigate("/login", { replace: true })}>
+      <div className="auth-result" role="status">
+        <span className="auth-result-icon"><CheckCircle2 size={30} aria-hidden="true" /></span>
+        <h1>Password changed</h1>
+        <p className="auth-result-text">{doneMessage}</p>
+        <p className="auth-result-hint">For your safety we logged you out on every device.</p>
+        <button type="button" className="auth-btn" onClick={() => navigate("/login", { replace: true })}>
           Log in
         </button>
       </div>
     );
   } else {
     content = (
-      <form onSubmit={handleSubmit} noValidate>
-        <h2 className="pwReset-title">Choose a new password</h2>
-        <p className="loginRightCard-context">Use at least {MIN} characters. A short sentence is easy to remember.</p>
+      <>
+        <div className="auth-heading">
+          <h1>Choose a new password</h1>
+          <p>Use at least {PASSWORD_MIN} characters. A short sentence is easy to remember.</p>
+        </div>
 
-        {error && <p className="pwReset-alert" role="alert">{error}</p>}
+        <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <FormAlert message={error} />
 
-        <label className="loginRightCard-label" htmlFor="reset-password">New password</label>
-        <div className="pwReset-password">
-          <input
+          <PasswordField
             id="reset-password"
             ref={passwordRef}
-            className="loginRightCard-input"
-            type={show ? "text" : "password"}
+            label="New password"
+            name="new-password"
             autoComplete="new-password"
+            showStrength
             value={password}
             onChange={onChange(setPassword, "password")}
-            aria-invalid={errors.password ? "true" : "false"}
-            aria-describedby={errors.password ? "reset-password-error" : undefined}
+            error={errors["reset-password"]}
           />
-          <button
-            type="button"
-            className="pwReset-toggle"
-            onClick={() => setShow((s) => !s)}
-            aria-label={show ? "Hide passwords" : "Show passwords"}
-            aria-pressed={show}
-          >
-            {show ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-          </button>
-        </div>
-        {errors.password && <p id="reset-password-error" className="pwReset-field-error">{errors.password}</p>}
 
-        <label className="loginRightCard-label" htmlFor="reset-confirm">Type it again</label>
-        <input
-          id="reset-confirm"
-          className="loginRightCard-input"
-          type={show ? "text" : "password"}
-          autoComplete="new-password"
-          value={confirm}
-          onChange={onChange(setConfirm, "confirm")}
-          aria-invalid={errors.confirm ? "true" : "false"}
-          aria-describedby={errors.confirm ? "reset-confirm-error" : undefined}
-        />
-        {errors.confirm && <p id="reset-confirm-error" className="pwReset-field-error">{errors.confirm}</p>}
+          <PasswordField
+            id="reset-confirm"
+            label="Confirm new password"
+            name="confirm-password"
+            autoComplete="new-password"
+            value={confirm}
+            onChange={onChange(setConfirm, "confirm")}
+            error={errors["reset-confirm"]}
+          />
 
-        <button className="loginRightCard-input loginRightCard-btn" type="submit" disabled={saving}>
-          {saving ? <span className="es-btn-loading"><Spinner /> Saving…</span> : "Save new password"}
-        </button>
+          <SubmitButton busy={saving} busyText="Saving…">Save new password</SubmitButton>
+        </form>
 
-        <Link to="/login" className="loginRightCard-label pwReset-back">Back to <span>login</span></Link>
-      </form>
+        <p className="auth-footnote">
+          Changed your mind? <Link to="/login" className="auth-link">Back to log in</Link>
+        </p>
+      </>
     );
   }
 
   return (
-    <div className="login-container">
+    <AuthLayout
+      brandTitle="Almost there."
+      brandText="Choose a new password for your Eagle Store account. Once it’s saved, you can log in straight away."
+    >
       <Seo title="Reset Password" description="Choose a new password for your Eagle Store account." noindex />
-      <div className="login-card-container">
-        <LoginLeftCard
-          title="Almost there"
-          text="Choose a new password for your Eagle Store account. Once it’s saved, you can log in straight away."
-          showOptions={false}
-        />
-        <div className="loginRightCard-container">
-          <div className="loginRightCard-overlay">{content}</div>
-        </div>
-      </div>
-    </div>
+      {content}
+    </AuthLayout>
   );
 }
 
