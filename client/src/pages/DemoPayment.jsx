@@ -12,6 +12,7 @@ import useCart from "../context/useCart";
 import "../components/orders/Orders.css";
 import Seo from "../seo/Seo";
 import Spinner from "../components/loading/Spinner";
+import { ItemsSkeleton, OrderErrorState } from "../components/orders/OrderStates";
 
 // Used only when Stripe is not configured. Card fields are never submitted.
 function DemoPayment() {
@@ -53,17 +54,29 @@ function DemoPayment() {
       <Seo title="Payment" description="Pay for your Eagle Store order." noindex />
       <PageHero image="/images/checkout/checkout-header.jpg" kicker="PAYMENT" title="Almost there" />
 
-      <main className="order-page">
-        {!order && !error && <p>Loading your order...</p>}
+      <main className="order-band">
+        {!order && !error && (
+          <div className="order-card" aria-busy="true" aria-label="Loading your order">
+            <span className="skeleton skeleton-line" style={{ width: 120, height: 22, borderRadius: 6, marginBottom: 14 }} />
+            <span className="skeleton skeleton-line" style={{ width: "40%", height: 28, marginBottom: 10 }} />
+            <span className="skeleton skeleton-line" style={{ width: 110, height: 14, marginBottom: 26 }} />
+            <ItemsSkeleton />
+            <span className="skeleton" style={{ display: "block", height: 96, borderRadius: 8, margin: "20px 0" }} />
+            <div className="skeleton-stack">
+              <span className="skeleton skeleton-line" style={{ height: 44, borderRadius: 6 }} />
+              <span className="skeleton skeleton-line" style={{ height: 44, borderRadius: 6 }} />
+              <span className="skeleton skeleton-line" style={{ width: 220, height: 46, borderRadius: 30, marginTop: 8 }} />
+            </div>
+          </div>
+        )}
         {!order && error && (
           <div className="order-card">
-            <p className="order-error" role="alert">{error}</p>
-            <Link to="/orders" className="order-btn">Go to My Orders</Link>
+            <OrderErrorState message={error} />
           </div>
         )}
 
         {order && (
-          <div className="order-card">
+          <div className="order-card es-fade-up">
             <span className="demo-pay-badge">DEMO PAYMENT</span>
             <h2>Pay {formatMoney(order.total)}</h2>
             <p className="order-card-sub">Order #{order.orderNumber}</p>

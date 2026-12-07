@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { startLoading, stopLoading } from "../../services/loadingBus";
 
-function PageLoader() {
+function PageLoader({ label = "Loading…" }) {
   useEffect(() => {
     startLoading();
     return stopLoading;
@@ -10,7 +10,7 @@ function PageLoader() {
   return (
     <div className="es-page-loader" role="status">
       <span className="es-spinner" aria-hidden="true" />
-      <p>Loading…</p>
+      <p>{label}</p>
     </div>
   );
 }

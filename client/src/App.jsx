@@ -10,6 +10,7 @@ import Home from './pages/Home'
 import { PrivateRoute } from "./context/PrivateRoute";
 import { FullAdminRoute } from "./context/FullAdminRoute";
 import NotFound from "./pages/NotFound";
+import { OrderSuccessLoading } from "./components/orders/OrderStates";
 
 // Route-level code splitting; Home and NotFound stay in the main bundle.
 const Shop = lazy(() => import("./pages/Shop"));
@@ -113,10 +114,14 @@ function App() {
           </PrivateRoute>
         }
       />
+      {/* Stripe returns here with a full page load, so the sign-in check and
+          the page code show the success page's own skeleton, not a spinner. */}
       <Route path="/order/success/:id"
         element={
-          <PrivateRoute>
-            <OrderSuccess />
+          <PrivateRoute fallback={<OrderSuccessLoading />}>
+            <Suspense fallback={<OrderSuccessLoading />}>
+              <OrderSuccess />
+            </Suspense>
           </PrivateRoute>
         }
       />

@@ -11,16 +11,25 @@ import { getMyOrders } from "../services/orderService";
 import "../user/user.css";
 import "../components/orders/Orders.css";
 import Seo from "../seo/Seo";
+import { OrderErrorState } from "../components/orders/OrderStates";
 
 function MyOrders() {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState("");
+  const [attemptKey, setAttemptKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
     getMyOrders()
-      .then(setOrders)
-      .catch((err) => setError(err.message));
-  }, []);
+      .then((list) => { if (!cancelled) setOrders(list); })
+      .catch((err) => { if (!cancelled) setError(err.message); });
+    return () => { cancelled = true; };
+  }, [attemptKey]);
+
+  function retry() {
+    setError("");
+    setAttemptKey((k) => k + 1);
+  }
 
   return (
     <div>
@@ -54,7 +63,17 @@ function MyOrders() {
               ))}
             </div>
           )}
-          {error && <p className="orders-empty order-error" role="alert">{error}</p>}
+          {error && (
+            <div className="orders-empty">
+              <OrderErrorState
+                title="We couldn't load your orders"
+                message={error}
+                onRetry={retry}
+                backTo="/shop"
+                backLabel="Continue shopping"
+              />
+            </div>
+          )}
 
           {orders && orders.length === 0 && (
             <div className="orders-empty">

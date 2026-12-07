@@ -13,6 +13,7 @@ import "../user/user.css";
 import "../components/orders/Orders.css";
 import Seo from "../seo/Seo";
 import Spinner from "../components/loading/Spinner";
+import { ItemsSkeleton, OrderErrorState, TrackerSkeleton } from "../components/orders/OrderStates";
 
 const PAID_WITH = {
   stripe: "Card (Stripe test mode)",
@@ -26,12 +27,20 @@ function OrderDetail() {
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
+  const [attemptKey, setAttemptKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
     getOrder(id)
-      .then(setOrder)
-      .catch((err) => setError(err.message));
-  }, [id]);
+      .then((o) => { if (!cancelled) setOrder(o); })
+      .catch((err) => { if (!cancelled) setError(err.message); });
+    return () => { cancelled = true; };
+  }, [id, attemptKey]);
+
+  function retry() {
+    setError("");
+    setAttemptKey((k) => k + 1);
+  }
 
   // Pending orders can be paid again.
   async function handlePay() {
@@ -67,19 +76,44 @@ function OrderDetail() {
             <Link to="/orders" className="order-back">← All orders</Link>
 
             {!order && !error && (
-              <div className="skeleton-stack order-detail-skeleton" aria-busy="true" aria-label="Loading order">
-                <span className="skeleton skeleton-line" style={{ width: 90, height: 22, borderRadius: 999 }} />
-                <span className="skeleton skeleton-line" style={{ width: 160 }} />
-                <div className="order-detail-grid">
-                  <span className="skeleton" style={{ height: 170, borderRadius: 12 }} />
-                  <span className="skeleton" style={{ height: 170, borderRadius: 12 }} />
+              <div className="order-detail-skeleton" aria-busy="true" aria-label="Loading order">
+                <div className="order-detail-head" aria-hidden="true">
+                  <div className="skeleton-stack">
+                    <span className="skeleton skeleton-line" style={{ width: 90, height: 26, borderRadius: 999 }} />
+                    <span className="skeleton skeleton-line" style={{ width: 160 }} />
+                  </div>
+                </div>
+                <div className="order-detail-box order-track-box" aria-hidden="true">
+                  <span className="skeleton skeleton-line" style={{ width: 140, height: 18, marginBottom: 20 }} />
+                  <TrackerSkeleton />
+                </div>
+                <div className="order-detail-grid" aria-hidden="true">
+                  <div className="order-detail-box">
+                    <span className="skeleton skeleton-line" style={{ width: 60, height: 16, marginBottom: 12 }} />
+                    <ItemsSkeleton />
+                  </div>
+                  <div className="skeleton-stack" style={{ gap: 16 }}>
+                    <div className="order-detail-box skeleton-stack">
+                      <span className="skeleton skeleton-line" style={{ width: 96, height: 16 }} />
+                      <span className="skeleton skeleton-line" style={{ width: "60%" }} />
+                      <span className="skeleton skeleton-line" style={{ width: "80%" }} />
+                      <span className="skeleton skeleton-line" style={{ width: "50%" }} />
+                    </div>
+                    <div className="order-detail-box skeleton-stack">
+                      <span className="skeleton skeleton-line" style={{ width: 80, height: 16 }} />
+                      <span className="skeleton skeleton-line" style={{ width: "55%" }} />
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
-            {error && <p className="order-error" role="alert">{error}</p>}
+            {!order && error && (
+              <OrderErrorState message={error} onRetry={retry} backLabel="All orders" />
+            )}
+            {order && error && <p className="order-error" role="alert">{error}</p>}
 
             {order && (
-              <>
+              <div className="es-fade-up">
                 <div className="order-detail-head">
                   <div>
                     <OrderStatus status={order.status} />
@@ -130,7 +164,7 @@ function OrderDetail() {
                     </div>
                   </div>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
