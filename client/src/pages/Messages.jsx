@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ChevronRight, MailOpen, Send } from "lucide-react";
 import PageHero from "../components/orders/PageHero";
@@ -33,6 +33,7 @@ function Messages() {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const headingRef = useRef(null);
+  const focusHeading = useRef(false);
 
   const loadList = useCallback(() => {
     setError("");
@@ -55,16 +56,26 @@ function Messages() {
     getMyMessage(openId)
       .then((msg) => {
         if (cancelled) return;
+        focusHeading.current = true;
         setThread(msg);
         setList((l) => l?.map((m) => (m._id === msg._id ? msg : m)) ?? l);
         announceMyInboxChange();
-        requestAnimationFrame(() => headingRef.current?.focus());
       })
       .catch((err) => !cancelled && setThreadError(err.status === 404 ? "We couldn't find this conversation." : err.message));
     return () => {
       cancelled = true;
     };
   }, [openId]);
+
+  // Move focus to the conversation once, in the same commit that shows it.
+  // (A delayed focus could land after the shopper started typing a reply and
+  // swallow their keystrokes.)
+  const threadId = thread?._id;
+  useLayoutEffect(() => {
+    if (!threadId || !focusHeading.current) return;
+    focusHeading.current = false;
+    headingRef.current?.focus();
+  }, [threadId]);
 
   function open(id) {
     setParams(id ? { open: id } : {}, { replace: false });

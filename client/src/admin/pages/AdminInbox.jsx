@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Archive,
@@ -146,7 +146,9 @@ function AdminInbox() {
     };
   }, [openId]);
 
-  useEffect(() => {
+  // Layout effect: focus moves in the same commit that shows the message, so it
+  // can never land after the admin has started typing a reply.
+  useLayoutEffect(() => {
     if (selected && focusDetail.current) {
       focusDetail.current = false;
       headingRef.current?.focus();

@@ -118,6 +118,8 @@ describe("Support chat", () => {
     renderAt();
     await user.click(launcher());
     const box = screen.getByRole("textbox", { name: "Message" });
+    // The panel moves focus to the box on the next frame; let that happen first.
+    await waitFor(() => expect(box).toHaveFocus());
     await user.type(box, "   {Enter}");
     expect(sendSupportChat).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent("Please write a message first.");
@@ -130,6 +132,8 @@ describe("Support chat", () => {
     renderAt();
     await user.click(launcher());
     const box = screen.getByRole("textbox", { name: "Message" });
+    // The panel moves focus to the box on the next frame; let that happen first.
+    await waitFor(() => expect(box).toHaveFocus());
     await user.type(box, "Hi{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't reach the store.");
     expect(box).toHaveValue("Hi");

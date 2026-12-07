@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import AuthContext from "../context/AuthContext";
@@ -82,8 +82,14 @@ describe("Shopper inbox", () => {
       replies: [...THREAD.replies, { _id: "r2", from: "customer", body: "Thanks!", createdAt: "2026-12-07T10:00:00Z", readAt: null }],
     });
     renderAt("/messages?open=m1");
-    await user.type(await screen.findByLabelText("Reply"), "Thanks!");
-    await user.click(screen.getByRole("button", { name: /Send reply/ }));
+    // Opening the conversation focuses its heading; wait for that before typing.
+    await waitFor(() => expect(screen.getByRole("heading", { name: /Your message from/ })).toHaveFocus());
+    const box = screen.getByLabelText("Reply");
+    await user.type(box, "Thanks!");
+    expect(box).toHaveValue("Thanks!");
+    const send = screen.getByRole("button", { name: /Send reply/ });
+    expect(send).toBeEnabled();
+    await user.click(send);
     expect(replyToMyMessage).toHaveBeenCalledWith("m1", "Thanks!");
     expect(await screen.findByText("Thanks!")).toBeInTheDocument();
     expect(screen.getByText("Waiting for our reply")).toBeInTheDocument();
