@@ -220,14 +220,26 @@ const getAllOrders = asyncHandler(async (req, res) => {
 });
 
 // PATCH /api/v1/orders/:id/status  { status }
-// Marking an order shipped or delivered also emails the buyer (in the
-// background; an email problem never fails the update).
+// Marking an order shipped, delivered or cancelled also emails the buyer (in
+// the background; an email problem never fails the update). The email only
+// goes out when this save really changed the status: saving the same status
+// again, or two admins saving at the same moment, sends nothing extra.
 const updateOrderStatus = asyncHandler(async (req, res) => {
   const before = await findOrderById(req.params.id);
   if (!before) throw new ApiError(404, "Order not found");
-  const order = await updateOrder(req.params.id, { status: req.body.status });
+  const next = req.body.status;
+
+  let order = null;
+  let changed = false;
+  if (before.status !== next) {
+    // Only applies if nobody changed the status since we read it.
+    order = await updateOrder(req.params.id, { status: next }, { onlyIfStatus: before.status });
+    changed = Boolean(order);
+  }
+  if (!order) order = await updateOrder(req.params.id, { status: next });
   if (!order) throw new ApiError(404, "Order not found");
-  if (order.status !== before.status && STATUS_EMAIL_STATUSES.includes(order.status)) {
+
+  if (changed && STATUS_EMAIL_STATUSES.includes(order.status)) {
     void sendOrderStatusEmail(order);
   }
   return res.status(200).json(new ApiResponse(200, order, `Order marked ${order.status}`));
