@@ -17,9 +17,7 @@
   "description": "",
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
-    "axios": "^1.12.2",
     "bcrypt": "^6.0.0",
-    "cloudinary": "^1.41.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
@@ -30,7 +28,6 @@
     "jsonwebtoken": "^9.0.2",
     "mailgen": "^2.0.32",
     "multer": "^2.0.2",
-    "multer-storage-cloudinary": "^4.0.0",
     "nodemailer": "^8.0.2",
     "pg": "^8.23.1",
     "stripe": "^23.2.0"

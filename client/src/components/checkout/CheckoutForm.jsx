@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import useCart from "../../context/useCart";
 import AuthContext from "../../context/AuthContext";
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import { ShoppingCart } from "lucide-react";
 import { cancelUnpaidOrder, createOrder, getPaymentConfig, goToPayment } from "../../services/orderService";
 import TestCardHint from "../orders/TestCardHint";
 import { formatMoney } from "../orders/orderFormat";
@@ -199,7 +199,7 @@ function CheckoutForm() {
   if (!cart || cart.length === 0) {
     return (
       <div className="thankYouDetails-container" >
-        <h2>Your cart is empty <ShoppingCartIcon style={{fontSize:"35px", verticalAlign: "middle"}}/> </h2>
+        <h2>Your cart is empty <ShoppingCart size={35} style={{verticalAlign: "middle"}} aria-hidden="true" /> </h2>
         <Link to="/shop" className="thankYouDetails-btn">
           Shop Now
         </Link>

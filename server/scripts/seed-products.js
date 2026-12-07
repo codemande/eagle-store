@@ -2,8 +2,8 @@
 // Run from the server folder: npm run seed
 // Safe to run more than once: rows are upserted by slug.
 //
-// Source: server/products.json and the old Postgres backup (eagle_store_backup.sql),
-// which hold the same 7 products. Names, slugs, descriptions, prices and
+// Source: the original product list (the old server/products.json) and the old
+// Postgres backup (eagle_store_backup.sql), which held the same 7 products. Names, slugs, descriptions, prices and
 // created_at are copied as they were. The images are the same files; they are
 // served from client/public/images/products, where they have these names.
 // The old data had no category, stock or featured flag, so those take the

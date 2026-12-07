@@ -43,7 +43,7 @@ Screenshots: add images to docs/screenshots/ and uncomment.
 
 | Part | Tools |
 | --- | --- |
-| Client | React 19, Vite 7, React Router 7, Axios, MUI icons |
+| Client | React 19, Vite 7, React Router 7, Axios, lucide-react and react-icons |
 | Server | Node.js, Express 5, JWT, express-validator, Helmet, express-rate-limit, Multer |
 | Database and storage | Supabase (Postgres and Storage), free plan |
 | Payments | Stripe Checkout (test mode) |

@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import useCart from "../../context/useCart";
-import CloseIcon from '@mui/icons-material/Close';
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import { ShoppingCart, X } from "lucide-react";
 
 import "./styles/CartTable.css"
 import CartTotals from "./CartTotals";
@@ -13,7 +12,7 @@ function CartTable() {
   if (cart.length === 0) {
     return (
       <div className="cartTable-empty-container">
-        <h2>Your Cart is Empty <ShoppingCartIcon style={{fontSize:"35px", verticalAlign: "middle"}}/> </h2>
+        <h2>Your Cart is Empty <ShoppingCart size={35} style={{verticalAlign: "middle"}} aria-hidden="true" /> </h2>
         <Link to="/shop" className="btn">
           Shop Now
         </Link>
@@ -41,7 +40,7 @@ function CartTable() {
               <tr key={item._id}>
                 <td>
                   <div className="cartTable-remove">
-                    <CloseIcon style={{fontSize: "small", color: "#ddd"}} onClick={() => removeFromCart(item._id)}/>
+                    <X size={18} color="#ddd" style={{cursor: "pointer"}} aria-label={`Remove ${item.name}`} onClick={() => removeFromCart(item._id)} />
                   </div>
                 </td>
 
@@ -83,7 +82,7 @@ function CartTable() {
             </div>
             <div className="cartTable-mobile-remove-container">
               <div className="cartTable-remove">
-                <CloseIcon style={{fontSize: "small", color: "#ddd", }} onClick={() => removeFromCart(item._id)}/>
+                <X size={18} color="#ddd" style={{cursor: "pointer"}} aria-label={`Remove ${item.name}`} onClick={() => removeFromCart(item._id)} />
               </div>
               <div>
                 <button className="cartTable-mobile-quantity-btn" onClick={() => updateQty(item._id, Math.max(1, item.qty - 1))}>

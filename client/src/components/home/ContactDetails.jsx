@@ -1,8 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import LocalPhoneIcon from '@mui/icons-material/LocalPhone';
-import EmailIcon from '@mui/icons-material/Email';
-import LocationPinIcon from '@mui/icons-material/LocationPin';
-import { CheckCircle2, AlertCircle, Sprout } from "lucide-react";
+import { CheckCircle2, AlertCircle, Sprout, Phone, Mail, MapPin } from "lucide-react";
 import AuthContext from "../../context/AuthContext";
 import Spinner from "../loading/Spinner";
 import { sendContactMessage } from "../../services/contactService";
@@ -168,7 +165,7 @@ function ContactDetails(){
 
         <div className='contactDetails-icon-info-container'>
           <div className='contactDetails-icon-container'>
-            <LocalPhoneIcon style={{fontSize: 30}} />
+            <Phone size={30} aria-hidden="true" />
           </div>
 
           <div>
@@ -180,7 +177,7 @@ function ContactDetails(){
 
         <div className='contactDetails-icon-info-container'>
           <div className='contactDetails-icon-container'>
-            <EmailIcon style={{fontSize: 30}}/>
+            <Mail size={30} aria-hidden="true" />
           </div>
           
           <div>
@@ -191,7 +188,7 @@ function ContactDetails(){
 
         <div className='contactDetails-icon-info-container'>
           <div className='contactDetails-icon-container'>
-            <LocationPinIcon style={{fontSize: 30}}/>
+            <MapPin size={30} aria-hidden="true" />
           </div>
           
           <div>
